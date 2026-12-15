@@ -19,6 +19,10 @@ Vienas `public/music/<id>.mp3` failas skirtas vienam instrumentui. Pradžioje yr
 
 Ritmo režime pasirinkto instrumento partija atskiriama nuo akompanimento. Pataikius pasigirsta jos fragmentas iki kito taikinio. Praleidus taikinį naujas fragmentas nepaleidžiamas. Muzikos tempas nekinta.
 
+## Karaokė ir baletas
+
+`public/karaoke/` saugomi keturi iš šių partijų sukurti stereofoniniai MP3 įrašai. Pritarimo versijose nutildytos abi melodiją atliekančios partijos. Trijų varpelių pradžia ir abiejų versijų trukmė sutampa. Šokių studijos įrašas `public/fairy.mp3` yra tos pačios „Cukrinių slyvų fėjos šokio“ aranžuotės stereofoninė versija. Spektaklio laikas seka jos atkūrimą, todėl stabdant ir persukant muziką kartu keičiasi ir balerinų bei orkestro judesiai.
+
 ## Patikra
 
 `npm test -- tests/music.test.ts` patikrina partitūras, MP3 fragmentų trukmę, garso sinchronizaciją, pauzę ir žaidėjo partijos atkūrimą. Vienetiniuose testuose garso dekoderį pakeičia žinomos formos signalas. Tikram skambesiui patikrinti paleiskite `npm run dev` ir naršyklėje atverkite koncertą arba pasirinkite instrumento solo pavyzdį.

@@ -4,6 +4,7 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 
 const { output } = await build({
+  base: '/',
   build: {
     write: false,
     cssCodeSplit: false,

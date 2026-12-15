@@ -33,8 +33,8 @@ async function load(ctx: AudioContext, id: number): Promise<Instrument> {
       // Each slot includes 25 ms of reserved end padding.
       if (wave.length < last - 0.02 * hz) throw Error(`Truncated sample sprite ${id}`)
       const key = Math.round(pitch)
-      if (zones.at(-1)?.key !== key) zones.push({ key, takes: [] })
-      zones.at(-1)!.takes.push({ pitch, rate: hz, data: wave.subarray(first, last) })
+      if (zones[zones.length - 1]?.key !== key) zones.push({ key, takes: [] })
+      zones[zones.length - 1]!.takes.push({ pitch, rate: hz, data: wave.subarray(first, last) })
     }
     instrument[articulation] = zones
   }

@@ -101,7 +101,15 @@ function Language() {
     </div>
   )
 }
-export function Menu({ choose, karaoke }: { choose: (rhythm: boolean) => void; karaoke: () => void }) {
+export function Menu({
+  choose,
+  karaoke,
+  studio,
+}: {
+  choose: (rhythm: boolean) => void
+  karaoke: () => void
+  studio: () => void
+}) {
   const { s, t, open } = useGame()
   return (
     <main className="menu">
@@ -122,19 +130,30 @@ export function Menu({ choose, karaoke }: { choose: (rhythm: boolean) => void; k
       </h1>
       <div className="choices">
         {modes.map((mode, i) => (
-          <button className={'choice mode' + i} key={i} onClick={i === 2 ? karaoke : () => choose(i === 1)}>
+          <button
+            className={'choice mode' + i}
+            key={i}
+            onClick={[() => choose(false), () => choose(true), karaoke, studio][i]}
+          >
             <span className="cover">
-              <img draggable={false} src={asset(['/fox.webp', '/rabbit.webp', '/carol.webp'][i])} alt="" />
+              <img
+                draggable={false}
+                src={asset(['/fox.webp', '/rabbit.webp', '/carol.webp', '/dancer.webp'][i])}
+                alt=""
+              />
             </span>
             <span className="caption">
               <span>
                 <strong>{mode[s.lang]}</strong>
                 <span>
-                  {i === 2
-                    ? t('Dainuok kartu su orkestru!', 'Sing along with the orchestra!')
-                    : i
-                      ? t('Pagauk ritmą ir rink taškus!', 'Hit the beat and score points!')
-                      : t('Diriguok gyvūnų orkestrui!', 'Conduct an animal orchestra!')}
+                  {
+                    [
+                      t('Diriguok orkestrui!', 'Conduct the orchestra!'),
+                      t('Pagauk ritmą!', 'Catch the beat!'),
+                      t('Dainuok kartu!', 'Sing along!'),
+                      t('Pažink baleto judesius!', 'Learn ballet moves!'),
+                    ][i]
+                  }
                 </span>
               </span>
               <span className="play">

@@ -1,15 +1,17 @@
 # Stebuklų orkestras · Orchestra of Wonders
 
-Lietuviškas ir angliškas naršyklinis muzikos žaidimas. Skirtas kompiuteriui su pele ir klaviatūra. Žaidime yra 10 orkestrinių aranžuočių, po šešias atskirai valdomas partijas, 27 instrumentai ir 180 ritmo sekų. Dvi kalėdines dainas galima dainuoti abiem kalbomis. Visas turinys pasiekiamas iš karto.
+Lietuviškas ir angliškas naršyklinis muzikos žaidimas. Skirtas kompiuteriui su pele ir klaviatūra. Žaidime yra 10 orkestrinių aranžuočių, po šešias atskirai valdomas partijas, 27 instrumentai ir 180 ritmo sekų. Dvi kalėdines dainas galima dainuoti abiem kalbomis. Šokių studijoje trys pelytės atlieka baletą ir kviečia susipažinti su devyniais judesiais. Visas turinys pasiekiamas iš karto.
 
 ## Kaip žaisti
 
-Jei turi vieno failo leidimą **Stebuklu-orkestras-2.html**, išsaugok jį kompiuteryje ir atidaryk šiuolaikinėje naršyklėje. Visi vaizdai, garsai, balsai ir programos kodas įtraukti į šį failą. Jei organizacijos naršyklė draudžia vietinius HTML failus, žaidimą galima paleisti iš projekto per HTTP.
+Jei turi vieno failo leidimą **Stebuklu-orkestras-3.html**, išsaugok jį kompiuteryje ir atidaryk šiuolaikinėje naršyklėje. Visi vaizdai, garsai, balsai ir programos kodas įtraukti į šį failą. Jei organizacijos naršyklė draudžia vietinius HTML failus, žaidimą galima paleisti iš projekto per HTTP.
 
 - **Magiškasis orkestras.** Pasirink kūrinį ir spausk „Į sceną“. Prieš koncertą spustelėk muzikantą, kad išgirstum jo pasakojimą. Spausk „Pradėti koncertą“. Grojant spustelėk muzikantą arba rask jo instrumentą garso pulte apačioje. Išbandyk nutildymą ir „Solo“. Informacijos mygtukas sustabdo koncertą, kol vyksta pristatymas.
 - **Kamera.** Viršuje pasirink sceną, dirigento žvilgsnį, vaizdą iš viršaus, laisvą kamerą arba kino režimą. Vilk pele, ratuku keisk atstumą. Jei „WebGL 2“ neveikia, muzikantus galima valdyti per 2D schemą.
 - **Ritmo nuotykis.** Pasirink kūrinį, instrumentą ir sunkumą. Paspausk klavišą, kai nata pasieks liniją. Tik pataikęs išgirsi savo partiją. Praleidus natą orkestras groja toliau, o tavo instrumentas tyli iki kito pataikymo. Natos artėja vis greičiau, į užduotį įtraukiama daugiau kūrinio natų, bet muzikos tempas nekinta. Sujungtas natas grok kartu, ilgas laikyk iki galo. Treniruočių bandymas trunka 20 sekundžių ir neįrašomas į rekordus. Tarpas arba Esc pristabdo. Nustatymuose galima keisti klavišus ir kompensuoti garso vėlavimą.
 - **Kalėdinė karaokė.** Pasirink „Skamba varpeliai“ arba „Linksmų Kalėdų“. LT ir EN mygtukais gali pakeisti dainos kalbą net viduryje posmo. Spausk „Dainuoti“ ir sek auksu paryškintus skiemenis. Išjungęs „Melodiją“ girdėsi tik pritarimą. Rodyklės leidžia kartoti eilutes. Mikrofono nereikia, balsas neįrašomas ir nevertinamas.
+- **Šokių studija.** Spausk „Pradėti baletą“. Trijų pelyčių šokį lydi šešių instrumentų orkestras, grojantis Piotro Čaikovskio „Cukrinių slyvų fėjos šokį“. Rodyklėmis pereik prie kito judesio. Spausk „Mokytis judesio“, kad iš arčiau pamatytum, kaip jį atlieka pagrindinė balerina. Grįžus į „Spektaklį“ muzika tęsis nuo tos pačios vietos.
+- **Judesiai ir spėlionė.** Pasirink vieną iš devynių judesių. Pelytė jį kartos be muzikos. Šalia prancūziško pavadinimo perskaitysi paaiškinimą lietuviškai arba angliškai. Gali sulėtinti judesį perpus, stebėti iš šono ir slankikliu pasirinkti konkrečią pozą. Spėlionėje rinkis vieną iš trijų pavadinimų. Pabaigoje matysi, kiek judesių atpažinai iš pirmo karto.
 - **Instrumentai.** Pasuk modelį pele arba rodyklėmis. Klausydamasis pristatymo sek paryškintą sakinį, kartok jį arba keisk balso greitį. Gali pereiti prie solo arba išbandyti tembro, šeimos ir registro klausos užduotis.
 
 | Sunkumas | Klavišai | Leistina paklaida | Užduotys |
@@ -40,7 +42,7 @@ Atverk terminale nurodytą vietinį adresą. Nereikia prisijungimo, API raktų a
 | `npm run preview` | Vietinė `dist/` leidimo peržiūra |
 | `npm run portable` | Vienas savarankiškas failas `release/Stebuklu-orkestras.html` |
 
-Žiniatinklio leidimui iškelk visą `dist/` turinį į svetainės šaknį. Vienam failui naudok `npm run portable`. Daugiafailis `dist/index.html` reikalauja HTTP serverio.
+Žiniatinklio leidimui iškelk visą `dist/` turinį į vieną svetainės katalogą išlaikydamas aplankų struktūrą. Vienam failui naudok `npm run portable`. Daugiafailis `dist/index.html` reikalauja HTTP serverio.
 
 ## Projekto sandara
 
@@ -49,12 +51,14 @@ Atverk terminale nurodytą vietinį adresą. Nereikia prisijungimo, API raktų a
 - `src/instruments.ts`, `Learning.tsx` ir `Viewer.tsx` aprašo instrumentų šeimas, tekstus, apžiūrą ir klausos iššūkius. Skaičiai nuo 0 iki 26 sieja modelius, garso banką, pristatymus ir partijas.
 - `src/music/scores.ts` saugo kūrinių, aranžuočių, tempų, pasaulių ir partijų aprašus. `src/music/bank.ts` ir `sampler.ts` aprašo įrašytus instrumentų garsus, artikuliaciją ir partijų generavimą. `src/music.ts` parengia vienodo ilgio 48 kHz monofoninius buferius, atskirus stiprintuvus, panoramą ir bendrą „Web Audio“ laikrodį. Ritmo režime paleidžiamos penkios pritarimo partijos. Pataikymas paleidžia pasirinktos partijos atkarpą iki kitos užduoties.
 - `src/rhythm.ts` kuria ritmo sekas iš tikslių partijų natų pradžių, vertina pataikymus ir medalius. `RhythmGame.tsx` piešia perspektyvinę trasą per „Canvas 2D“. Pakeitus natų išdėstymo logiką padidink `chartVersion`, kad rekordai liktų atskirti.
-- `src/karaoke.ts` susieja skiemenis su melodijos natų pradžiomis. `src/Karaoke.tsx` rodo dainos žodžius pagal orkestro laikrodį.
+- `src/carols.ts` susieja skiemenis su melodijos natų pradžiomis. `src/Karaoke.tsx` sinchronizuoja tekstą su MP3 atkūrimo laiku. Aplanke `public/karaoke/` kiekvienai dainai yra įrašai su melodija ir vien su pritarimu. Abu prasideda trimis varpelių dūžiais. Jei pakeisi aranžuotę, įrašus atnaujinsi su `node scripts/render-carols.mjs`. Šiam kūrimo žingsniui reikia „Playwright“, „Chromium“ ir „FFmpeg“ su „libmp3lame“.
+- `src/Studio.tsx` valdo spektaklį, pamokas ir spėlionę. `src/ballet/score.ts` priskiria judesius 16 muzikos frazių po aštuonis skaičius. `src/ballet/motion.ts` apskaičiuoja pozas, o `mouse.ts` ir `render.ts` piešia sceną. Kai įrenginyje neveikia „WebGL 2“, `canvas.ts` naudoja tas pačias pozas 2D vaizdui.
+- `src/useTrack.ts` pasirūpina garso takelio persukimu ir tuomet, kai žiniatinklio serveris nepalaiko dalinių užklausų.
 - `public/` saugo paveikslus, miniatiūras ir MP3. `scripts/portable.mjs` įterpia resursus į vieną HTML dokumentą.
 
 ## Patikra
 
-Testai tikrina visų 180 sekų laikus, akordus, laikomas natas, taškus, klavišų derinių perkėlimą, atskirą grojamos partijos paleidimą, bendrą partijų laikrodį, abiejų kalbų karaokės skiemenis, balsų laiko žymas, modelių geometriją ir rekordų atskyrimą.
+Testai tikrina visų 180 sekų laikus, akordus, laikomas natas, taškus, klavišų derinių perkėlimą, atskirą grojamos partijos paleidimą, bendrą partijų laikrodį, abiejų kalbų karaokės skiemenis, balsų laiko žymas, baleto judesių tęstinumą, galūnių ilgius, pėdų sąlytį su grindimis, modelių geometriją ir rekordų atskyrimą.
 
 Vieno failo leidimas bandomas „Chromium“ naršyklėje užblokavus išorinius išteklius. Rezultatai priklauso nuo įrenginio, ypač naudojant „Bluetooth“ ausines. Ritmo nustatymuose galima pakoreguoti delsą.
 

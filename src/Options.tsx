@@ -274,6 +274,13 @@ export function Help() {
             'A perfect hit earns 100 points and a good one earns 70. Streaks of 10, 25 and 50 earn ×2, ×3 and ×4. Reach 60% accuracy for bronze, 80% for silver or 95% for gold.',
           )}
         </p>
+        <h3>{t('Šokių studija', 'Dance Studio')}</h3>
+        <p>
+          {t(
+            'Spektaklyje spausk „Mokytis judesio“, kad iš arčiau pamatytum, kaip šoka pagrindinė balerina. Skiltyje „Judesiai“ gali sulėtinti šokį, pasukti pelytę šonu ir slankikliu sustabdyti judesį bet kurioje vietoje. Spėlionėje atpažink devynis baleto judesius.',
+            'During the performance, choose “Learn this move” for a close-up of the lead dancer. In Moves, slow down, switch to a side view or drag the slider to pause at any point. Test yourself on all nine ballet moves in the quiz.',
+          )}
+        </p>
         <h3>{t('Kalėdinė karaokė', 'Christmas Karaoke')}</h3>
         <p>
           {t(

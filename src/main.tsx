@@ -2,6 +2,7 @@ import { lazy, Suspense, useState, useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Music, RotateCcw } from 'lucide-react'
 import { Game, type GameState, type Panel } from './ui'
+import Karaoke from './Karaoke.tsx'
 import { Menu } from './Menu'
 import { Results, Selection, type SelectionState } from './Selection'
 import { Settings, Achievements, Help } from './Options'
@@ -12,10 +13,19 @@ import type { Result } from './rhythm'
 import './style.css'
 import './windows.css'
 
-const Karaoke = lazy(() => import('./Karaoke'))
+const Studio = lazy(() => import('./Studio'))
 const Concert = lazy(() => import('./Concert'))
 const RhythmGame = lazy(() => import('./RhythmGame'))
-type Screen = 'home' | 'karaoke' | 'select' | 'loading' | 'error' | 'concert' | 'rhythm' | 'results'
+type Screen =
+  | 'home'
+  | 'studio'
+  | 'karaoke'
+  | 'select'
+  | 'loading'
+  | 'error'
+  | 'concert'
+  | 'rhythm'
+  | 'results'
 
 function Stars() {
   return (
@@ -55,7 +65,7 @@ function App() {
   const run = useRef(0)
   const { rhythm, index, id, difficulty } = choice
   const song = songs[index]
-  const panel = panels.at(-1)
+  const panel = panels[panels.length - 1]
   const t = (lt: string, en: string) => (s.lang ? en : lt)
   const ctx: GameState = {
     s,
@@ -79,7 +89,7 @@ function App() {
   useEffect(() => {
     function escape(e: KeyboardEvent) {
       if (e.key === 'Escape' && panel === undefined) {
-        if (view === 'select' || view === 'karaoke') home()
+        if (view === 'select' || view === 'karaoke' || view === 'studio') home()
         if (view === 'results' || view === 'error' || view === 'loading') back()
       }
     }
@@ -138,7 +148,7 @@ function App() {
         <Music className="loader" size={48} />
         <h2>{t('Ruošiama scena…', 'Preparing the stage…')}</h2>
         <progress max={song.parts.length} value={ready} aria-label={t('Įkeltos partijos', 'Loaded parts')} />
-        <button className="btn" onClick={view === 'karaoke' ? home : back}>
+        <button className="btn" onClick={view === 'studio' ? home : back}>
           {t('Atšaukti', 'Cancel')}
         </button>
       </div>
@@ -151,13 +161,7 @@ function App() {
       >
         {view === 'home' && s.effects && !s.reduced && <Stars />}
         {view === 'home' && (
-          <Menu
-            choose={choose}
-            karaoke={() => {
-              void audio.unlock().catch(() => {})
-              change('karaoke')
-            }}
-          />
+          <Menu choose={choose} karaoke={() => change('karaoke')} studio={() => change('studio')} />
         )}
         {view === 'select' && <Selection choice={choice} setChoice={select} home={home} start={start} />}
         {view === 'loading' && loading}
@@ -184,6 +188,7 @@ function App() {
           </div>
         )}
         <Suspense fallback={loading}>
+          {view === 'studio' && <Studio home={home} />}
           {view === 'karaoke' && <Karaoke home={home} />}
           {view === 'concert' && <Concert {...{ song, home, back }} overlay={!!panels.length} />}
           {view === 'rhythm' && (

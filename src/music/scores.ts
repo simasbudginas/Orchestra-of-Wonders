@@ -330,7 +330,7 @@ function arrange({ players, bars, verses, meter = 4, shift = 0, ...info }: Arran
             const accent = info.id === 'king' || info.id === 'fairy' || info.id === 'tell' ? 0.74 : 0.94
             const value = base + pitch(match[1]) + shift
             add(i, beat, value + (id === 6 && value < 75 ? 12 : 0), dur * accent, lead ? 1 : 0.35)
-            if (lead) melody.push(parts[i].notes.at(-1)!)
+            if (lead) melody.push(parts[i].notes[parts[i].notes.length - 1])
           })
         beat += dur
       }

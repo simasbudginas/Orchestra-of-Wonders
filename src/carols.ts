@@ -65,10 +65,19 @@ const words: Record<string, [string[], string[]]> = {
   ],
 }
 
-export const carols = songs.filter((song) => Object.hasOwn(words, song.id))
+export const carols = songs.filter((song) => Object.prototype.hasOwnProperty.call(words, song.id))
+// The first three chimes are in the MP3 itself. Two quarter beats per chime.
+export function countIn(song: Song) {
+  return (6 * 60) / song.bpm
+}
+
+export function carolTrack(song: Song, guide: boolean) {
+  return '/karaoke/' + song.id + (guide ? '' : '-backing') + '.mp3'
+}
+
 export function lyrics(song: Song, lang: Lang) {
   const melody = song.melody
-  if (!melody || !Object.hasOwn(words, song.id)) throw new Error('No karaoke score')
+  if (!melody || !Object.prototype.hasOwnProperty.call(words, song.id)) throw new Error('No karaoke score')
   let index = 0
   const lines = words[song.id][lang].map((line) => {
     const syllables = line.split(' ').flatMap((word, i) =>

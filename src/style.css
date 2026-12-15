@@ -239,7 +239,7 @@ a {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  --deck: min(91vw, 157vh, 1550px);
+  --deck: min(94vw, 178vh, 1800px);
   padding: 4vh 0 5vh;
 }
 .logo {
@@ -254,15 +254,15 @@ a {
 .choices {
   display: flex;
   width: var(--deck);
-  gap: 2.45%;
+  gap: 1.8%;
   container-type: inline-size;
 }
 .choice {
   position: relative;
-  width: 31.7%;
-  aspect-ratio: 1.17;
-  border-radius: 2.1cqw;
-  padding: 0.33cqw;
+  width: 23.65%;
+  aspect-ratio: 1.06;
+  border-radius: 1.8cqw;
+  padding: 0.28cqw;
   background: linear-gradient(155deg, #fffcbe, #ffb71c 18%, #fff5b7 40%, #ffc855 67%, #f38112 83%, #fff490);
   box-shadow:
     0 0.45cqw #9a530e,
@@ -299,6 +299,22 @@ a {
 .mode2 .caption {
   color: #dcfff5;
 }
+.choice.mode3 {
+  background: linear-gradient(155deg, #fff2ce, #ff9b86 22%, #fff5cd 40%, #ffb3cb 67%, #e64875 87%, #fff5ba);
+  box-shadow:
+    0 0.45cqw #a62759,
+    0 1.3cqw 2cqw #05031cce,
+    0 0 2.2cqw #ffa2c655;
+}
+.mode3 .cover {
+  background: #831947;
+}
+.mode3 .cover:after {
+  background: linear-gradient(0deg, #630f37, #831947 28%, #7d113cb3 33%, transparent 50%);
+}
+.mode3 .caption {
+  color: #ffe7f5;
+}
 .choice:hover:enabled {
   transform: translateY(-1%) scale(1.025);
   filter: brightness(1.07);
@@ -308,14 +324,16 @@ a {
 }
 .cover {
   position: absolute;
-  inset: 0.33cqw;
+  inset: 0.28cqw;
   overflow: hidden;
-  border-radius: 1.8cqw;
+  border-radius: 1.5cqw;
   background: #082f78;
 }
 .cover img {
   display: block;
   width: 100%;
+  height: 77%;
+  object-fit: cover;
 }
 .cover:after {
   position: absolute;
@@ -340,11 +358,11 @@ a {
   position: absolute;
   left: 6.4%;
   right: 5.7%;
-  bottom: 6.6%;
+  bottom: 7%;
   justify-content: space-between;
   text-align: left;
   text-shadow: 0 0.2cqw 0.38cqw #03042680;
-  font-size: 1.28cqw;
+  font-size: 1.09cqw;
   font-weight: 760;
   color: #daefff;
 }
@@ -353,7 +371,7 @@ a {
 }
 .caption strong {
   display: block;
-  font-size: 2.17cqw;
+  font-size: 1.63cqw;
   letter-spacing: -0.036em;
   color: white;
   text-shadow:
@@ -364,7 +382,7 @@ a {
 .play {
   justify-content: center;
   flex: none;
-  width: 4.25cqw;
+  width: 3.2cqw;
   aspect-ratio: 1;
   border-radius: 50%;
   border: 0.28cqw solid #fff6bd;
@@ -467,60 +485,90 @@ a {
   transition: none !important;
   scroll-behavior: auto !important;
 }
-@media (max-aspect-ratio: 1/1) {
+
+@media (max-aspect-ratio: 6/5), (max-width: 760px) and (orientation: portrait) {
   .menu {
-    --deck: 92vw;
+    --deck: min(92vw, 89vh, 960px);
+    padding: 75px 0 25px;
   }
   .logo {
-    width: 70vw;
-  }
-}
-@media (max-width: 680px) and (orientation: portrait) {
-  .menu {
-    --deck: min(91vw, 43vh);
-    padding: 80px 0 24px;
-  }
-  .logo {
-    width: min(76vw, 41vh);
+    width: min(70vw, 47vh);
     margin-bottom: 3vh;
   }
   .choices {
     display: grid;
-    gap: 2vh;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 3.3cqw;
   }
   .choice {
     width: 100%;
-    aspect-ratio: 2.17;
-    border-radius: 5cqw;
-    padding: 1cqw;
+    aspect-ratio: 1.45;
+    border-radius: 3cqw;
+    padding: 0.55cqw;
   }
   .cover {
-    inset: 0.8cqw;
-    border-radius: 4.4cqw;
+    inset: 0.55cqw;
+    border-radius: 2.6cqw;
   }
   .cover img {
-    height: 100%;
-    object-fit: cover;
-    object-position: center 38%;
-  }
-  .cover:after,
-  .mode1 .cover:after,
-  .mode2 .cover:after {
-    background: linear-gradient(0deg, #151453 0%, #120537be 27%, transparent 55%);
+    height: 80%;
   }
   .caption {
-    bottom: 8%;
-    font-size: 3.7cqw;
+    font-size: 1.94cqw;
+    bottom: 6%;
   }
   .caption strong {
-    font-size: 6.7cqw;
+    font-size: 3.27cqw;
   }
   .play {
-    width: 12cqw;
+    width: 6.4cqw;
+    border-width: 0.48cqw;
+  }
+  .menu nav {
+    margin-top: 3.4vh;
+  }
+}
+@media (max-width: 620px) and (orientation: portrait) {
+  .choice {
+    aspect-ratio: 0.96;
+  }
+  .caption {
+    font-size: 2.71cqw;
+    bottom: 7%;
+  }
+  .caption strong {
+    font-size: 3.96cqw;
+    line-height: 1.04;
+    min-height: 2em;
+    display: flex;
+    align-items: center;
+    margin-bottom: 1.2cqw;
+  }
+  .play {
+    width: 7.6cqw;
+  }
+  .menu .cover img {
+    height: 66%;
+    object-position: 50% 33%;
+  }
+  .menu .cover:after {
+    background:
+      linear-gradient(0deg, #15083180, transparent 58%), linear-gradient(transparent 46%, var(--tone) 65%);
+  }
+  .mode0 {
+    --tone: #102970;
+  }
+  .mode1 {
+    --tone: #581191;
+  }
+  .mode2 {
+    --tone: #07554b;
+  }
+  .mode3 {
+    --tone: #921748;
   }
   .menu nav {
     gap: 6px;
-    margin-top: 3vh;
   }
   .menu nav button {
     font-size: 3.4vw;

@@ -10,9 +10,9 @@ import {
   RotateCcw,
   Sparkles,
 } from 'lucide-react'
+import { useTrack } from './useTrack'
 import { asset } from './assets.ts'
-import { audio } from './music'
-import { carols, lyrics, lineAt } from './karaoke'
+import { carols, lyrics, lineAt, carolTrack, countIn } from './carols'
 import { Fullscreen, SoundButton } from './Menu'
 import { IconButton, modes, time, useGame } from './ui'
 import './karaoke.css'
@@ -20,20 +20,29 @@ import './karaoke.css'
 type Status = 'idle' | 'preparing' | 'playing' | 'paused' | 'finished' | 'error'
 
 export default function Karaoke({ home }: { home: () => void }) {
-  const { s, t } = useGame()
+  const { s, t, set } = useGame()
   const [song, choose] = useState(carols[0])
-  const [lang, setLang] = useState(s.lang)
+  const [lang, setLang] = useState<0 | 1>(s.lang === 1 ? 1 : 0)
   const [guide, setGuide] = useState(true)
   const [status, setStatus] = useState<Status>('idle')
-  const [position, setPosition] = useState(0)
+  const intro = countIn(song)
+  const [position, setPosition] = useState(-intro)
+  const guided = useRef<HTMLAudioElement>(null)
+  const backing = useRef<HTMLAudioElement>(null)
+  const track = guide ? guided : backing
+  const guidedSource = useTrack(carolTrack(song, true))
+  const backingSource = useTrack(carolTrack(song, false))
+  const sourceReady = Boolean(guide ? guidedSource : backingSource)
   const version = useRef(0)
+  const delay = Number.isFinite(s.delay) ? s.delay / 1000 : 0
+  const volume = Number.isFinite(s.volume) ? Math.min(1, Math.max(0, s.volume)) : 0.78
   const lines = useMemo(() => lyrics(song, lang), [song, lang])
-  const now = position - s.delay / 1000
+  const now = position - delay
   const playing = status === 'playing'
   const preparing = status === 'preparing'
   const finished = status === 'finished'
   const index = lineAt(lines, now)
-  const countdown = position < 0 ? Math.ceil(-position) : 0
+  const countdown = position < 0 && (playing || status === 'paused') ? Math.ceil((-3 * position) / intro) : 0
   const active = lines[index]
   const next = lines[index + 1]
   const label = playing
@@ -48,101 +57,140 @@ export default function Karaoke({ home }: { home: () => void }) {
             ? t('Bandyti dar kartą', 'Retry')
             : t('Dainuoti', 'Sing')
 
-  function reset() {
-    version.current++
-    audio.stop()
-    setPosition(0)
-    setStatus('idle')
-  }
-  useEffect(
-    () => () => {
-      version.current++
-      audio.stop()
-    },
-    [],
-  )
+  // Both mixes share the same count-in, arrangement and duration. Start a
+  // native media element directly in the user gesture, including on iOS.
   useEffect(() => {
-    if (!playing) return
-    for (const part of song.parts) {
-      if (part.role === 'theme' || part.role === 'answer') audio.mix(part.id, guide ? 0.85 : 0)
+    for (const element of [guided.current!, backing.current!]) {
+      element.muted = s.mute || !volume
+      element.volume = volume
     }
-  }, [song, guide, playing])
+  }, [s.mute, volume])
 
   useEffect(() => {
-    if (!playing) return
-    let frame = 0,
-      last = -Infinity
+    const elements = [guided.current!, backing.current!]
+    return () => {
+      version.current++
+      for (const player of elements) player.pause()
+    }
+  }, [])
+
+  function reset(to = song) {
+    version.current++
+    track.current!.pause()
+    setPosition(-countIn(to))
+    setStatus('idle')
+    choose(to)
+  }
+
+  function pause() {
+    version.current++
+    const player = track.current!
+    player.pause()
+    setPosition(player.currentTime - intro)
+    setStatus('paused')
+  }
+
+  function fail() {
+    version.current++
+    track.current!.pause()
+    setStatus('error')
+  }
+
+  async function start(player: HTMLAudioElement, at: number) {
+    const ticket = ++version.current
+    setStatus('preparing')
+    setPosition(at)
+    try {
+      // A stalled request can time out with no media error. Retry must
+      // cancel that transfer and start a fresh one in the same gesture.
+      if (player.error || status === 'error') player.load()
+      const target = Math.max(0, at + intro)
+      if (target !== player.currentTime) player.currentTime = target
+      await player.play()
+      if (ticket === version.current) setStatus('playing')
+    } catch {
+      if (ticket === version.current) fail()
+    }
+  }
+
+  useEffect(() => {
+    if (!preparing && !playing) return
+    const player = track.current!
+    let frame = 0
+    let last = -Infinity
     function tick() {
-      const at = audio.time()
-      if (Math.abs(at - last) >= 1 / 30 || at >= song.duration) {
-        setPosition(at)
-        last = at
-      }
-      if (at >= song.duration) {
-        audio.stop()
+      const at = player.currentTime - intro
+      if (player.ended || at >= song.duration) {
+        version.current++
+        player.pause()
+        setPosition(song.duration)
         setStatus('finished')
         return
       }
+      if (Math.abs(at - last) >= 1 / 30) {
+        setPosition(at)
+        last = at
+      }
       frame = requestAnimationFrame(tick)
     }
-    function pauseIfHidden() {
+    function onVisibilityChange() {
       if (document.hidden) pause()
     }
-    frame = requestAnimationFrame(tick)
-    document.addEventListener('visibilitychange', pauseIfHidden)
-    window.addEventListener('blur', pause)
-    pauseIfHidden()
+    function onPause() {
+      // An interruption such as a phone call should offer Resume.
+      if (player.paused && !player.ended && !player.error && player.currentTime < intro + song.duration)
+        pause()
+    }
+    // A media request may remain pending without rejecting its play promise.
+    const timeout = preparing ? window.setTimeout(fail, 12000) : undefined
+    if (playing) {
+      frame = requestAnimationFrame(tick)
+      player.addEventListener('pause', onPause)
+    }
+    player.addEventListener('error', fail)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    onVisibilityChange()
     return () => {
+      clearTimeout(timeout)
       cancelAnimationFrame(frame)
-      window.removeEventListener('blur', pause)
-      document.removeEventListener('visibilitychange', pauseIfHidden)
+      player.removeEventListener('pause', onPause)
+      player.removeEventListener('error', fail)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
     }
-  }, [song, playing])
+  }, [song, track, playing, preparing])
 
-  function pause() {
-    audio.pause()
-    setPosition(audio.time())
-    setStatus('paused')
-  }
-  async function toggle() {
-    if (preparing) return
+  function toggle() {
+    if (preparing || !sourceReady) return
     if (playing) return pause()
-    const ticket = ++version.current
-    try {
-      if (status !== 'paused') {
-        setStatus('preparing')
-        await audio.prepare(song)
-        if (ticket !== version.current) return
-      }
-      const at = finished || (status !== 'paused' && !position) ? -3 : position
-      audio.play(at)
-      setPosition(at)
-      setStatus('playing')
-    } catch (error) {
-      if (ticket !== version.current) return
-      console.error(error)
-      setStatus('error')
-    }
+    void start(track.current!, finished ? -intro : position)
   }
+
+  function toggleGuide() {
+    const nextTrack = guide ? backing : guided
+    if (playing || preparing) {
+      const player = track.current!
+      const at = player.currentTime - intro
+      player.pause()
+      void start(nextTrack.current!, at)
+    }
+    setGuide(!guide)
+  }
+
   function seek(value: number) {
-    const at = Math.max(0, Math.min(value, song.duration - 0.01))
     if (preparing) return
-    if (playing) audio.play(at)
+    const at = Math.max(0, Math.min(value, song.duration - 0.05))
+    if (playing) track.current!.currentTime = at + intro
     else if (finished) setStatus('idle')
     setPosition(at)
   }
-  // Use the calibrated onset of the first syllable in the target line.
   function jump(direction: number) {
     const target = lines[Math.max(0, Math.min(lines.length - 1, index + direction))]
-    seek(target.start + s.delay / 1000)
+    seek(target.start + delay + 0.001)
   }
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
-      if (
-        e.code === 'Space' &&
-        !(e.target instanceof HTMLButtonElement && e.target.matches(':focus-visible'))
-      ) {
+      if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault()
         void toggle()
       }
@@ -154,9 +202,11 @@ export default function Karaoke({ home }: { home: () => void }) {
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
-  }, [status, song, index, playing ? 0 : position])
+  }, [status, song, index, track, sourceReady, delay, playing ? 0 : position])
   return (
     <main className="sing" style={{ backgroundImage: 'url(' + asset('/worlds/' + song.id + '.webp') + ')' }}>
+      <audio ref={guided} src={guidedSource} preload="auto" />
+      <audio ref={backing} src={backingSource} preload="auto" />
       {s.effects && !s.reduced && <div className="snowfall" aria-hidden />}
       <header>
         <div className="row">
@@ -182,7 +232,13 @@ export default function Karaoke({ home }: { home: () => void }) {
               </button>
             ))}
           </div>
-          <SoundButton />
+          {volume ? (
+            <SoundButton />
+          ) : (
+            <button type="button" className="btn" onClick={() => set({ mute: false, volume: 0.78 })}>
+              {t('Įjungti garsą', 'Unmute')}
+            </button>
+          )}
           <Fullscreen />
         </div>
       </header>
@@ -216,10 +272,14 @@ export default function Karaoke({ home }: { home: () => void }) {
           <p>{finished ? song.title[lang] : (next?.text ?? '♫')}</p>
         </div>
         <div className="sing-indicator" role="status">
-          {countdown > 0 ? (
+          {preparing || !sourceReady ? (
+            <span>{t('Ruošiama daina…', 'Loading song…')}</span>
+          ) : countdown > 0 ? (
             <strong>{countdown}</strong>
           ) : status === 'error' ? (
-            <span role="alert">{t('Nepavyko įkelti garso.', 'Audio failed to load.')}</span>
+            <span role="alert">
+              {t('Patikrink garso leidimus ir bandyk dar kartą.', 'Check audio permissions and try again.')}
+            </span>
           ) : (
             <>
               {lines.map((_, n) => (
@@ -245,7 +305,7 @@ export default function Karaoke({ home }: { home: () => void }) {
           <span>{time(song.duration)}</span>
         </div>
         <div className="sing-controls">
-          <IconButton title={t('Į pradžią', 'Restart')} onClick={reset}>
+          <IconButton title={t('Į pradžią', 'Restart')} onClick={() => reset()}>
             <RotateCcw />
           </IconButton>
           <div className="row">
@@ -258,7 +318,7 @@ export default function Karaoke({ home }: { home: () => void }) {
             </IconButton>
             <button
               className="btn primary"
-              disabled={preparing}
+              disabled={preparing || !sourceReady}
               aria-keyshortcuts="Space"
               onClick={() => void toggle()}
             >
@@ -278,7 +338,8 @@ export default function Karaoke({ home }: { home: () => void }) {
             title={t('Melodijos pagalba', 'Guide melody')}
             aria-label={t('Melodijos pagalba', 'Guide melody')}
             aria-pressed={guide}
-            onClick={() => setGuide((g) => !g)}
+            disabled={!guidedSource || !backingSource}
+            onClick={toggleGuide}
           >
             <Music2 />
             <span>{t('Melodija', 'Melody')}</span>
@@ -290,10 +351,7 @@ export default function Karaoke({ home }: { home: () => void }) {
               key={item.id}
               aria-pressed={item === song}
               onClick={() => {
-                if (song !== item) {
-                  reset()
-                  choose(item)
-                }
+                if (song !== item) reset(item)
               }}
             >
               <img src={asset('/worlds/' + item.id + '.webp')} alt="" />
