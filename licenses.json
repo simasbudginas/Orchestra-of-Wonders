@@ -1,0 +1,26 @@
+{
+  "edition": "Stebuklų orkestras – demo",
+  "status": "Instrumental variations on historical melodies. No lyrics or external performances of the compositions. Review territorial rights and educational accuracy before publication.",
+  "compositions": {
+    "spring": "Antonio Vivaldi (1678–1741), La primavera, RV 269, opening theme",
+    "joy": "Ludwig van Beethoven (1770–1827), Symphony No. 9, finale theme",
+    "bells": "James Lord Pierpont (1822–1893), The One Horse Open Sleigh, 1857",
+    "king": "Edvard Grieg (1843–1907), In the Hall of the Mountain King",
+    "night": "Wolfgang Amadeus Mozart (1756–1791), Eine kleine Nachtmusik K. 525, opening theme",
+    "wish": "Traditional English carol, We Wish You a Merry Christmas, melody only",
+    "cancan": "Jacques Offenbach (1819–1880), Orphée aux enfers, Galop infernal",
+    "tell": "Gioachino Rossini (1792–1868), William Tell overture, finale theme",
+    "birthday": "Mildred J. Hill (1859–1916) and Patty S. Hill (1868–1946), Good Morning to All, 1893, melody only",
+    "fairy": "Pyotr Ilyich Tchaikovsky (1840–1893), The Nutcracker, Dance of the Sugar Plum Fairy"
+  },
+  "arrangements": "New demo arrangements, scores, rhythm charts, synthesis, sound effects and procedural Three.js models created for this project.",
+  "recordings": {
+    "samples": "Versilian Studios VSCO 2 Community Edition, CC0 1.0, adapted instrument samples. Source files and licenses in public/music/CREDITS.txt.",
+    "synthetic": [8, 11, 15, 22, 26],
+    "drumKit": "Percussion kit assembled from the CC0 samples.",
+    "voices": "Original introductions rendered using eSpeak NG 1.52.0, see VOICES.md."
+  },
+  "illustrations": "Original AI-generated game illustrations, title treatments and backgrounds created for this project with OpenAI image generation. Thumbnails rendered from local 3D models.",
+  "software": "React, React DOM, Scheduler, Three.js (MIT), Lucide (ISC and MIT), Baloo 2 and Nunito (OFL). See public/NOTICES.txt for full texts.",
+  "notIncluded": ["Porcelain", "Baby Elephant Walk", "The Pink Panther"]
+}

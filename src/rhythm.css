@@ -1,0 +1,297 @@
+.rg-game {
+  position: fixed;
+  inset: 0;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff7db;
+  user-select: none;
+  touch-action: none;
+  background:
+    linear-gradient(#0e0b24ed, #150c3154 22%, #1c18462e 55%, #110b32cf),
+    #171337 url('/rhythm.webp') center / cover no-repeat;
+  font-family: 'Nunito Variable', 'Nunito', sans-serif;
+  font-weight: 800;
+  --rg-display: 'Baloo 2 Variable', 'Baloo 2', 'Nunito Variable', sans-serif;
+  --gold: #ffda81;
+  --deep: #191137;
+}
+
+.rg-game * {
+  box-sizing: border-box;
+}
+.rg-game canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.rg-game button {
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  touch-action: none;
+}
+.rg-game button:focus-visible {
+  outline: 3px solid white;
+  outline-offset: 4px;
+}
+.rg-hud {
+  position: absolute;
+  inset: 0 3vw auto;
+  height: 12%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 2vw;
+  font-size: clamp(14px, 2.2vh, 23px);
+  text-shadow: 0 2px 6px #140724;
+  font-variant-numeric: tabular-nums;
+}
+
+.rg-song {
+  min-width: 0;
+  line-height: 1.24;
+}
+.rg-song strong {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font: 800 1.45em/1.1 var(--rg-display);
+}
+.rg-song span {
+  color: var(--gold);
+  font-size: 0.88em;
+}
+.rg-timer,
+.rg-stats,
+.rg-stats span,
+.rg-timer button,
+.rg-dialog button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.38em;
+}
+.rg-timer {
+  justify-content: end;
+  gap: 2vw;
+}
+.rg-stats,
+.rg-timer button,
+.rg-dialog {
+  background: linear-gradient(175deg, #39346c, #1d163ff2 75%);
+  border: 2px solid #eabb64;
+  box-shadow:
+    inset 0 2px 1px #ffefbf52,
+    0 3px 0 #74422c,
+    0 5px 16px #0e092952;
+}
+.rg-stats {
+  gap: 0.8em;
+  padding: 0.18em 0.65em 0.18em 1em;
+  font: 800 1.37em/1.2 var(--rg-display);
+  border-radius: 2em;
+}
+.rg-stats svg {
+  color: var(--gold);
+  width: 0.91em;
+  height: 0.91em;
+}
+.rg-stats span + span {
+  padding-left: 0.72em;
+  border-left: 1px solid #ebd7ff70;
+}
+.rg-stats span + span svg {
+  color: #ff917a;
+}
+.rg-stats b {
+  color: var(--deep);
+  background: linear-gradient(#fff7ac, #ffbb4e);
+  font-size: 0.78em;
+  line-height: 1.75;
+  padding: 0 0.45em;
+  border-radius: 1.1em;
+  text-shadow: none;
+}
+.rg-timer button {
+  width: 2.65em;
+  height: 2.65em;
+  color: var(--gold);
+  border-radius: 50%;
+  padding: 0.55em;
+}
+.rg-timer button:hover,
+.rg-dialog button:hover {
+  filter: brightness(1.23);
+}
+.rg-progress {
+  position: absolute;
+  inset: auto 0 0;
+  height: clamp(4px, 0.75vh, 9px);
+  border-radius: 16px;
+  background: #d3baff43;
+  box-shadow: 0 1px 5px #140829a1;
+}
+.rg-progress div {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, #e99746, #ffe283, #fff5c3);
+  transform-origin: left center;
+  transform: scaleX(0);
+  box-shadow: 0 0 10px #ffc0567d;
+}
+.rg-feedback {
+  position: absolute;
+  inset: 13.2% 0 auto;
+  text-align: center;
+  color: #ffdf71;
+  font: 800 min(5.1vh, 9vw) / 1.15 var(--rg-display);
+  text-shadow:
+    0 3px 1px #261037,
+    0 0 9px #241038,
+    0 0 16px #241038;
+}
+.rg-feedback[data-kind='miss'] {
+  color: #ff979d;
+}
+.rg-feedback[data-kind='good'] {
+  color: #93ffed;
+}
+.rg-pads {
+  position: absolute;
+  inset: 87% 0 auto;
+  height: 8.5%;
+  margin: auto;
+  display: flex;
+  justify-content: space-around;
+  width: min(90vw, 92vh, 940px);
+}
+.rg-pads button {
+  height: 100%;
+  width: min(16%, 12vh, 134px);
+  position: relative;
+  padding: 0;
+  border-radius: 0.39em;
+  background: linear-gradient(#433b73, #191537);
+  border: max(2px, 0.063em) solid var(--lane);
+  box-shadow:
+    0 5px 0 color-mix(in srgb, var(--lane) 58%, #1b1131),
+    inset 0 0.12em 0 #ffffff17,
+    0 10px 20px #08052099;
+  font: 800 min(5.4vh, 8vw) / 1 var(--rg-display);
+  color: var(--lane);
+}
+.rg-pads button::before {
+  content: '';
+  position: absolute;
+  inset: -105% -20% -12%;
+}
+.rg-pads button.is-down {
+  color: var(--deep);
+  background: var(--lane);
+  transform: translateY(4px);
+  box-shadow: 0 0 18px var(--lane);
+}
+.rg-count,
+.rg-cover {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  align-content: center;
+}
+.rg-count {
+  pointer-events: none;
+  gap: 2vh;
+}
+.rg-count strong {
+  font: 800 min(10vh, 18vw) / 1 var(--rg-display);
+  background: linear-gradient(#504790, #231444);
+  border: 3px solid var(--gold);
+  box-shadow:
+    inset 0 3px #ffffff38,
+    0 6px #8f4d2d,
+    0 8px 40px #ffce5977;
+  border-radius: 50%;
+  width: 1.45em;
+  height: 1.45em;
+  display: grid;
+  place-items: center;
+}
+.rg-count span {
+  font-size: clamp(14px, 2.4vh, 24px);
+  padding: 0.5em 1em;
+  border-radius: 1.7em;
+  text-align: center;
+  background: #160f35ee;
+  max-width: 90vw;
+}
+.rg-cover {
+  background: #0e0928a6;
+  backdrop-filter: blur(7px);
+}
+.rg-dialog {
+  display: grid;
+  gap: 0.75em;
+  padding: 1.7em;
+  border-radius: 1.8em;
+  font-size: clamp(14px, 2.25vh, 22px);
+  max-width: min(92vw, 24em);
+  max-height: 95vh;
+  overflow: auto;
+  text-align: center;
+}
+.rg-dialog h2 {
+  font: 800 2.45em/1.1 var(--rg-display);
+  color: var(--gold);
+  margin: 0;
+}
+.rg-dialog p {
+  margin: 0 0 0.5em;
+  font-weight: 650;
+  line-height: 1.38;
+}
+.rg-dialog button {
+  border-radius: 2em;
+  padding: 0.64em;
+  background: #6856a280;
+  border: 1px solid #cebef4a8;
+  font-weight: 900;
+}
+.rg-dialog button:first-of-type {
+  color: var(--deep);
+  background: linear-gradient(#ffeb9b, #ffb13c);
+  border-color: #fff1b7;
+  box-shadow: 0 3px 0 #a85b1f;
+}
+@media (max-aspect-ratio: 1/1) {
+  .rg-hud {
+    font-size: clamp(12px, 2.65vw, 18px);
+    grid-template-columns: minmax(0, 1fr) auto auto;
+  }
+  .rg-timer > span {
+    display: none;
+  }
+  .rg-stats {
+    gap: 0.55em;
+    font-size: 1.15em;
+  }
+  .rg-song span {
+    font-size: 1em;
+  }
+  .rg-song strong {
+    font-size: 1.2em;
+  }
+}
+@media (max-height: 420px) {
+  .rg-hud {
+    font-size: 11px;
+  }
+  .rg-dialog {
+    padding: 0.8em;
+    gap: 0.45em;
+  }
+  .rg-dialog button {
+    padding: 0.4em;
+  }
+}

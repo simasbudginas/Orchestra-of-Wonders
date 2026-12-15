@@ -1,0 +1,336 @@
+input[type='range'] {
+  appearance: none;
+  display: block;
+  width: 100%;
+  height: 8px;
+  min-width: 0;
+  border-radius: 20px;
+  cursor: pointer;
+  margin: 4px 0;
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  box-shadow: 0 2px 6px #060522ab;
+  width: 17px;
+  height: 17px;
+  background: #ffe084;
+  border: 2px solid #fff4d8;
+  border-radius: 50%;
+}
+input[type='range']::-moz-range-thumb {
+  width: 15px;
+  height: 15px;
+  background: #ffe084;
+  border: 2px solid #fff4d8;
+  border-radius: 50%;
+}
+input[type='range']:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+input[type='checkbox'] {
+  appearance: none;
+  margin: 0;
+  width: 54px;
+  height: 30px;
+  background: #100e2d;
+  border: 1px solid var(--edge);
+  border-radius: 15px;
+  position: relative;
+  cursor: pointer;
+}
+input[type='checkbox']:checked {
+  background: #ffca52;
+}
+input[type='checkbox']:after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  top: 3px;
+  background: #f7edff;
+  width: 22px;
+  height: 22px;
+  box-shadow: 0 2px 4px #0e052c66;
+  border-radius: 50%;
+}
+input[type='checkbox']:checked:after {
+  left: 27px;
+  background: #37275d;
+}
+body:has(dialog[open]) {
+  overflow: hidden;
+}
+.window {
+  padding: 0;
+  max-height: 92dvh;
+  width: min(560px, 94vw);
+  max-width: 96vw;
+  color: white;
+}
+.window.wide {
+  width: min(1010px, 94vw);
+}
+.window::backdrop {
+  background: #09062598;
+  backdrop-filter: blur(8px);
+}
+.window header {
+  justify-content: space-between;
+  padding: 18px 24px;
+  border-bottom: 1px solid #b4afff38;
+  background: linear-gradient(180deg, #60529166, transparent);
+}
+.window header h2 {
+  color: #ffebaf;
+  font-size: clamp(1.7rem, 3.8vh, 2.4rem);
+}
+.window header .round {
+  width: 42px;
+}
+.window-body {
+  max-height: calc(92dvh - 84px);
+  padding: 24px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.window h3 {
+  font-size: 1.4rem;
+  color: var(--gold);
+}
+.options,
+.help,
+.library,
+.medal-list,
+.profile section {
+  display: grid;
+  gap: 18px;
+}
+.options h3 {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-top: 8px;
+}
+.options p,
+.help p,
+.medal-list p,
+.window small {
+  font-weight: 650;
+  line-height: 1.55;
+}
+.window small {
+  color: #b5aed7;
+}
+.setting,
+.volume-row {
+  font-size: 1.05rem;
+}
+.volume-row {
+  display: grid;
+  grid-template-columns: 24px minmax(104px, 0.8fr) 1fr 44px;
+  align-items: center;
+  gap: 10px;
+}
+.volume-row svg {
+  color: var(--gold);
+}
+.volume-row small {
+  text-align: right;
+  font-size: 0.95rem;
+  font-weight: 850;
+}
+.keycap {
+  min-width: 45px;
+  padding: 8px;
+  font-size: 1.2rem;
+}
+.keycap[aria-pressed='true'] {
+  color: #27185d;
+  background: var(--gold);
+}
+.textbtn {
+  color: var(--gold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.help {
+  gap: 10px;
+}
+.help h3:not(:first-child) {
+  margin-top: 8px;
+}
+.help .btn {
+  margin: 8px auto;
+}
+.achievements {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.achievements > div {
+  background: #51498055;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 15px;
+  border-radius: 16px;
+  border: 1px solid var(--edge);
+  color: #e4defc;
+  font-weight: 850;
+}
+.achievements b {
+  grid-column: 2;
+  font-size: 0.94rem;
+  color: #c3b9eb;
+}
+.achievements .won {
+  background: #643c4e;
+  border-color: #ffc97cbd;
+  color: #ffdf89;
+}
+.achievements .won b {
+  color: #8bf6c4;
+}
+.medal-list {
+  margin-top: 24px;
+  gap: 10px;
+}
+.medal-list .setting {
+  border-top: 1px solid #fff3;
+  padding: 10px 0;
+}
+.medal-list .setting > div:last-child {
+  text-align: right;
+}
+.library {
+  gap: 22px;
+}
+.library .primary {
+  justify-self: center;
+}
+.library h3 {
+  margin-bottom: 10px;
+}
+.thumbnails {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 9px;
+}
+.library .thumbnails button {
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 6px;
+  padding: 10px 5px 13px;
+  font-size: 0.94rem;
+  line-height: 1.16;
+}
+.thumbnails img,
+.answers img {
+  width: 100%;
+  height: 98px;
+  object-fit: contain;
+  filter: drop-shadow(0 5px 8px #0c082b9c);
+}
+.profile {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  gap: 26px;
+}
+.viewer {
+  background:
+    radial-gradient(ellipse, #5351a1bd, #120c3599),
+    url('/rhythm.webp') center/cover;
+  border-radius: 22px;
+  overflow: hidden;
+  height: clamp(375px, 55vh, 485px);
+  display: grid;
+  place-items: stretch;
+}
+.viewer > img {
+  place-self: center;
+}
+.profile section {
+  align-content: center;
+  line-height: 1.55;
+  font-size: 1.09rem;
+  font-weight: 680;
+}
+.profile .row {
+  flex-wrap: wrap;
+}
+.profile .btn {
+  font-size: 1rem;
+}
+.quiz {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  text-align: center;
+}
+.quiz h3 {
+  margin-top: 6px;
+}
+.quiz .tabs {
+  align-self: stretch;
+}
+.quiz .answers {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.quiz .answers .btn {
+  flex-direction: column;
+  padding: 11px 6px;
+  border-radius: 16px;
+}
+.quiz .answers .right {
+  border-color: #adffcc;
+  background: #226c5e;
+  opacity: 1;
+}
+.quiz .answers .wrong {
+  border-color: #ff867f;
+  background: #803659;
+}
+.quiz [role='status'] p {
+  margin-top: 7px;
+  line-height: 1.42;
+}
+.quiz [role='status'] button {
+  margin: 14px auto 0;
+}
+.loader {
+  color: var(--gold);
+  animation: shine 1.2s ease-in-out alternate infinite;
+}
+@media (max-width: 850px) {
+  .profile {
+    grid-template-columns: 1fr;
+  }
+  .viewer {
+    height: clamp(250px, 45vh, 380px);
+  }
+  .window-body {
+    padding: 16px;
+  }
+  .setting {
+    flex-wrap: wrap;
+  }
+  .volume-row {
+    gap: 5px;
+    font-size: 0.93rem;
+  }
+  .achievements {
+    grid-template-columns: 1fr;
+  }
+  .options .tabs {
+    font-size: 0.92rem;
+  }
+}
+progress {
+  accent-color: var(--gold);
+  width: 80%;
+}

@@ -1,0 +1,130 @@
+.orchestra-stage,
+.orchestra-stage canvas,
+.stage-tags,
+.orchestra-stage::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.orchestra-stage {
+  background: #131535 center/cover;
+  overflow: hidden;
+}
+.orchestra-stage canvas {
+  touch-action: none;
+  display: block;
+}
+.orchestra-stage::after {
+  content: '';
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at center, #0c002400 48%, #10052f42 85%, #09022888),
+    linear-gradient(#14052d91, transparent 23% 78%, #11042585);
+}
+.stage-tags {
+  pointer-events: none;
+  z-index: 1;
+}
+.stage-tag,
+.stage-retry {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  padding: 6px 12px;
+  color: #fff9dd;
+  background: #21143de8;
+  border: 1px solid #ffdc84;
+  border-radius: 99px;
+  font-size: 14px;
+  box-shadow: 0 3px 12px #10053180;
+  font-weight: 800;
+}
+.stage-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  opacity: 0;
+  transition: none;
+}
+.stage-tag svg {
+  color: #ffd97d;
+}
+.stage-tag.muted,
+.stage-tag[data-show='true'],
+.stage-tag:focus-visible {
+  opacity: 1;
+}
+.stage-tag.muted {
+  border-color: #e0d5f3;
+  color: #e0d5f3;
+}
+.stage-tag.muted svg {
+  color: inherit;
+}
+.orchestra-stage:not(.stage-flat) .stage-tag.muted:not([data-show='true']):not(:focus-visible) {
+  padding: 7px;
+}
+.orchestra-stage:not(.stage-flat) .stage-tag.muted:not([data-show='true']):not(:focus-visible) span {
+  display: none;
+}
+.stage-flat .stage-tags {
+  box-sizing: border-box;
+  padding: 18vh 5vw 22vh;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 250px));
+  grid-template-rows: repeat(2, 1fr);
+  justify-content: center;
+  align-items: center;
+  gap: 2.5vw;
+  background: #10062773;
+}
+.stage-flat .stage-tag {
+  opacity: 1;
+  position: static;
+  flex-direction: column;
+  pointer-events: auto;
+  white-space: normal;
+  font-size: clamp(12px, 1.5vw, 19px);
+  min-height: 15vh;
+  border-radius: 20px;
+  padding: 3px;
+  background: linear-gradient(#594591e8, #20113df7);
+  box-shadow:
+    0 6px 0 #281640,
+    0 8px 18px #100531a0;
+}
+.stage-flat .stage-tag svg {
+  width: clamp(22px, 6vh, 40px);
+  height: auto;
+}
+.stage-flat .stage-tag:hover {
+  background: #7d4cb9;
+}
+.stage-flat .stage-tag.muted {
+  background: #201c2ed9;
+}
+.stage-retry {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+.stage-retry:enabled:active {
+  transform: translate(-50%, 2px);
+}
+.stage-flat .stage-tag img {
+  width: 90%;
+  max-height: 12vh;
+  object-fit: contain;
+  filter: drop-shadow(0 3px 5px #030423);
+}
+.stage-flat .stage-tag.muted img {
+  opacity: 0.42;
+}
+.stage-flat .stage-tag.muted svg {
+  position: absolute;
+}
