@@ -4,7 +4,7 @@ import type { Note, Part } from './scores'
 
 // One 48 kHz sprite per instrument. Decode only the six requested players.
 // Group takes by nominal pitch but keep each take's individual tuning.
-type Take = { pitch: number; data: Float32Array; rate: number }
+type Take = { pitch: number; channels: Float32Array[]; rate: number }
 type Zone = { key: number; takes: Take[] }
 type Instrument = { main: Zone[] } & Partial<Record<Articulation, Zone[]>>
 const cache = new Map<number, Promise<Instrument>>()
@@ -15,6 +15,7 @@ async function load(ctx: AudioContext, id: number): Promise<Instrument> {
   if (!request.ok) throw Error(`Sample ${id}: HTTP ${request.status}`)
   const buffer = await ctx.decodeAudioData(await request.arrayBuffer())
   const wave = buffer.getChannelData(0)
+  const channels = buffer.numberOfChannels === 2 ? [wave, buffer.getChannelData(1)] : [wave]
   const hz = buffer.sampleRate
   // The inaudible prefix contains a short marker at +50 ms. Use it to
   // compensate for differences in MP3 padding across browser decoders.
@@ -34,7 +35,11 @@ async function load(ctx: AudioContext, id: number): Promise<Instrument> {
       if (wave.length < last - 0.02 * hz) throw Error(`Truncated sample sprite ${id}`)
       const key = Math.round(pitch)
       if (zones[zones.length - 1]?.key !== key) zones.push({ key, takes: [] })
-      zones[zones.length - 1]!.takes.push({ pitch, rate: hz, data: wave.subarray(first, last) })
+      zones[zones.length - 1]!.takes.push({
+        pitch,
+        rate: hz,
+        channels: channels.map((w) => w.subarray(first, last)),
+      })
     }
     instrument[articulation] = zones
   }
@@ -71,47 +76,79 @@ function releaseTime(id: number) {
   if (id === 20 || id === 21) return 0.85
   if (id === 24 || id === 18) return 0.21
   if (id >= 17) return 0.45
-  return id <= 3 ? 0.16 : 0.118
+  return id <= 3 ? 0.235 : 0.16
 }
 
-// Place each attack directly on the score's clock. Interpolate the waveform
-// with four points, preserving high harmonics when transposing a recording.
-function writeNote(dest: Float32Array, note: Note, id: number, sample: Take, gain: number) {
+// Four-point interpolation keeps the upper partials of transposed recordings.
+// Both microphones follow exactly the same playback head and envelope.
+function hermite(wave: Float32Array, n: number, t: number) {
+  const b = wave[n],
+    c = wave[n + 1]
+  const m = (c - (wave[n - 1] ?? 0)) * 0.5
+  const k = (wave[n + 2] - b) * 0.5
+  return b + t * (m + t * (3 * (c - b) - 2 * m - k + t * (2 * (b - c) + m + k)))
+}
+
+function writeNote(dest: Float32Array[], note: Note, id: number, sample: Take, gain: number) {
   const start = Math.round(note.time * rate)
   const step = (sample.rate / rate) * 2 ** ((note.pitch - sample.pitch) / 12)
-  const attack = rate * (id === 4 || id >= 17 ? 0.0007 : 0.008)
+  const struck = id === 4 || id >= 17
+  const attack = rate * (struck ? 0.0007 : 0.008)
   const release = rate * releaseTime(id)
   const level = (note.velocity ?? 1) * gain * trim[id]
-  const wave = sample.data
+  const [left, right] = sample.channels
   const limit = Math.floor(
-    Math.min(dest.length - start, (wave.length - 2) / step, note.duration * rate + release),
+    Math.min(dest[0].length - start, (left.length - 2) / step, note.duration * rate + release),
   )
+  const swell = !struck && note.duration > 0.35
   for (let i = 1; i < limit; i++) {
     const f = i * step,
       n = Math.floor(f),
       t = f - n
-    const a = wave[n - 1] ?? 0,
-      b = wave[n],
-      c = wave[n + 1],
-      d = wave[n + 2]
-    const m = (c - a) * 0.5,
-      k = (d - b) * 0.5
-    const s = b + t * (m + t * (3 * (c - b) - 2 * m - k + t * (2 * (b - c) + m + k)))
     const tail = Math.min(1, (limit - i - 1) / release)
-    dest[start + i] += level * s * Math.min(1, i / attack) * tail * tail
+    const phase = i / limit
+    // A single, asymmetric swell for a sustained breath or bow. Leave the
+    // natural transient and decay of hammers, drums and plucks intact.
+    const expression = swell ? 0.86 + phase * (0.86 - 0.99 * phase) : 1
+    const env = level * expression * Math.min(1, i / attack) * tail * tail
+    dest[0][start + i] += env * hermite(left, n, t)
+    if (right) dest[1][start + i] += env * hermite(right, n, t)
+  }
+}
+
+// Keep the score clock and hit windows unchanged. Slightly stagger entrances
+// behind the beat, never before a target, so missed notes stay silent.
+// The fixed sequence is shared by replay, karaoke and the guide-free track.
+function performance(part: Part, index: number) {
+  const note = part.notes[index]
+  if (!part.role) return note
+  const id = part.id
+  const bowedOrBlown = id < 17 && id !== 4
+  const seed = id * 117 + index * 13.79
+  const breath = Math.sin(seed * 0.37),
+    touch = Math.sin(seed * 2.67)
+  const delay = (bowedOrBlown ? 0.0055 : 0.003) * (1 + breath)
+  const drift = bowedOrBlown ? 0.023 * Math.sin(seed) : 0
+  return {
+    ...note,
+    time: note.time + delay,
+    velocity: (note.velocity ?? 1) * (1 + 0.043 * touch),
+    duration: note.duration * (1 + 0.039 * breath),
+    pitch: note.pitch + drift,
   }
 }
 
 export async function renderPart(ctx: AudioContext, part: Part, seconds: number): Promise<AudioBuffer> {
   const { id, notes } = part
   const samples = await bank(ctx, id)
-  const buffer = ctx.createBuffer(1, Math.round(seconds * rate), rate)
-  const data = buffer.getChannelData(0)
-  // Rotate separately for each register and articulation. Seeking and replay
-  // use the same rendered performance, including the player's rhythm stem.
+  const channels = samples.main[0].takes[0].channels.length
+  const buffer = ctx.createBuffer(channels, Math.round(seconds * rate), rate)
+  const data = Array.from({ length: channels }, (_, c) => buffer.getChannelData(c))
   const cursor = new Map<Zone, number>()
-  for (const note of notes) {
+  for (let i = 0; i < notes.length; i++) {
+    const note = performance(part, i)
     const play = (zone: Zone, gain = 1) => {
+      if (gain < 0.005) return
       const index = cursor.get(zone) ?? 0
       cursor.set(zone, (index + 1) % zone.takes.length)
       writeNote(data, note, id, zone.takes[index], gain)
@@ -125,18 +162,25 @@ export async function renderPart(ctx: AudioContext, part: Part, seconds: number)
       Math.abs(short.key - note.pitch) <= 4 &&
       note.duration <= (id <= 3 || id === 16 ? 0.39 : 0.265)
     ) {
-      // Recorded spiccato bows and tongued attacks for quick passages.
       play(short)
-    } else if (samples.soft) {
-      // Crossfade between soft and medium mallets as the score builds.
-      const strength = Math.min(1, Math.max(0, ((note.velocity ?? 1) - 0.55) * 1.5))
-      play(closest(samples.soft, note.pitch), Math.sqrt(1 - strength))
-      play(main, Math.sqrt(strength))
-    } else if (samples.section && part.role) {
-      // Layer a soloist's attack into the section's sustained bows.
-      play(main, 0.52)
-      play(closest(samples.section, note.pitch), 0.83)
-    } else play(main)
+    } else {
+      const section = samples.section && part.role
+      const normal = section ? closest(samples.section!, note.pitch) : main
+      const low = samples.soft && (!samples.section || section) ? closest(samples.soft, note.pitch) : normal
+      const high = samples.forte ? closest(samples.forte, note.pitch) : normal
+      // At the register limits avoid stretching a rare dynamic too far.
+      const distance = Math.max(Math.abs(low.key - note.pitch), Math.abs(high.key - note.pitch))
+      const weight = section ? 0.9 : 1
+      if (low === high || distance > 5) play(normal, weight)
+      else {
+        const strength = Math.min(1, Math.max(0, ((note.velocity ?? 1) - 0.35) / 0.61))
+        // Celesta strikes are phase-aligned. Independently played takes
+        // use an equal-power crossfade to avoid dips in the middle.
+        play(low, weight * (id === 26 ? 1 - strength : Math.sqrt(1 - strength)))
+        play(high, weight * (id === 26 ? strength : Math.sqrt(strength)))
+      }
+      if (section) play(main, 0.44)
+    }
   }
   return buffer
 }
@@ -162,9 +206,11 @@ export function soloPart(id: number): Part {
   }
   const notes = motif.map((v, i) => ({
     pitch: id === 24 ? drum[i] : base + ([18, 19, 20, 21, 23].includes(id) ? 0 : v),
-    time: 0.05 + i * 0.355,
-    duration: i === 15 ? 0.85 : 0.278,
-    velocity: (i % 4 === 0 ? 1 : 0.76) * (soloGain[id] ?? 1),
+    time: 0.05 + i * 0.355 + (i >= 8 ? 0.065 : 0) + Math.sin(i * 1.8) * 0.009,
+    duration: i === 15 ? 0.85 : [0.334, 0.302, 0.245, 0.324, 0.351, 0.269, 0.235, 0.298][i % 8],
+    velocity:
+      [0.82, 0.7, 0.76, 0.96, 0.9, 0.72, 0.68, 0.61, 0.8, 0.84, 0.96, 1, 0.86, 0.8, 0.72, 0.67][i] *
+      (soloGain[id] ?? 1),
   }))
   return { id, notes }
 }

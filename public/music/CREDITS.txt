@@ -2,7 +2,7 @@ Stebuklų orkestras / Orchestra of Wonders
 Orchestral sample sources & adaptations
 
 The game uses new interactive arrangements built from individual notes.
-The assets are not complete performances. The numbered sources below
+For full performances, see ../recordings/CREDITS.txt. The numbered sources below
 correspond to the itemized list in sprite order at the end of this file.
 
 [0] VS Chamber Orchestra 2 Community Edition
@@ -23,12 +23,13 @@ correspond to the itemized list in sprite order at the end of this file.
     See sample-source-info.txt and LICENSE.md for original attribution.
     CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
 
-[3] Celesta
-    FluidR3 GM SoundFont by Frank Wen, rendered notes from Benjamin
-    Gleitzman's MIDI.js Soundfonts collection.
-    https://github.com/gleitz/midi-js-soundfonts/tree/044fab8e1456bfafc5776e86dfd6bb8697149aef/FluidR3_GM/celesta-mp3
-    CC BY 3.0 US https://creativecommons.org/licenses/by/3.0/us/
-    The original soundfont's MIT notice is also included below.
+[3] Acoustic celesta
+    stamperadam, https://freesound.org/people/stamperadam/packs/6166
+    FLAC sources via Sonatina Symphonic Orchestra
+    https://github.com/peastman/sso/tree/825e240ee518103e11903c49f42983914ed713cc/Sonatina%20Symphonic%20Orchestra/Samples/Celeste
+    CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/
+    Stereo hard and soft strikes, high-pass filtered, phase-aligned,
+    level-matched and faded, resampled to 48 kHz and encoded as MP3.
 
 [4] Versilian Community Sample Library (VCSL)
     Versilian Studios LLC. Drum kit and soft xylophone.
@@ -41,7 +42,7 @@ correspond to the itemized list in sprite order at the end of this file.
     Public domain, per the IMIS entry in the source README.
 
 Changes for this game
-    All samples are trimmed excerpts. Audio was downmixed to mono,
+    All samples are trimmed excerpts. Stereo preserved where available,
     resampled to 48 kHz, high-pass filtered below the instrument register,
     level-matched and re-encoded as MP3. Individual takes are pitch-corrected,
     transposed, articulated, layered and mixed during playback. Instrument 15
@@ -49,27 +50,20 @@ Changes for this game
     with adjusted harmonic balance and vibrato. It is an approximation.
     Source IDs in brackets identify the original files below.
 
-FluidR3 GM
-    Copyright © 2000-2002, 2008 Frank Wen
-    Copyright © 2008 Toby Smithe
+Room impulse (hall.wav)
+    Saint Lawrence Church, Molenbeek-Wersbeek, Belgium. OpenAirLib.
+    Two DPA 4060 microphones spaced 70 cm apart. Public Domain per
+    https://github.com/andigamesandmusic/Reverb.js/blob/master/Library/SaintLawrenceChurchMolenbeekWersbeekBelgium.attribution.txt
+    Original http://www.openairlib.net/auralizationdb/content/saint-lawrence-church-molenbeek-wersbeek-belgium
+    Resampled to 48 kHz, direct sound removed, bass roll-off, pre-delay and fades.
 
-    Permission is hereby granted, free of charge, to any person obtaining a
-    copy of this software and associated documentation files (the "Software"),
-    to deal in the Software without restriction, including without limitation
-    the rights to use, copy, modify, merge, publish, distribute, sublicense,
-    and/or sell copies of the Software, and to permit persons to whom the
-    Software is furnished to do so, subject to the following conditions:
-
-    The above copyright notice and this permission notice shall be included
-    in all copies or substantial portions of the Software.
-
-    THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS
-    OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-    FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
-    THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR
-    OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE,
-    ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR
-    OTHER DEALINGS IN THE SOFTWARE.
+Effects
+    applause.mp3 — Concert audience applause 1, thaighaudio, CC0 1.0.
+    https://freesound.org/people/thaighaudio/sounds/478414/
+    https://creativecommons.org/publicdomain/zero/1.0/
+    From https://github.com/TheOrcDev/videorc/tree/HEAD/apps/desktop/resources/sounds/starter
+    Trimmed, faded, level adjusted and converted to MP3.
+    chime.mp3 — three notes from the celesta [3] above.
 
 Sprite slots
     Articulation, calibrated MIDI root or percussion key, source ID, file.
@@ -115,6 +109,17 @@ Sprite slots
   short    83.05 [0] Strings/Violin Section/Spic/VlnEns_Spic_B4_v2_rr2.wav
   short    86.03 [0] Strings/Violin Section/Spic/VlnEns_Spic_D5_v2_rr1.wav
   short    85.99 [0] Strings/Violin Section/Spic/VlnEns_Spic_D5_v2_rr2.wav
+  soft     54.97 [0] Strings/Violin Section/susVib/VlnEns_susVib_G2_v1.wav
+  soft     56.98 [0] Strings/Violin Section/susVib/VlnEns_susVib_A2_v1.wav
+  soft     58.95 [0] Strings/Violin Section/susVib/VlnEns_susVib_B2_v1.wav
+  soft     61.99 [0] Strings/Violin Section/susVib/VlnEns_susVib_D3_v1.wav
+  soft     66.01 [0] Strings/Violin Section/susVib/VlnEns_susVib_F#3_v1.wav
+  soft     68.94 [0] Strings/Violin Section/susVib/VlnEns_susVib_A3_v1.wav
+  soft     72.02 [0] Strings/Violin Section/susVib/VlnEns_susVib_C4_v1.wav
+  soft     76.03 [0] Strings/Violin Section/susVib/VlnEns_susVib_E4_v1.wav
+  soft     78.99 [0] Strings/Violin Section/susVib/VlnEns_susVib_G4_v1.wav
+  soft     82.99 [0] Strings/Violin Section/susVib/VlnEns_susVib_B4_v1.wav
+  soft     85.99 [0] Strings/Violin Section/susVib/VlnEns_susVib_D5_v1.wav
 
 1.mp3
   main     49.95 [0] Strings/Viola Section/susvib/ViolaEns_susvib_D2_v2_1.wav
@@ -136,6 +141,13 @@ Sprite slots
   short    64.96 [0] Strings/Viola Section/spic/Violas_spic_F3_v2_rr2.wav
   short    69.05 [0] Strings/Viola Section/spic/Violas_spic_A3_v2_rr1.wav
   short    69.00 [0] Strings/Viola Section/spic/Violas_spic_A3_v2_rr2.wav
+  soft     49.99 [0] Strings/Viola Section/susvib/ViolaEns_susvib_D2_v1_1.wav
+  soft     52.03 [0] Strings/Viola Section/susvib/ViolaEns_susvib_E2_v1_1.wav
+  soft     54.94 [0] Strings/Viola Section/susvib/ViolaEns_susvib_G2_v1_1.wav
+  soft     58.98 [0] Strings/Viola Section/susvib/ViolaEns_susvib_B2_v1_1.wav
+  soft     61.99 [0] Strings/Viola Section/susvib/ViolaEns_susvib_D3_v1_1.wav
+  soft     64.98 [0] Strings/Viola Section/susvib/ViolaEns_susvib_F3_v1_1.wav
+  soft     68.99 [0] Strings/Viola Section/susvib/ViolaEns_susvib_A3_v1_1.wav
 
 2.mp3
   main     36.00 [0] Strings/Cello Section/susvib/susvib_C1_v1_1.wav
@@ -157,6 +169,12 @@ Sprite slots
   short    52.97 [0] Strings/Cello Section/spic/spic_F2_v2_RR2.wav
   short    57.05 [0] Strings/Cello Section/spic/spic_A2_v2_RR1.wav
   short    57.06 [0] Strings/Cello Section/spic/spic_A2_v2_RR2.wav
+  forte    35.97 [0] Strings/Cello Section/susvib/susvib_C1_v3_1.wav
+  forte    42.97 [0] Strings/Cello Section/susvib/susvib_G1_v3_1.wav
+  forte    47.00 [0] Strings/Cello Section/susvib/susvib_B1_v3_1.wav
+  forte    53.01 [0] Strings/Cello Section/susvib/susvib_F2_v3_1.wav
+  forte    56.99 [0] Strings/Cello Section/susvib/susvib_A2_v3_1.wav
+  forte    60.02 [0] Strings/Cello Section/susvib/susvib_C3_v3_1.wav
 
 3.mp3
   main     30.00 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_F#0_v3_rr1.wav
@@ -177,6 +195,15 @@ Sprite slots
   short    37.82 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_D1_v3_rr2.wav
   short    39.97 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_E1_v3_rr1.wav
   short    40.02 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_E1_v3_rr2.wav
+  soft     29.99 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_F#0_v1_rr1.wav
+  soft     31.01 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_G0_v1_rr1.wav
+  soft     34.00 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_A#0_v1_rr1.wav
+  soft     36.03 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_C1_v1_rr1.wav
+  soft     37.98 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_D1_v1_rr1.wav
+  soft     39.99 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_E1_v1_rr1.wav
+  soft     41.98 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_F#1_v1_rr1.wav
+  soft     44.00 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_G#1_v1_rr1.wav
+  soft     45.03 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_A1_v1_rr1.wav
   pizz     27.96 [0] Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E0_v3_rr1.wav
   pizz     27.96 [0] Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E0_v3_rr2.wav
   pizz     29.89 [0] Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_F#0_v3_rr1.wav
@@ -216,6 +243,11 @@ Sprite slots
   short    84.01 [0] Woodwinds/Flute/stac/LDFlute_stac_C5_v2_rr2.wav
   short    87.94 [0] Woodwinds/Flute/stac/LDFlute_stac_E5_v2_rr1.wav
   short    87.93 [0] Woodwinds/Flute/stac/LDFlute_stac_E5_v2_rr2.wav
+  forte    64.00 [0] Woodwinds/Flute/susNV/LDFlute_susNV_E3_v3_1.wav
+  forte    69.00 [0] Woodwinds/Flute/susNV/LDFlute_susNV_A3_v3_1.wav
+  forte    72.00 [0] Woodwinds/Flute/susNV/LDFlute_susNV_C4_v3_1.wav
+  forte    76.00 [0] Woodwinds/Flute/susNV/LDFlute_susNV_E4_v3_1.wav
+  forte    81.00 [0] Woodwinds/Flute/susNV/LDFlute_susNV_A4_v3_1.wav
 
 6.mp3
   main     79.01 [0] Woodwinds/Piccolo/Sus/piccolo_G4_sustain1.wav
@@ -245,6 +277,13 @@ Sprite slots
   short    69.97 [0] Woodwinds/Clarinet/stac/DCClar_stac_A#3_v2_rr2_sum.wav
   short    73.84 [0] Woodwinds/Clarinet/stac/DCClar_stac_D4_v2_rr1_sum.wav
   short    73.86 [0] Woodwinds/Clarinet/stac/DCClar_stac_D4_v2_rr2_sum.wav
+  soft     53.03 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_F2_v1_rr1_sum.wav
+  soft     58.02 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_A#2_v1_rr1_sum.wav
+  soft     62.04 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_D3_v1_rr1_sum.wav
+  soft     65.01 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_F3_v1_rr1_sum.wav
+  soft     70.05 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_A#3_v1_rr1_sum.wav
+  soft     74.03 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_D4_v1_rr1_sum.wav
+  soft     77.02 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_F4_v1_rr1_sum.wav
 
 8.mp3
   main     49.40 [5] bass-clarinet/BCl_ff-48-C3.flac
@@ -287,6 +326,12 @@ Sprite slots
   short    73.96 [0] Woodwinds/Oboe/Stacc/Oboe_Stacc_D4_v2_rr2_Main.wav
   short    77.00 [0] Woodwinds/Oboe/Stacc/Oboe_Stacc_F4_v2_rr1_Main.wav
   short    76.99 [0] Woodwinds/Oboe/Stacc/Oboe_Stacc_F4_v2_rr2_Main.wav
+  soft     58.02 [0] Woodwinds/Oboe/Sus/Oboe_Sus_A#2_v1_Main.wav
+  soft     62.00 [0] Woodwinds/Oboe/Sus/Oboe_Sus_D3_v1_Main.wav
+  soft     64.96 [0] Woodwinds/Oboe/Sus/Oboe_Sus_F3_v1_Main.wav
+  soft     69.97 [0] Woodwinds/Oboe/Sus/Oboe_Sus_A#3_v1_Main.wav
+  soft     73.99 [0] Woodwinds/Oboe/Sus/Oboe_Sus_D4_v1_Main.wav
+  soft     77.02 [0] Woodwinds/Oboe/Sus/Oboe_Sus_F4_v1_Main.wav
 
 10.mp3
   main     37.00 [0] Woodwinds/Bassoon/sus/PSBassoon_C#1_v2_1.wav
@@ -320,6 +365,14 @@ Sprite slots
   short    67.00 [0] Woodwinds/Bassoon/stac/PSBassoon_G3_v2_rr2.wav
   short    72.00 [0] Woodwinds/Bassoon/stac/PSBassoon_C4_v2_rr1.wav
   short    71.99 [0] Woodwinds/Bassoon/stac/PSBassoon_C4_v2_rr2.wav
+  soft     42.99 [0] Woodwinds/Bassoon/vib/PSBassoon_G1_v1_1.wav
+  soft     45.02 [0] Woodwinds/Bassoon/vib/PSBassoon_A1_v1_1.wav
+  soft     48.01 [0] Woodwinds/Bassoon/vib/PSBassoon_C2_v1_1.wav
+  soft     55.00 [0] Woodwinds/Bassoon/vib/PSBassoon_G2_v1_1.wav
+  soft     60.00 [0] Woodwinds/Bassoon/vib/PSBassoon_C3_v1_1.wav
+  soft     64.01 [0] Woodwinds/Bassoon/vib/PSBassoon_E3_v1_1.wav
+  soft     66.99 [0] Woodwinds/Bassoon/vib/PSBassoon_G3_v1_1.wav
+  soft     69.00 [0] Woodwinds/Bassoon/vib/PSBassoon_A3_v1_1.wav
 
 11.mp3
   main     54.00 [2] samples/saxophone/Fs3.wav
@@ -354,6 +407,12 @@ Sprite slots
   short    74.01 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_D4_v2_rr2.wav
   short    77.03 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_F4_v2_rr1.wav
   short    76.98 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_F4_v2_rr2.wav
+  soft     59.94 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_C3_v1_rr1.wav
+  soft     63.05 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_D#3_v1_rr1.wav
+  soft     67.07 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v1_rr1.wav
+  soft     70.02 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_A#3_v1_rr1.wav
+  soft     73.99 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_D4_v1_rr1.wav
+  soft     77.02 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_F4_v1_rr1.wav
 
 13.mp3
   main     41.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_F1_v2_1.wav
@@ -369,6 +428,13 @@ Sprite slots
   short    58.00 [0] Brass/Tenor Trombone/stac/tenortbn_stac_A#2_v2_rr2.wav
   short    62.01 [0] Brass/Tenor Trombone/stac/tenortbn_stac_D3_v2_rr1.wav
   short    62.00 [0] Brass/Tenor Trombone/stac/tenortbn_stac_D3_v2_rr2.wav
+  soft     45.99 [0] Brass/Tenor Trombone/sus/tenortbn_sus_A#1_v1_1.wav
+  soft     50.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_D2_v1_1.wav
+  soft     53.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_F2_v1_1.wav
+  soft     60.01 [0] Brass/Tenor Trombone/sus/tenortbn_sus_C3_v1_1.wav
+  soft     61.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_C#3_v1_1.wav
+  soft     63.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_D#3_v1_1.wav
+  soft     65.01 [0] Brass/Tenor Trombone/sus/tenortbn_sus_F3_v1_1.wav
 
 14.mp3
   main     42.96 [0] Brass/F Horn/sus/MOHorn_sus_G1_v2_1.wav
@@ -386,6 +452,12 @@ Sprite slots
   short    57.06 [0] Brass/F Horn/stac/MOHorn_stac_A2_v2_rr2.wav
   short    60.08 [0] Brass/F Horn/stac/MOHorn_stac_C3_v2_rr1.wav
   short    60.07 [0] Brass/F Horn/stac/MOHorn_stac_C3_v2_rr2.wav
+  soft     43.16 [0] Brass/F Horn/sus/MOHorn_sus_G1_v1_1.wav
+  soft     46.03 [0] Brass/F Horn/sus/MOHorn_sus_A#1_v1_1.wav
+  soft     50.04 [0] Brass/F Horn/sus/MOHorn_sus_D2_v1_1.wav
+  soft     52.95 [0] Brass/F Horn/sus/MOHorn_sus_F2_v1_1.wav
+  soft     56.93 [0] Brass/F Horn/sus/MOHorn_sus_A2_v1_1.wav
+  soft     59.99 [0] Brass/F Horn/sus/MOHorn_sus_C3_v1_1.wav
 
 15.mp3
   main     43.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_F1_v2_1.wav
@@ -416,6 +488,10 @@ Sprite slots
   short    45.98 [0] Brass/Tuba/stac/Tuba3_stac_A#1_v2_rr2_Sum.wav
   short    45.96 [0] Brass/Tuba/stac/Tuba3_stac_A#1_v2_rr3_Sum.wav
   short    45.95 [0] Brass/Tuba/stac/Tuba3_stac_A#1_v2_rr4_Sum.wav
+  soft     33.95 [0] Brass/Tuba/sus/Tuba3_sus_A#0_v1_rr1_Mid.wav
+  soft     39.05 [0] Brass/Tuba/sus/Tuba3_sus_D#1_v1_rr1_Mid.wav
+  soft     40.90 [0] Brass/Tuba/sus/Tuba3_sus_F1_v1_rr1_Mid.wav
+  soft     45.96 [0] Brass/Tuba/sus/Tuba3_sus_A#1_v1_rr1_Mid.wav
 
 17.mp3
   main     41.49 [0] Percussion/Timpani/Timpani1_Hit_v3_rr1_Sum.wav
@@ -483,16 +559,19 @@ Sprite slots
   main     84.08 [1] salamander/C6.mp3
 
 26.mp3
-  main     66.00 [3] FluidR3_GM/celesta-mp3/Gb4.mp3
-  main     68.00 [3] FluidR3_GM/celesta-mp3/Ab4.mp3
-  main     70.00 [3] FluidR3_GM/celesta-mp3/Bb4.mp3
-  main     72.00 [3] FluidR3_GM/celesta-mp3/C5.mp3
-  main     74.00 [3] FluidR3_GM/celesta-mp3/D5.mp3
-  main     76.00 [3] FluidR3_GM/celesta-mp3/E5.mp3
-  main     77.99 [3] FluidR3_GM/celesta-mp3/Gb5.mp3
-  main     79.99 [3] FluidR3_GM/celesta-mp3/Ab5.mp3
-  main     81.99 [3] FluidR3_GM/celesta-mp3/Bb5.mp3
-  main     84.10 [3] FluidR3_GM/celesta-mp3/C6.mp3
-  main     86.10 [3] FluidR3_GM/celesta-mp3/D6.mp3
-  main     88.10 [3] FluidR3_GM/celesta-mp3/E6.mp3
-  main     90.02 [3] FluidR3_GM/celesta-mp3/Gb6.mp3
+  main     63.940 [3] celeste-e4-hard.flac
+  main     67.969 [3] celeste-g#4-hard.flac
+  main     72.033 [3] celeste-c5-hard.flac
+  main     76.061 [3] celeste-e5-hard.flac
+  main     80.035 [3] celeste-g#5-hard.flac
+  main     84.037 [3] celeste-c6-hard.flac
+  main     88.052 [3] celeste-e6-hard.flac
+  main     92.276 [3] celeste-g#6-hard.flac
+  soft     63.960 [3] celeste-e4-soft.flac
+  soft     67.977 [3] celeste-g#4-soft.flac
+  soft     72.037 [3] celeste-c5-soft.flac
+  soft     76.065 [3] celeste-e5-soft.flac
+  soft     80.037 [3] celeste-g#5-soft.flac
+  soft     84.039 [3] celeste-c6-soft.flac
+  soft     88.054 [3] celeste-e6-soft.flac
+  soft     92.278 [3] celeste-g#6-soft.flac

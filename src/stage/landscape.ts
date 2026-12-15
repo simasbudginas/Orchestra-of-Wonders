@@ -52,7 +52,11 @@ export function landscape(scene: T.Scene, id: string) {
       varying vec2 coord;
       void main() {
         vec2 st = coord * view.zw + view.xy;
-        vec3 art = texture2D(picture, st).rgb;
+        // The distant clearing goes gently out of focus behind the players.
+        // Sample mip levels instead of a second full-frame postprocessing pass.
+        float depth = smoothstep(.16, .6, coord.y) * (1.-smoothstep(.59,.82,coord.y));
+        vec3 art = texture2D(picture, st, 1.8*depth).rgb;
+        art = mix(art, haze, .4 * depth);
         float falloff = smoothstep(0., .22, st.y);
         float ground = smoothstep(edge-.13,edge+.28,coord.y);
         float contrast = (1.-veil)*ready*falloff*ground;
@@ -69,7 +73,7 @@ export function landscape(scene: T.Scene, id: string) {
     const sourceRatio = image.image ? image.image.width / image.image.height : 16 / 9
     const width = Math.min(1, aspect / sourceRatio) * T.MathUtils.clamp(0.962 + 0.067 * (zoom - 1), 0.87, 1)
     const height = (width * sourceRatio) / aspect
-    const top = 0.56 - height * (0.395 + 0.16 * intro)
+    const top = 0.56 - height * (0.37 + 0.18 * intro)
     view.set(
       0.5 * (1 - width) + yaw / Math.PI + 0.035 * intro,
       1 - height - top - 0.12 * (pitch - 0.16),

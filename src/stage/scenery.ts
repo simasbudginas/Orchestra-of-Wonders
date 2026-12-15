@@ -138,7 +138,11 @@ export function scenery(scene: T.Scene, id: string, quality: number) {
   const [sky, hill, dark, accent] = palette(id)
   scene.background = new T.Color(dark)
   const compose = landscape(scene, id)
-  const stage = new T.Mesh(new T.CircleGeometry(7.1, 100), new T.MeshBasicMaterial({ map: floor(id) }))
+  const stage = new T.Mesh(
+    new T.CircleGeometry(7.1, 100),
+    new T.MeshPhongMaterial({ map: floor(id), specular: 0x604134, shininess: 36 }),
+  )
+  stage.receiveShadow = true
   stage.rotation.x = -Math.PI * 0.5
   scene.add(stage)
   const base = new T.Mesh(
@@ -162,13 +166,25 @@ export function scenery(scene: T.Scene, id: string, quality: number) {
   audienceFloor.rotation.x = -Math.PI * 0.5
   audienceFloor.position.y = -2.3
   scene.add(audienceFloor)
-  const hemi = new T.HemisphereLight('#ffe6ff', '#ffbf9b', 1.23)
-  const front = new T.DirectionalLight('#fff0d9', 2.12)
-  front.position.set(-5, 9, 7)
-  const rim = new T.DirectionalLight('#ffdd93', 2.9)
-  rim.position.set(1, 4, -7)
-  const fill = new T.DirectionalLight('#bbc7ff', 0.92)
-  fill.position.set(6, 2, 4)
+  const moonlight = ['bells', 'night', 'king', 'fairy'].includes(id)
+  const hemi = new T.HemisphereLight('#ffedff', '#ffccac', 1.02)
+  const front = new T.DirectionalLight('#ffeacc', 2.67)
+  front.position.set(-5, 9, 6)
+  // Keep the key tightly fitted around the musicians even in orbit mode.
+  if (quality) {
+    front.castShadow = true
+    const resolution = quality === 2 ? 2048 : 1024
+    front.shadow.mapSize.set(resolution, resolution)
+    Object.assign(front.shadow.camera, { left: -7.5, right: 7.5, bottom: -7, top: 8, near: 1, far: 23 })
+    front.shadow.camera.updateProjectionMatrix()
+    front.shadow.bias = -0.00042
+    front.shadow.normalBias = 0.013
+    front.shadow.intensity = 0.69
+  }
+  const rim = new T.DirectionalLight(moonlight ? '#b9dbff' : '#ffe0a9', 3.55)
+  rim.position.set(2, 2.65, -7)
+  const fill = new T.DirectionalLight(moonlight ? '#a2adff' : '#adcbff', 1.3)
+  fill.position.set(6, 1.5, 3)
   scene.add(hemi, front, fill, rim)
   const glow = radial('#ffcc67', [
     [0, 1],
@@ -209,7 +225,7 @@ export function scenery(scene: T.Scene, id: string, quality: number) {
 export function disposeScene(scene: T.Scene) {
   const resources = new Set<{ dispose: () => void }>()
   scene.traverse((o) => {
-    if (o instanceof T.InstancedMesh) resources.add(o)
+    if (o instanceof T.InstancedMesh || o instanceof T.DirectionalLight) resources.add(o)
     if (o instanceof T.Mesh || o instanceof T.Sprite || o instanceof T.Points || o instanceof T.Line) {
       resources.add(o.geometry)
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {

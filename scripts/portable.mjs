@@ -17,6 +17,7 @@ const mime = {
   '.svg': 'image/svg+xml',
   '.woff2': 'font/woff2',
   '.mp3': 'audio/mpeg',
+  '.wav': 'audio/wav',
   '.txt': 'text/plain',
 }
 const files = {}
@@ -47,10 +48,20 @@ for (const name of Object.keys(encoded)) {
 const preload = `
 globalThis.orchestraAssets = {};
 for(const [path,data] of Object.entries(${JSON.stringify(encoded)})) {
-  const [header, body] = data.split(',');
-  const bytes = Uint8Array.from(atob(body), c => c.charCodeAt(0));
-  const blob = new Blob([bytes],{type:header.slice(5,-7)});
-  globalThis.orchestraAssets[path] = URL.createObjectURL(blob);
+  // Decode only the assets the player requests. In particular, the entire
+  // listening library need not be decoded just to show the main menu.
+  Object.defineProperty(globalThis.orchestraAssets, path, {
+    configurable: true,
+    get() {
+      const [header, body] = data.split(',');
+      const raw = atob(body);
+      const bytes = new Uint8Array(raw.length);
+      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+      const url = URL.createObjectURL(new Blob([bytes],{type:header.slice(5,-7)}));
+      Object.defineProperty(this, path, {value:url});
+      return url;
+    }
+  });
 }
 `
 const html = `<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stebuklų orkestras</title><style>${styles}</style></head>

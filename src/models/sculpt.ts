@@ -1,3 +1,4 @@
+import { polish } from './finish'
 import * as T from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 
@@ -22,11 +23,15 @@ const smallPipe = new T.CylinderGeometry(1, 1, 1, 6)
 const box = new T.BoxGeometry()
 const pipe = new T.CylinderGeometry(1, 1, 1, 10)
 const up = new T.Vector3(0, 1, 0)
+const varnished = new Set([0xe67325,0xb64c2c,0xa05132,0x854020,0x733018,0x762d17,0x664029,0xbb4c38,0xc9643c,0x954532,0xc2753e])
 const shiny = new Set([gold, light, copper, silver, bronze])
 
 /** Batch disconnected shapes into one indexed, vertex-coloured mesh per moving part. */
 export class Sculpt {
-  constructor(readonly low = false) {}
+  private finish?: number[]
+  constructor(readonly low = false, instrument = false) {
+    if (!low && instrument) this.finish = []
+  }
   private xyz: number[] = []
   private faces: number[] = []
   private rgb: number[] = []
@@ -41,9 +46,11 @@ export class Sculpt {
     const offset = this.xyz.length / 3,
       index = g.index
     const metal = shiny.has(color)
+    const kind = metal ? 2 : varnished.has(color) ? 1 : 0
     for (let i = 0; i < g.attributes.position.count; i++) {
       v.fromBufferAttribute(g.attributes.position, i).applyMatrix4(matrix)
       this.xyz.push(v.x, v.y, v.z)
+      this.finish?.push(kind)
       v.fromBufferAttribute(g.attributes.normal, i).applyNormalMatrix(normal)
       this.normal.push(v.x, v.y, v.z)
       // Painted warm highlights and cool ambient shading survive diffuse lighting.
@@ -104,6 +111,10 @@ export class Sculpt {
       g,
       new T.MeshPhongMaterial({ vertexColors: true, shininess: 32, specular: 0x28202a }),
     )
+    if (this.finish) {
+      g.setAttribute('surfaceKind', new T.Uint8BufferAttribute(this.finish, 1))
+      polish(m.material)
+    }
     m.name = name
     m.castShadow = true
     m.receiveShadow = true

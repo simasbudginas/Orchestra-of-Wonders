@@ -3,7 +3,7 @@ import type { Song } from './music'
 export type Difficulty = 0 | 1 | 2
 export type Note = { time: number; lanes: number[]; hold: number }
 export type Result = { score: number; accuracy: number; combo: number; medal: 0 | 1 | 2 | 3 }
-export const chartVersion = 2
+export const chartVersion = 3
 export const windows = [0.18, 0.12, 0.085] as const
 const epsilon = 0.000001
 

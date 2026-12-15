@@ -163,7 +163,9 @@ function App() {
         {view === 'home' && (
           <Menu choose={choose} karaoke={() => change('karaoke')} studio={() => change('studio')} />
         )}
-        {view === 'select' && <Selection choice={choice} setChoice={select} home={home} start={start} />}
+        {view === 'select' && (
+          <Selection overlay={!!panels.length} choice={choice} setChoice={select} home={home} start={start} />
+        )}
         {view === 'loading' && loading}
         {view === 'error' && (
           <div className="centered">

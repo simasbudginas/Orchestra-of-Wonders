@@ -4,6 +4,7 @@ import { disposeScene, radial } from '../stage/scenery'
 import { pose, type Step } from './motion'
 import { drawMouse } from './canvas'
 import { mouse } from './mouse'
+import { lights } from './lights'
 import { cue, fairy, phraseDuration } from './score'
 import { asset } from '../assets.ts'
 
@@ -24,31 +25,33 @@ function dancers(f: Frame, spread: number) {
     const mirrored = side > 0 || (!i && index % 2 === 1)
     const delay = !i || index === 15 ? 0 : 0.1 * side * sin(PI * progress) ** 2
     const action = i && index < 8 ? (reply[step] ?? step) : step
-    const p = f.ready ? pose(i ? 'tendu' : 'passe', 0.46, mirrored) : pose(action, progress + delay, mirrored)
+    const p = f.ready
+      ? pose(i ? 'tendu' : 'passe', i ? 0.46 : 0.408, mirrored)
+      : pose(action, progress + delay, mirrored)
     return { p, angle: -side * 0.22, x: 0.5 + side * spread, y: i ? 0.741 : 0.812, scale: i ? 0.78 : 1 }
   })
 }
 export function illuminate(scene: T.Scene) {
-  scene.add(new T.HemisphereLight(0xfff0fc, 0xffc7cf, 1.56))
-  const key = new T.DirectionalLight(0xfff3d9, 2.13)
-  key.position.set(-4, 6, 6)
-  const edge = new T.DirectionalLight(0xffd785, 2.66)
-  edge.position.set(1, 4, -3)
-  const blue = new T.DirectionalLight(0xbdceff, 1.1)
-  blue.position.set(6, 1, 1)
+  scene.add(new T.HemisphereLight(0xdce9ff, 0xffbcc2, 1.16))
+  const key = new T.DirectionalLight(0xffe6c6, 2.62)
+  key.position.set(-5, 6, 5)
+  const edge = new T.DirectionalLight(0xffcc89, 3.65)
+  edge.position.set(1, 3, -4)
+  const blue = new T.DirectionalLight(0xaabfff, 1.58)
+  blue.position.set(6, 2, -1)
   scene.add(key, edge, blue)
 }
 const instruments = [4, 2, 7, 1, 21, 26]
-const seats = [0.083, 0.177, 0.379, 0.621, 0.823, 0.917]
+const seats = [0.068, 0.143, 0.383, 0.617, 0.857, 0.932]
 function metrics(w: number, h: number, solo: boolean) {
   // Increase the spacing and the soloist's size in a narrow portrait view.
   const narrow = T.MathUtils.smoothstep(w / h, 0.83, 1.48)
   const portrait = T.MathUtils.smoothstep(w / h, 0.6, 1)
   return {
-    unit: min(h * 0.216, w * (solo ? 0.417 : 0.197 - 0.057 * narrow)),
+    unit: min(h * 0.224, w * (solo ? 0.417 : 0.197 - 0.057 * narrow)),
     player: min(h * 0.079, w * (0.058 - 0.012 * narrow)),
-    spread: 0.32 - 0.073 * narrow,
-    row: 0.54 + 0.11 * portrait,
+    spread: 0.32 - 0.09 * narrow,
+    row: 0.54 + 0.127 * portrait,
   }
 }
 function size(canvas: HTMLCanvasElement) {
@@ -63,7 +66,6 @@ export function theatre(canvas: HTMLCanvasElement, quality: number, invalidate: 
   if (!ctx) return flat(canvas, invalidate)
   const renderer = new T.WebGLRenderer({ canvas, context: ctx, alpha: true, antialias: quality > 0 })
   renderer.setClearColor(0, 0)
-  renderer.setPixelRatio(min(devicePixelRatio, [1, 1.4, 2][quality]))
   const scene = new T.Scene()
   const camera = new T.OrthographicCamera(-1, 1, 1, -1, 0.1, 80)
   camera.position.z = 30
@@ -100,8 +102,20 @@ export function theatre(canvas: HTMLCanvasElement, quality: number, invalidate: 
   const cast = [0, 1, 2].map((i) => {
     const actor = mouse(i)
     scene.add(actor.root)
-    return { ...actor, pool: spot(true), drop: spot(), feet: [spot(), spot()] }
+    const feet = [0, 1].map(() => {
+      const reflection = spot(true)
+      reflection.material.color.setHex(actor.shoeColor)
+      return { contact: spot(), reflection }
+    })
+    return { ...actor, pool: spot(true), drop: spot(), feet }
   })
+  const lightShow =
+    quality > 0
+      ? lights(
+          scene,
+          cast.map((actor) => actor.head),
+        )
+      : null
   let lastW = 0,
     lastH = 0
   function draw(f: Frame) {
@@ -109,6 +123,9 @@ export function theatre(canvas: HTMLCanvasElement, quality: number, invalidate: 
     if (w !== lastW || h !== lastH) {
       lastW = w
       lastH = h
+      // A few extra samples on small canvases keep the lace and whiskers legible.
+      const dpr = Math.max(devicePixelRatio, w * h < 500000 ? 1.4 : 1)
+      renderer.setPixelRatio(min(dpr, [1, 1.4, 2][quality]))
       renderer.setSize(w, h, false)
       camera.left = 0
       camera.right = w / h
@@ -117,6 +134,7 @@ export function theatre(canvas: HTMLCanvasElement, quality: number, invalidate: 
       camera.updateProjectionMatrix()
     }
     const ratio = w / h
+    lightShow?.(f.time, ratio, h, !!f.lesson)
     const { unit, player, spread, row } = metrics(ratio, 1, !!f.lesson)
     for (const [i, { model, id, shade }] of band.entries()) {
       model.visible = shade.visible = !f.lesson
@@ -132,7 +150,8 @@ export function theatre(canvas: HTMLCanvasElement, quality: number, invalidate: 
     const states = dancers(f, spread)
     cast.forEach(({ root, pool, drop, feet, update }, i) => {
       const state = states[i]
-      root.visible = pool.visible = drop.visible = feet[0].visible = feet[1].visible = !!state
+      root.visible = pool.visible = drop.visible = !!state
+      for (const foot of feet) foot.contact.visible = foot.reflection.visible = !!state
       if (!state) return
       const { p, scale, angle } = state
       const u = unit * scale,
@@ -144,15 +163,26 @@ export function theatre(canvas: HTMLCanvasElement, quality: number, invalidate: 
       const altitude = Math.max(0, min(...p.legs.map((l) => l.toe.y)) - 0.05)
       pool.position.set(x, y, -10)
       pool.scale.set(u * 3.4, u * 0.73, 1)
-      drop.position.set(x, y - 0.006, -8)
+      const center = p.hip.clone().applyQuaternion(root.quaternion)
+      drop.position.set(x + u * (0.65 * center.x + 0.17), y - 0.006, -8)
+      drop.rotation.z = -0.084
       drop.scale.set(u * (1.97 + altitude), 0.33 * u, 1)
       drop.material.opacity = 0.61 - altitude
-      feet.forEach((pad, i) => {
-        const toe = p.legs[i].toe
-        const local = toe.clone().applyAxisAngle(new T.Vector3(0, 1, 0), p.turn + angle)
-        pad.position.set(x + local.x * u, y, -7)
-        pad.scale.set(u * 0.58, u * 0.09, 1)
-        pad.material.opacity = Math.max(0, 1.1 - toe.y * 3)
+      feet.forEach(({ contact, reflection }, i) => {
+        const { toe, ankle } = p.legs[i]
+        const pressed = T.MathUtils.smoothstep(ankle.y, 0.09, 0.28)
+        const local = toe
+          .clone()
+          .lerp(ankle, 0.5 * (1 - pressed))
+          .applyQuaternion(root.quaternion)
+        const contactX = x + u * local.x
+        const opacity = Math.max(0, 1.15 - toe.y * 3)
+        contact.position.set(contactX, y, -7)
+        contact.scale.set(u * (0.53 - 0.21 * pressed), u * 0.085, 1)
+        contact.material.opacity = opacity
+        reflection.position.set(contactX, y - 0.095 * u, -8)
+        reflection.scale.set(u * (0.4 - 0.17 * pressed), u * 0.34, 1)
+        reflection.material.opacity = opacity * 0.49
       })
     })
     renderer.render(scene, camera)

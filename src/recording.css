@@ -1,0 +1,123 @@
+.recording {
+  padding: 11px 16px 8px;
+  position: relative;
+  background: linear-gradient(115deg, #533f79ab, #211e49 80%);
+  border: 1px solid #bdabf650;
+  border-radius: 20px;
+}
+.record-toggle {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  gap: 13px;
+  width: 100%;
+  padding-right: 34px;
+}
+.record-toggle span:first-child {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(#fff4b1, #ffa93b);
+  color: #542757;
+  box-shadow:
+    0 3px #993f38,
+    inset 0 0 0 2px #ffdf97;
+}
+.record-toggle b {
+  font: 800 1.23rem/1.1 var(--display);
+  color: var(--gold);
+}
+.record-toggle small {
+  display: block;
+  color: #e4ddfc;
+  font-weight: 700;
+  line-height: 1.26;
+}
+.recording > svg {
+  position: absolute;
+  right: 16px;
+  top: 17px;
+  width: 32px;
+  height: 32px;
+  stroke-width: 1.4;
+  color: #dec6ff99;
+  pointer-events: none;
+}
+.spinning {
+  animation: turn-record 3s linear infinite;
+}
+@keyframes turn-record {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.reduced .spinning {
+  animation: none;
+}
+.record-track {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  margin-top: 8px;
+  font-size: 0.84rem;
+  font-variant-numeric: tabular-nums;
+}
+.record-track div {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  height: 32px;
+  flex: 1;
+  min-width: 0;
+}
+.record-track i {
+  background: #af9ddd;
+  flex: 1;
+  min-width: 0;
+  border-radius: 5px;
+}
+.record-track .played {
+  background: #ffe287;
+}
+.record-track input[type='range'] {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.record-track div:focus-within {
+  outline: 2px solid #ffe287;
+  outline-offset: 3px;
+}
+@media (max-width: 470px) {
+  .recording {
+    padding-inline: 10px;
+  }
+  .record-toggle {
+    padding-right: 0;
+  }
+  .recording > svg {
+    display: none;
+  }
+}
+.config .chips {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.config .chips button {
+  padding-inline: 4px;
+  overflow-wrap: anywhere;
+  line-height: 1.05;
+}
+@media (max-width: 500px), (min-width: 681px) and (max-width: 960px) {
+  .config .chips {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

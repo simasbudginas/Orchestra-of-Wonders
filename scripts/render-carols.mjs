@@ -21,16 +21,23 @@ try {
   const songs = await page.evaluate(async () =>
     (await import('/src/carols.ts')).carols.map((song) => song.id),
   )
-  for (const id of songs)
-    for (const guide of [true, false]) {
+  for (const id of [...songs, 'fairy'])
+    for (const guide of id === 'fairy' ? [true] : [true, false]) {
       chunks.length = 0
       const { path, title } = await page.evaluate(
         async ({ id, guide }) => {
           const { carols, countIn, carolTrack } = await import('/src/carols.ts')
-          const song = carols.find((song) => song.id === id)
-          const seconds = countIn(song)
+          const ballet = id === 'fairy'
+          const song = ballet
+            ? (await import('/src/ballet/score.ts')).fairy
+            : carols.find((song) => song.id === id)
+          const seconds = ballet ? 0.1 : countIn(song)
           const rate = 48000
-          const ctx = new OfflineAudioContext(2, Math.ceil(rate * (seconds + song.duration)), rate)
+          const ctx = new OfflineAudioContext(
+            2,
+            Math.ceil(rate * (seconds + song.duration + (ballet ? 1 : 0))),
+            rate,
+          )
           ctx.resume = async () => {}
           window.AudioContext = class {
             constructor() {
@@ -42,12 +49,13 @@ try {
           audio.volume(1, 0)
           await audio.prepare(song)
           for (const part of song.parts) {
-            if (part.role === 'theme' || part.role === 'answer') audio.mix(part.id, guide ? 0.85 : 0)
+            if (!ballet && (part.role === 'theme' || part.role === 'answer'))
+              audio.mix(part.id, guide ? 0.85 : 0)
           }
           // The transport schedules all parts 100ms after the play command.
           audio.play(0.1 - seconds)
           // Bell cues sound immediately and share the score's tempo and key.
-          for (let i = 0; i < 3; i++) {
+          for (let i = 0; i < 3 && !ballet; i++) {
             const start = (i * seconds) / 3
             const hz = (song.id === 'bells' ? 523.25 : 698.46) * (i === 2 ? 1.5 : 1)
             for (const [ratio, peak, tail] of [
@@ -78,7 +86,7 @@ try {
           for (let i = 0; i < stereo.length; i += 524288) {
             await fetch('/record-carol', { method: 'POST', body: stereo.subarray(i, i + 524288) })
           }
-          return { path: carolTrack(song, guide), title: song.title.join(' / ') }
+          return { path: ballet ? '/fairy.mp3' : carolTrack(song, guide), title: song.title.join(' / ') }
         },
         { id, guide },
       )
@@ -99,14 +107,13 @@ try {
           'pipe:0',
           '-c:a',
           'libmp3lame',
-          '-b:a',
-          '128k',
+          ...(id === 'fairy' ? ['-ss', '0.1', '-q:a', '1'] : ['-b:a', '192k']),
           '-metadata',
           'artist=Stebuklų orkestras',
           '-metadata',
           'title=' + title,
           '-metadata',
-          'comment=Karaoke game arrangement. Sample credits in music/CREDITS.txt',
+          'comment=Game arrangement. Sample credits in music/CREDITS.txt',
           'public' + path,
         ],
         { input: Buffer.concat(chunks) },

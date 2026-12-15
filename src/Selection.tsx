@@ -1,3 +1,4 @@
+import Recording from './Recording'
 import { asset } from './assets.ts'
 import { useEffect, useRef } from 'react'
 import {
@@ -24,11 +25,13 @@ import { useGame, IconButton, levels, medals, modes, Tabs, time } from './ui'
 export type SelectionState = { index: number; id: number; difficulty: Difficulty; rhythm: boolean }
 const picture = (id: string) => asset('/worlds/' + id + '.webp')
 export function Selection({
+  overlay,
   choice,
   setChoice,
   home,
   start,
 }: {
+  overlay: boolean
   choice: SelectionState
   setChoice: (selection: SelectionState) => void
   home: () => void
@@ -146,12 +149,7 @@ export function Selection({
                 </div>
               </>
             ) : (
-              <p>
-                {t(
-                  'Spustelėk instrumento pavadinimą, kad išgirstum jo skambesį. Scenoje galėsi valdyti visą orkestrą.',
-                  'Select an instrument to hear it play. On stage you can conduct the whole orchestra.',
-                )}
-              </p>
+              <Recording key={song.id} id={song.id} overlay={overlay} />
             )}
             <div className="actions row-center">
               {rhythm && (
@@ -171,7 +169,7 @@ export function Selection({
                     'Tavo instrumentas suskambės tik pataikius į natą.',
                     'Your instrument plays only when you hit a note.',
                   )
-                : t('Orkestrinė aranžuotė', 'Orchestral arrangement')}
+                : t('Scenoje valdysi šešias instrumentų partijas.', 'Control six instrumental parts on stage.')}
             </small>
           </div>
         </section>

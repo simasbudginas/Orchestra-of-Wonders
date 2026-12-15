@@ -16,6 +16,7 @@ import {
 import { defaultSettings } from './save'
 import { levels, medals, Modal, Slider, Tabs, useGame } from './ui'
 import { instruments } from './instruments'
+import { chartVersion } from './rhythm'
 import { songs } from './music'
 
 function Bindings() {
@@ -217,13 +218,14 @@ export function Achievements() {
           </p>
         )}
         {results.map(([key, r]) => {
-          const [song, id, diff] = key.split(':')
+          const [song, id, diff, version] = key.split(':')
           return (
             <div className="setting" key={key}>
               <div>
                 {songs.find((x) => x.id === song)?.title[l]}
                 <p>
                   {instruments[+id]?.name[l]} · {levels[+diff]?.[l]}
+                  {Number(version) !== chartVersion && t(' · Ankstesnė versija', ' · Earlier version')}
                 </p>
               </div>
               <div>
@@ -299,6 +301,10 @@ export function Help() {
           )}{' '}
           <a href={asset('/music/CREDITS.txt')} target="_blank" rel="noreferrer">
             {t('Muzika', 'Music credits')}
+          </a>{' '}
+          ·{' '}
+          <a href={asset('/recordings/CREDITS.txt')} target="_blank" rel="noreferrer">
+            {t('Atlikėjai', 'Recordings')}
           </a>{' '}
           ·{' '}
           <a href={asset('/voices/CREDITS.txt')} target="_blank" rel="noreferrer">

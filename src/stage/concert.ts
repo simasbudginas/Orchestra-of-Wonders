@@ -38,12 +38,12 @@ const ease = (t: number) => 1 - Math.pow(1 - clamp(t, 0, 1), 3)
 
 function createPerformers(scene: T.Scene, song: Song, quality: StageProps['quality']) {
   const brass = new T.MeshPhongMaterial({ color: '#e4a44b', specular: '#ffea7c' })
-  const rim = new T.MeshPhongMaterial({ color: '#542558', specular: '#e7b989' })
-  const top = new T.MeshBasicMaterial({ map: makePodium(song.id) })
+  const rim = new T.MeshPhongMaterial({ color: '#4d1d39', specular: '#a15e40', shininess: 28 })
+  const top = new T.MeshPhongMaterial({ map: makePodium(song.id), specular: '#584633', shininess: 42 })
   const softShadow = radial('#1c0925', [
     [0, 0.96],
-    [0.57, 0.82],
-    [0.8, 0.34],
+    [0.49, 0.86],
+    [0.69, 0.45],
     [1, 0],
   ])
   const spot = radial('#ffde81', [
@@ -62,7 +62,29 @@ function createPerformers(scene: T.Scene, song: Song, quality: StageProps['quali
     }),
   )
   const plane = new T.PlaneGeometry(1, 1)
-  const pad = new T.CylinderGeometry(1, 1, 1, 48)
+  // A beveled, open riser catches a thin glint under its brass lip.
+  const pad = new T.LatheGeometry(
+    [
+      [1.035, -0.5],
+      [1.035, -0.41],
+      [0.984, -0.29],
+      [0.984, 0.28],
+      [1, 0.34],
+      [1, 0.5],
+    ].map(([r, y]) => new T.Vector2(r, y)),
+    64,
+  )
+  const lip = new T.LatheGeometry(
+    [
+      [0.984, -0.5],
+      [1.003, -0.36],
+      [1.009, -0.13],
+      [1.009, 0.3],
+      [1.003, 0.5],
+      [0.99, 0.55],
+    ].map(([r, y]) => new T.Vector2(r, y)),
+    64,
+  )
   const disk = new T.CircleGeometry(1, 48)
   const frontCount = Math.max(1, Math.floor(song.parts.length / 3))
   const all = [...song.parts.map((p) => p.id), -1]
@@ -76,7 +98,7 @@ function createPerformers(scene: T.Scene, song: Song, quality: StageProps['quali
         : (i - (frontCount - 1) / 2) * 4.84
     const z = conductor ? 2.32 : upstage ? -1.79 + 0.02 * x * x : 0.87
     const radius = conductor ? 1 : 1.13
-    const height = conductor ? 0.17 : upstage ? 0.33 : 0.1
+    const height = conductor ? 0.145 : upstage ? 0.285 : 0.085
     const seat = new T.Group()
     seat.position.set(x, 0, z)
     scene.add(seat)
@@ -84,7 +106,7 @@ function createPerformers(scene: T.Scene, song: Song, quality: StageProps['quali
       plane,
       new T.MeshBasicMaterial({ map: softShadow, transparent: true, depthWrite: false }),
     )
-    drop.scale.setScalar(radius * 3.1)
+    drop.scale.setScalar(radius * 3.56)
     drop.rotation.x = -Math.PI * 0.5
     drop.position.y = 0.008
     seat.add(drop)
@@ -92,13 +114,14 @@ function createPerformers(scene: T.Scene, song: Song, quality: StageProps['quali
       [height, height * 0.5, rim],
       [0.04, height - 0.024, brass],
     ] as const) {
-      const side = new T.Mesh(pad, m)
-      const r = m === brass ? radius + 0.006 : radius
+      const side = new T.Mesh(m === brass ? lip : pad, m)
+      const r = radius
       side.scale.set(r, h, r)
       side.position.y = y
       seat.add(side)
     }
     const mat = new T.Mesh(disk, top)
+    mat.receiveShadow = true
     mat.rotation.x = -Math.PI * 0.5
     mat.scale.setScalar(radius)
     mat.position.y = height + 0.002
@@ -117,7 +140,8 @@ function createPerformers(scene: T.Scene, song: Song, quality: StageProps['quali
     const scale = conductor ? 0.94 : upstage ? 1.23 : 1.145
     model.scale.setScalar(scale)
     const contact = drop.clone()
-    contact.scale.set(2 * scale, 1.3 * scale, 1)
+    contact.scale.set(1.42 * scale, 0.91 * scale, 1)
+    contact.position.z = 0.055
     contact.position.y = 0.014
     performer.add(contact)
     seat.add(performer)
@@ -158,6 +182,8 @@ export function concert(canvas: HTMLCanvasElement, labels: HTMLDivElement, curre
     antialias: quality !== 0,
     powerPreference: 'high-performance',
   })
+  renderer.shadowMap.enabled = quality > 0
+  renderer.shadowMap.type = T.PCFSoftShadowMap
   const { lamps, rim, compose, updateWeather } = scenery(scene, song.id, quality)
   const performers = createPerformers(scene, song, quality)
   const targets = performers.slice(0, -1)
@@ -178,7 +204,7 @@ export function concert(canvas: HTMLCanvasElement, labels: HTMLDivElement, curre
   resize()
 
   let yaw = 0,
-    pitch = 0.15,
+    pitch = 0.177,
     zoom = 1
   let drag: { x: number; y: number; yaw: number; pitch: number; active: boolean } | null = null
   let manual = false,
@@ -297,13 +323,13 @@ export function concert(canvas: HTMLCanvasElement, labels: HTMLDivElement, curre
       const delta = (cinema ? 0.43 * Math.sin(time * 0.23) : 0) - yaw
       yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * follow
       pitch +=
-        ((mode === 'top' ? 1.04 : cinema ? 0.24 + 0.13 * Math.sin(time * 0.31) : 0.15) - pitch) * follow
+        ((mode === 'top' ? 1.04 : cinema ? 0.24 + 0.13 * Math.sin(time * 0.31) : 0.177) - pitch) * follow
       zoom += ((cinema ? 0.95 + 0.082 * Math.cos(time * 0.32) : 1) - zoom) * follow
     }
     const high = T.MathUtils.smoothstep(pitch, 0.15, 0.97)
-    const fit = Math.max(13.45, 19.5 / camera.aspect)
+    const fit = Math.max(11.65, 18.4 / camera.aspect)
     const r = Math.min(fit * zoom, 44) + 6.8 * intro
-    target.y = 2.14 - 1.26 * high + 8.44 * intro
+    target.y = 1.77 - 0.89 * high + 8.44 * intro
     camera.position.setFromSphericalCoords(r, Math.PI * 0.5 - pitch, yaw + intro * 0.1).add(target)
     compose(camera.aspect, yaw, pitch, zoom, intro)
     camera.lookAt(target)
@@ -383,8 +409,11 @@ export function concert(canvas: HTMLCanvasElement, labels: HTMLDivElement, curre
       if (model.userData.dimmed !== mutedPart) {
         model.userData.dimmed = mutedPart
         model.traverse((o) => {
-          if (o instanceof T.Mesh && o.material instanceof T.MeshPhongMaterial)
-            o.material.color.setHex(mutedPart ? 0x8c86ac : 0xffffff)
+          if (!(o instanceof T.Mesh && o.material instanceof T.MeshPhongMaterial)) return
+          const m = o.material
+          m.userData.originalTint ??= m.color.getHex()
+          m.color.setHex(m.userData.originalTint)
+          if (mutedPart) m.color.multiplyScalar(0.31)
         })
       }
       glow.visible = selected || (effects && enter < 0.97)
@@ -410,7 +439,7 @@ export function concert(canvas: HTMLCanvasElement, labels: HTMLDivElement, curre
         'translate(' + Math.round(px) + 'px,' + Math.round(py) + 'px) translate(-50%,-100%)'
       if (tag.dataset.show !== String(selected)) tag.dataset.show = String(selected)
     }
-    rim.intensity = 2.86 + (active && effects && !reduced ? 0.36 * pulse : 0)
+    rim.intensity = 3.55 + (active && effects && !reduced ? 0.36 * pulse : 0)
     lamps.visible = effects
     updateWeather(reduced ? 0 : elapsed, effects, active && !reduced ? pulse : 0)
     renderer.render(scene, camera)

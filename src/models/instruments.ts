@@ -53,6 +53,13 @@ function strings(s: Sculpt, id: number): Parts {
     )
     const edge = shape.getPoints(s.low ? 4 : 8).map((pt) => [pt.x, pt.y, z * 1.16] as P)
     s.curve(bronze, 0.003, ...edge)
+    // Double purfling on the spruce top and maple back.
+    if (!s.low) {
+      const inlay = (size:number) => shape.getPoints(12).map(pt =>
+        [pt.x * size, .28 + (pt.y - .28) * size, z < 0 ? -.063 : .063] as P)
+      s.curve(0x592416,.002,...inlay(.95))
+      s.curve(0xfabe6b,.001,...inlay(.935))
+    }
   }
   s.block(wood, [0, 0.72, 0], [0.063, 0.45, 0.06], 0.022)
   s.block(ink, [0, 0.63, 0.055], [0.081, 0.52, 0.034], 0.008)
@@ -544,8 +551,8 @@ function keys(s: Sculpt, id: number): Parts {
 }
 
 export function makeInstrument(id: number, low = false, articulate = false) {
-  const s = new Sculpt(low)
-  const lever = articulate && ((id >= 12 && id <= 16) || id === 20 || id === 21) ? new Sculpt(low) : s
+  const s = new Sculpt(low, true)
+  const lever = articulate && ((id >= 12 && id <= 16) || id === 20 || id === 21) ? new Sculpt(low, true) : s
   const parts =
     id < 4
       ? strings(s, id)

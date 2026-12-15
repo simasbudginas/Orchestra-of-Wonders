@@ -13,13 +13,15 @@
     "birthday": "Mildred J. Hill (1859–1916) and Patty S. Hill (1868–1946), Good Morning to All, 1893, melody only",
     "fairy": "Pyotr Ilyich Tchaikovsky (1840–1893), The Nutcracker, Dance of the Sugar Plum Fairy"
   },
-  "arrangements": "New arrangements, scores, rhythm charts, sound effects and procedural Three.js models created for this project.",
+  "arrangements": "New arrangements, scores, rhythm charts, and procedural Three.js models created for this project.",
   "ballet": "Original mouse dancer characters, movement rigs and choreography created for this game.",
   "recordings": {
     "mixes": "public/karaoke/*.mp3 and public/fairy.mp3 were rendered from the game arrangements using the instrument sources below.",
-    "samples": "VSCO 2 CE and VCSL (CC0), Salamander Grand Piano by Alexander Holm and saxophone by Karoryfer (CC BY 3.0), FluidR3 GM celesta by Frank Wen via MIDI.js Soundfonts (CC BY 3.0 US), University of Iowa bass clarinet (public domain). Full credits, adaptations, source files and licenses in public/music/CREDITS.txt.",
+    "samples": "VSCO 2 CE and VCSL (CC0), Salamander Grand Piano by Alexander Holm and saxophone by Karoryfer (CC BY 3.0), acoustic celesta by stamperadam via Sonatina (CC0), University of Iowa bass clarinet (public domain). Full credits, adaptations, source files and licenses in public/music/CREDITS.txt.",
     "euphonium": "ID 15 is a timbral approximation made using processed VSCO tenor trombone notes.",
-    "voices": "AI narration using Reginutė v1.0.0 (CC BY 4.0, LIEPA) and Kokoro-82M v1.0 (Apache 2.0). See public/voices/CREDITS.txt and VOICES.md."
+    "voices": "AI narration using Reginutė v1.0.0 (CC BY 4.0, LIEPA) and Kokoro-82M v1.0 (Apache 2.0). See public/voices/CREDITS.txt and VOICES.md.",
+    "listening": "10 separate listening tracks and excerpts. Performer, source and license for each file provided in public/recordings/CREDITS.txt. CC BY-SA adaptations retain the corresponding licenses.",
+    "acoustics": "Stereo impulse from OpenAirLib, Saint Lawrence Church (public domain). Concert audience applause by thaighaudio (CC0). See public/music/CREDITS.txt."
   },
   "illustrations": "Original AI-generated game illustrations, title treatments and backgrounds created for this project with OpenAI image generation. Thumbnails rendered from local 3D models.",
   "software": "React, React DOM, Scheduler, Three.js (MIT), Lucide (ISC and MIT), Baloo 2 and Nunito (OFL). See public/NOTICES.txt for full texts.",

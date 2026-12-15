@@ -1,3 +1,4 @@
+import { asset } from './assets.ts'
 import { instruments } from './instruments'
 import { renderPart, soloPart } from './music/sampler'
 import type { Song } from './music/scores'
@@ -18,34 +19,38 @@ function ramp(node: GainNode, value: number, duration = 0.03) {
 
 function graph(ctx: AudioContext) {
   const limiter = ctx.createDynamicsCompressor()
-  limiter.threshold.value = -10
-  limiter.knee.value = 8
-  limiter.ratio.value = 8
+  limiter.threshold.value = -6
+  limiter.knee.value = 5
+  limiter.ratio.value = 12
   limiter.attack.value = 0.003
   limiter.release.value = 0.14
   limiter.connect(ctx.destination)
   const music = ctx.createGain(),
     effects = ctx.createGain()
-  music.connect(limiter)
+  // Reserve headroom for the sum of six stereo instruments and the hall.
+  const ensemble = ctx.createGain()
+  ensemble.gain.value = 0.41
+  music.connect(ensemble).connect(limiter)
   effects.connect(limiter)
-  // Two decorrelated decaying impulse responses add a short concert-hall tail.
+  // The stereo pair captured in Molenbeek-Wersbeek carries only reflections.
+  // Leave the recorded attack in the direct path. If offline data is missing,
+  // keep dry playback available rather than blocking a lesson.
   const room = ctx.createConvolver()
-  const ir = ctx.createBuffer(2, Math.round(ctx.sampleRate * 1.6), ctx.sampleRate)
-  for (let c = 0; c < 2; c++) {
-    const data = ir.getChannelData(c)
-    for (let i = Math.floor(ctx.sampleRate * 0.023); i < data.length; i++)
-      data[i] = (Math.random() * 2 - 1) * Math.exp((-5 * i) / data.length)
-  }
-  room.buffer = ir
   const send = ctx.createGain()
-  send.gain.value = 0.29
-  music.connect(send).connect(room).connect(limiter)
+  send.gain.value = 0.94
+  ensemble.connect(send).connect(room).connect(limiter)
+  const acoustics = fetch(asset('/music/hall.wav'))
+    .then(async (response) => {
+      if (!response.ok) throw Error('Hall response unavailable')
+      room.buffer = await ctx.decodeAudioData(await response.arrayBuffer())
+    })
+    .catch(() => send.disconnect())
   const groups = Array.from({ length: 5 }, () => {
     const node = ctx.createGain()
     node.connect(music)
     return node
   })
-  return { ctx, music, effects, groups }
+  return { ctx, music, effects, groups, acoustics }
 }
 
 class Orchestra {
@@ -62,6 +67,7 @@ class Orchestra {
   private soloRevision = 0
   private demo?: AudioBufferSourceNode
   private demoStart = 0
+  private effectRevision = 0
   private effectSources = new Set<AudioBufferSourceNode>()
 
   async unlock() {
@@ -105,13 +111,14 @@ class Orchestra {
         return buffer
       }),
     )
+    await this.nodes!.acoustics
     if (ticket !== this.revision) return
     if (!buffers.length || buffers.some((b) => Math.abs(b.duration - song.duration) > 0.001))
       throw Error('Unequal stem durations')
     this.stems = song.parts.map(({ id }, index) => {
       const gain = ctx.createGain()
       const pan = ctx.createStereoPanner()
-      pan.pan.value = [-0.13, 0.15, -0.43, 0.44, -0.22, 0.3][index] ?? 0
+      pan.pan.value = [-0.15, 0.15, -0.46, -0.14, 0.19, 0.46][index] ?? 0
       gain.connect(pan).connect(groups[instruments[id].family])
       return { id, gain, pan, buffer: buffers[index] }
     })
@@ -234,7 +241,7 @@ class Orchestra {
     const ticket = ++this.soloRevision
     await this.unlock()
     const { ctx, music } = this.nodes!
-    const buffer = await renderPart(ctx, soloPart(id), 7)
+    const [buffer] = await Promise.all([renderPart(ctx, soloPart(id), 7), this.nodes!.acoustics])
     if (ticket !== this.soloRevision) return
     const source = (this.demo = ctx.createBufferSource())
     source.buffer = buffer
@@ -261,11 +268,29 @@ class Orchestra {
     this.demo = undefined
   }
 
-  private effect(seconds: number, fn: (samples: Float32Array, hz: number) => void) {
+  private clips = new Map<string, Promise<AudioBuffer>>()
+
+  private recordedEffect(name: 'chime' | 'applause') {
     if (!this.nodes) return
-    const { ctx, effects } = this.nodes
-    const buffer = ctx.createBuffer(1, Math.ceil(seconds * ctx.sampleRate), ctx.sampleRate)
-    fn(buffer.getChannelData(0), ctx.sampleRate)
+    const { ctx } = this.nodes
+    const ticket = this.effectRevision
+    let clip = this.clips.get(name)
+    if (!clip) {
+      clip = fetch(asset('/music/' + name + '.mp3')).then(async (response) => {
+        if (!response.ok) throw Error('Effect unavailable')
+        return ctx.decodeAudioData(await response.arrayBuffer())
+      })
+      this.clips.set(name, clip)
+    }
+    void clip
+      .then((buffer) => {
+        if (ticket === this.effectRevision) this.playEffect(buffer)
+      })
+      .catch(() => this.clips.delete(name))
+  }
+
+  private playEffect(buffer: AudioBuffer) {
+    const { ctx, effects } = this.nodes!
     const source = ctx.createBufferSource()
     this.effectSources.add(source)
     source.buffer = buffer
@@ -278,6 +303,7 @@ class Orchestra {
   }
 
   private stopEffects() {
+    this.effectRevision++
     for (const fx of this.effectSources) {
       fx.stop()
       fx.disconnect()
@@ -286,46 +312,46 @@ class Orchestra {
   }
 
   chime() {
-    this.effect(0.87, (s, hz) => {
-      for (const [j, f] of [784, 988, 1175].entries()) {
-        for (let i = Math.floor(0.064 * j * hz); i < s.length; i++) {
-          const t = i / hz - j * 0.064
-          s[i] += 0.087 * Math.sin(2 * Math.PI * f * t) * Math.exp(-8 * t) * Math.min(1, t * 260)
-        }
-      }
-    })
-  }
-
-  tuning() {
-    this.effect(2.4, (s, hz) => {
-      for (const [j, f] of [440, 220, 442, 659, 438].entries()) {
-        const start = Math.floor(j * 0.18 * hz)
-        for (let i = start; i < s.length; i++) {
-          const t = (i - start) / hz,
-            phase = 2 * Math.PI * f * t + 0.58 * Math.sin(20 * t)
-          s[i] +=
-            0.056 *
-            (Math.sin(phase) + 0.32 * Math.sin(2 * phase) + 0.2 * Math.sin(3 * phase)) *
-            Math.min(1, t * 6, ((s.length - i) / hz) * 1.3)
-        }
-      }
-    })
+    this.recordedEffect('chime')
   }
 
   applause() {
-    this.effect(3.2, (s, hz) => {
-      for (let clap = 0; clap < 470; clap++) {
-        const start = Math.floor(Math.random() * 2.9 * hz)
-        const f = 540 + Math.random() * 1350
-        const amp =
-          (0.04 + Math.random() * 0.18) * Math.min(1, start / (0.29 * hz), (s.length - start) / (1.09 * hz))
-        for (let n = 0; n < 0.085 * hz; n++) {
-          const t = n / hz
-          s[start + n] +=
-            amp * Math.exp(-86 * t) * (Math.random() - 0.5 + 0.35 * Math.sin(2 * Math.PI * f * t))
-        }
-      }
+    this.recordedEffect('applause')
+  }
+
+  tuning() {
+    // Let this ensemble actually tune. Reuse the already-decoded notes
+    // of three pitched players in their own registers.
+    if (!this.nodes || !this.active) return
+    const { ctx } = this.nodes
+    const ticket = this.effectRevision
+    const pitched = this.active.parts.filter((p) => p.id < 17 || p.id >= 25)
+    const tuning = pitched.slice(0, 3).map(({ id }, index) => {
+      const centre = soloPart(id).notes[0].pitch + 5
+      const pitch = 69 + 12 * Math.round((centre - 69) / 12)
+      return renderPart(
+        ctx,
+        {
+          id,
+          notes: [
+            { time: 0.09 + index * 0.33, duration: 1.25 - index * 0.13, pitch, velocity: 0.42 },
+            {
+              time: 1.66 + index * 0.12,
+              duration: 0.51,
+              pitch: pitch + (index === 0 ? 7 : 0),
+              velocity: 0.29,
+            },
+          ],
+        },
+        3.35,
+      )
     })
+    void Promise.all(tuning)
+      .then((buffers) => {
+        if (ticket !== this.effectRevision) return
+        for (const buffer of buffers) this.playEffect(buffer)
+      })
+      .catch(() => {}) // A failed intro must not prevent a concert.
   }
 }
 
