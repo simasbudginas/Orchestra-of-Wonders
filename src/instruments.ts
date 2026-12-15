@@ -30,8 +30,8 @@ export const instruments: Instrument[] = [
       ['Korpusas', 'Body'],
     ],
     intro: [
-      'Labas! Aš griežiu smuiku. Iš visų orkestro styginių, kuriais griežiama stryku, smuikas skamba aukščiausiai. Braukiu stryko ašutais per stygą ir ji ima virpėti. Prispaudus stygą pirštu, virpanti jos dalis sutrumpėja, o garsas paaukštėja. Pirmieji smuikai Italijoje pasirodė prieš kone penkis šimtus metų!',
-      'Hello! I play the violin. It has the highest voice among the bowed strings of the orchestra. When I draw the hair of my bow across a string, the string vibrates. Pressing a finger down shortens the vibrating part and raises the pitch. The first violins appeared in Italy nearly five hundred years ago!',
+      'Labas, aš griežiu smuiku. Iš visų orkestro styginių, kuriais griežiama stryku, smuikas skamba aukščiausiai. Braukiu stryko ašutais per stygą ir ji ima virpėti. Prispaudus stygą pirštu, virpanti jos dalis sutrumpėja, o garsas paaukštėja. Pirmieji smuikai Italijoje pasirodė prieš kone penkis šimtus metų!',
+      'Hello, I play the violin. It has the highest voice among the bowed strings of the orchestra. When I draw the hair of my bow across a string, the string vibrates. Pressing a finger down shortens the vibrating part and raises the pitch. The first violins appeared in Italy nearly five hundred years ago!',
     ],
   },
   {
@@ -198,7 +198,7 @@ export const instruments: Instrument[] = [
       ['Žiotys', 'Bell'],
     ],
     intro: [
-      'Paklausyk mano trimito! Kaip ir kiti variniai pučiamieji, jis suskamba, kai pūstuke suvirpa mano lūpos. Spausdamas tris ventilius galiu nukreipti orą per papildomus vamzdelius ir taip pažeminti garsą. Skardų trimito balsą girdėti net iš tolo. Todėl senovėje trimitais perduodavo žinias.',
+      'Paklausyk mano trimito! Kaip ir kiti variniai pučiamieji, jis suskamba, kai pūstuke suvirpa mano lūpos. Kai spaudžiu ventilius, oras keliauja papildomais vamzdeliais ir nata žemėja. Skardų trimito balsą girdėti net iš tolo. Todėl senovėje trimitais perduodavo žinias.',
       'Listen to my trumpet! Like other brass instruments, it sings when I buzz my lips into the mouthpiece. I press three valves to send air through extra lengths of tubing and lower the pitch. The bright call of a trumpet carries a long way. In ancient times people used trumpets to send signals.',
     ],
   },
@@ -310,7 +310,7 @@ export const instruments: Instrument[] = [
       ['Dešinioji lėkštė', 'Right cymbal'],
     ],
     intro: [
-      'Rankose laikau porą orkestro lėkščių. Šie mušamieji instrumentai dažniausiai gaminami iš bronzos. Kai slystamu judesiu sudaužiu jas vieną į kitą, abu diskai suvirpa ir ilgai žvanga. Prispaudęs juos prie savęs, garsą nutildau. Lėkštėmis žmonės grojo jau prieš kelis tūkstančius metų!',
+      'Rankose laikau porą orkestro lėkščių. Šie mušamieji instrumentai dažniausiai gaminami iš bronzos. Kai slystamu judesiu sudaužiu jas vieną į kitą, abu diskai suvirpa ir ilgai žvanga. Kai prispaudžiu jas prie savęs, žvangėjimas nutyla. Lėkštėmis žmonės grojo jau prieš kelis tūkstančius metų!',
       'I hold a pair of orchestral cymbals. These percussion instruments are usually made of bronze. I clash them together with a glancing blow and both discs vibrate, ringing for a long time. Pressing them against my body quiets the sound. People were playing cymbals thousands of years ago!',
     ],
   },
@@ -401,6 +401,15 @@ export const instruments: Instrument[] = [
 ]
 
 let cancelVoice: (() => void) | undefined
+let activeVoice: HTMLAudioElement | undefined
+
+export function setVoiceSpeed(speed: number) {
+  if (activeVoice) activeVoice.playbackRate = speed
+}
+
+export function replaySentence(time: number) {
+  if (activeVoice) activeVoice.currentTime = time
+}
 
 /** Stop narration without starting any queued solo that awaits its completion. */
 export function stopVoice(): void {
@@ -408,16 +417,24 @@ export function stopVoice(): void {
 }
 
 /** One on-demand local recording at a time, independent of the concert clock. */
-export function narrate(id: number, lang: 0 | 1, volume: number): Promise<void> {
+export function narrate(
+  id: number,
+  lang: 0 | 1,
+  volume: number,
+  playback?: { speed: number; onTime: (t: number) => void },
+): Promise<void> {
   stopVoice()
   return new Promise((resolve, reject) => {
     const clip = new Audio()
+    activeVoice = clip
     clip.volume = Math.min(1, Math.max(0, volume))
     const finish = (error?: Error) => {
       if (cancelVoice !== cancel) return
       cancelVoice = undefined
+      activeVoice = undefined
       clip.onended = null
       clip.onerror = null
+      clip.ontimeupdate = null
       clip.pause()
       clip.removeAttribute('src')
       clip.load()
@@ -429,6 +446,11 @@ export function narrate(id: number, lang: 0 | 1, volume: number): Promise<void> 
     clip.onended = () => finish()
     clip.onerror = () => finish(new Error('Narration unavailable'))
     clip.src = asset(`/voices/${lang === 0 ? 'lt' : 'en'}/${id}.mp3`)
+    if (playback) {
+      clip.preservesPitch = true
+      clip.defaultPlaybackRate = clip.playbackRate = playback.speed
+      clip.ontimeupdate = () => playback.onTime(clip.currentTime)
+    }
     clip.play().catch(finish)
   })
 }

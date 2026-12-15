@@ -3,10 +3,19 @@ import type { Song } from './music'
 export type Difficulty = 0 | 1 | 2
 export type Note = { time: number; lanes: number[]; hold: number }
 export type Result = { score: number; accuracy: number; combo: number; medal: 0 | 1 | 2 | 3 }
-export const chartVersion = 1
+export const chartVersion = 2
 export const windows = [0.18, 0.12, 0.085] as const
-const penalties = [0.25, 0.5, 0.8] as const
 const epsilon = 0.000001
+
+function progression(time: number, duration: number) {
+  const x = Math.min(1, Math.max(0, time / duration))
+  return x * x * (3 - 2 * x)
+}
+
+// A visual multiplier only. Targets and the orchestra stay on the score's clock.
+export function scrollSpeed(time: number, duration: number) {
+  return 1 + 0.6 * progression(time, duration)
+}
 
 /** Derive every target time from this part's own attacks, including offbeats.
  * Sustains use a clear stretch of the lane and finish before the next window. */
@@ -15,7 +24,8 @@ export function makeChart(song: Song, id: number, level: Difficulty): Note[] {
   if (!part?.notes.length) throw new Error('Empty rhythm part')
   const count = level + 3
   const beat = 60 / song.bpm
-  const gap = Math.max(2 * windows[level] + 0.02, beat * [0.96, 0.48, 0.24][level])
+  const firstGap = [1.65, 1, 0.65][level]
+  const lastGap = [0.78, 0.44, 0.22][level]
   const notes = [...part.notes].sort((a, b) => a.time - b.time || b.pitch - a.pitch)
   const chart: Note[] = []
   let earliest = 0,
@@ -48,7 +58,8 @@ export function makeChart(song: Song, id: number, level: Difficulty): Note[] {
       nextChord = index + (level === 1 ? 8 : 5)
     }
     chart.push({ time: n.time, lanes, hold })
-    earliest = n.time + Math.max(gap, hold + windows[level] + 0.08)
+    const gap = beat * (firstGap + (lastGap - firstGap) * progression(n.time, song.duration))
+    earliest = n.time + Math.max(gap, 2 * windows[level] + 0.02, hold + windows[level] + 0.08)
   }
   return chart
 }
@@ -80,7 +91,6 @@ export class RhythmJudge {
   private longest = 0
   private chord = new Map<number, number>()
   private hit = 0
-  private duckUntil = -Infinity
   private graceUntil = -Infinity
 
   constructor(chart: Note[], level: Difficulty) {
@@ -92,10 +102,6 @@ export class RhythmJudge {
   get current(): Note | undefined {
     return this.chart[this.index]
   }
-  gain(time: number) {
-    return time >= this.duckUntil ? 1 : this.level === 0 ? 0.5 : 0
-  }
-
   private finish(time: number, value: number, complete: boolean) {
     const note = this.chart[this.index++]
     this.chord.clear()
@@ -104,12 +110,10 @@ export class RhythmJudge {
     if (complete) {
       this.streak++
       this.longest = Math.max(this.longest, this.streak)
-      this.duckUntil = -Infinity
     }
     this.score += value * multiplier(this.streak)
     if (!complete) {
       this.streak = 0
-      this.duckUntil = time + penalties[this.level]
     }
     this.feedback = { time, lanes: note.lanes, kind: !complete ? 'miss' : value === 100 ? 'perfect' : 'good' }
   }
@@ -123,7 +127,6 @@ export class RhythmJudge {
       } else if (elapsed >= note.hold - epsilon) this.finish(time, this.hit, true)
     }
     while (!this.holding && this.current && time > this.current.time + this.window + epsilon) {
-      // When a frame arrives late the penalty still starts at the real deadline.
       this.finish(this.current.time + this.window, 0, false)
     }
   }
@@ -144,10 +147,10 @@ export class RhythmJudge {
     if (!note.hold) this.finish(time, this.hit, true)
     else {
       this.holding = true
-      this.duckUntil = -Infinity
       this.graceUntil = -Infinity
       this.feedback = { time, lanes: note.lanes, kind: 'hold' }
     }
+    return note
   }
 
   release(lane: number, time: number) {

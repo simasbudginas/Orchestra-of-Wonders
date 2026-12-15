@@ -101,7 +101,7 @@ function Language() {
     </div>
   )
 }
-export function Menu({ choose }: { choose: (rhythm: boolean) => void }) {
+export function Menu({ choose, karaoke }: { choose: (rhythm: boolean) => void; karaoke: () => void }) {
   const { s, t, open } = useGame()
   return (
     <main className="menu">
@@ -122,17 +122,19 @@ export function Menu({ choose }: { choose: (rhythm: boolean) => void }) {
       </h1>
       <div className="choices">
         {modes.map((mode, i) => (
-          <button className={'choice mode' + i} key={i} onClick={() => choose(!!i)}>
+          <button className={'choice mode' + i} key={i} onClick={i === 2 ? karaoke : () => choose(i === 1)}>
             <span className="cover">
-              <img draggable={false} src={asset(i ? '/rabbit.webp' : '/fox.webp')} alt="" />
+              <img draggable={false} src={asset(['/fox.webp', '/rabbit.webp', '/carol.webp'][i])} alt="" />
             </span>
             <span className="caption">
               <span>
                 <strong>{mode[s.lang]}</strong>
                 <span>
-                  {i
-                    ? t('Pagauk ritmą ir rink taškus!', 'Hit the beat and score points!')
-                    : t('Diriguok gyvūnų orkestrui!', 'Conduct an animal orchestra!')}
+                  {i === 2
+                    ? t('Dainuok kartu su orkestru!', 'Sing along with the orchestra!')
+                    : i
+                      ? t('Pagauk ritmą ir rink taškus!', 'Hit the beat and score points!')
+                      : t('Diriguok gyvūnų orkestrui!', 'Conduct an animal orchestra!')}
                 </span>
               </span>
               <span className="play">

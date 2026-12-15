@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { makeChart, medal, multiplier, RhythmJudge, windows } from '../src/rhythm'
+import { makeChart, scrollSpeed, medal, multiplier, RhythmJudge, windows } from '../src/rhythm'
 import { songs } from '../src/music/scores'
 
 const levels = [0, 1, 2] as const
@@ -79,17 +79,29 @@ describe('timing and scoring', () => {
     expect(judge.result()).toEqual({ score: 150, accuracy: 75, combo: 1, medal: 1 })
   })
 
-  it.each(levels)('extends overlapping penalties and restores on a hit for level %i', (level) => {
-    const judge = new RhythmJudge([note(), note(1.6), note(2.2)], level)
-    const duration = [0.25, 0.5, 0.8][level]
-    const gain = level ? 0 : 0.5
-    judge.press(2, 1)
-    expect(judge.gain(1 + duration - 0.001)).toBe(gain)
-    expect(judge.gain(1 + duration)).toBe(1)
+  it.each(levels)('only triggers sound on accepted targets at level %i', (level) => {
+    const chart = [note(), note(1.6), note(2.2, [0, 1]), note(3, [0], 0.45)]
+    const judge = new RhythmJudge(chart, level)
+    expect(judge.press(2, 1)).toBeUndefined()
     judge.update(1.6 + windows[level] + 0.01)
-    expect(judge.gain(1.6 + windows[level] + duration - 0.001)).toBe(gain)
-    judge.press(0, 2.2)
-    expect(judge.gain(2.2)).toBe(1)
+    expect(judge.press(1, 2.2)).toBeUndefined()
+    expect(judge.press(0, 2.2)).toBe(chart[2])
+    expect(judge.press(0, 2.2)).toBeUndefined()
+    judge.release(0, 2.4)
+    expect(judge.press(0, 3)).toBe(chart[3])
+    expect(judge.holding).toBe(true)
+  })
+
+  it('gradually accelerates the track and adds targets without shifting the score', () => {
+    expect([-1, 0, 5, 10, 11].map((t) => scrollSpeed(t, 10))).toEqual([1, 1, 1.3, 1.6, 1.6])
+    const part = songs[0].parts[0]
+    const notes = Array.from({ length: 400 }, (_, i) => ({ ...part.notes[0], time: i / 10 }))
+    const song = { ...songs[0], bpm: 120, parts: [{ ...part, notes }], duration: 40 }
+    for (const level of levels) {
+      const chart = makeChart(song, part.id, level)
+      expect(chart.filter((n) => n.time > 30).length).toBeGreaterThan(chart.filter((n) => n.time < 10).length)
+      expect(chart.every((n) => notes.some((m) => m.time === n.time))).toBe(true)
+    }
   })
 
   it('computes medals and streak multipliers without inflating accuracy', () => {

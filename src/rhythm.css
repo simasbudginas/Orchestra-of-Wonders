@@ -295,3 +295,16 @@
     padding: 0.4em;
   }
 }
+
+.rg-speed {
+  display: inline-flex;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+  gap: 0.3em;
+  color: #82ffe0;
+}
+@media (max-width: 930px) {
+  .rg-timer .rg-speed {
+    display: none;
+  }
+}

@@ -1,0 +1,311 @@
+.sing {
+  position: relative;
+  min-height: 100dvh;
+  isolation: isolate;
+  background: center / cover;
+  padding: clamp(14px, 3.8vh, 44px) clamp(14px, 3vw, 60px) 4vh;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 1vh;
+}
+.sing:before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#130e36bc, transparent 23%, #14103e30 36%, #140b33a8 62%, #0d0a2be6);
+  z-index: -1;
+}
+.sing header,
+.sing-controls,
+.sing-position,
+.sing-songs,
+.sing-songs button,
+.sing-indicator,
+.carol-label,
+.sing h1 {
+  display: flex;
+  align-items: center;
+}
+.sing header,
+.sing-position {
+  justify-content: space-between;
+  width: 100%;
+}
+.sing h1 {
+  color: #fff1b1;
+  gap: 0.28em;
+  font-size: clamp(23px, min(3vw, 4.7vh), 48px);
+  text-shadow:
+    0 3px #502449,
+    0 0 15px #1b114d;
+}
+.sing h1 svg {
+  width: 0.95em;
+  height: auto;
+}
+.sing .tabs {
+  background: #151335eb;
+  border: 1px solid #b7acff80;
+  flex-wrap: nowrap;
+}
+.sing-stage {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  flex: 1;
+  padding: 5vh 0 0;
+  text-align: center;
+}
+.carol-label {
+  justify-content: center;
+  font-size: clamp(16px, min(2.55vw, 3.7vh), 38px);
+  font-weight: 950;
+  letter-spacing: 0.01em;
+  gap: 0.55em;
+  color: #ffe693;
+  text-shadow:
+    0 2px 3px #1c073a,
+    0 0 13px #09031e;
+  filter: drop-shadow(0 1px 5px #0f062d);
+}
+.carol-label svg {
+  width: 0.8em;
+  height: auto;
+  fill: #ffb943;
+}
+.lyric-display {
+  padding: 2vh 0;
+  filter: drop-shadow(0 0.18em 0.15em #0d042e) drop-shadow(0 0 20px #08052d);
+  font: 800 clamp(22px, min(6.7vw, 10.4vh), 112px) / 1.1 var(--display);
+  text-shadow: 0 0.04em 0 #211337;
+}
+.lyric-display h2 {
+  font: inherit;
+  letter-spacing: -0.03em;
+  white-space: pre-wrap;
+  -webkit-text-stroke: 0.05em #291649;
+  paint-order: stroke fill;
+}
+.lyric-display .sung {
+  color: #ffd754;
+}
+.lyric-display .on {
+  color: #ffeb78;
+  text-shadow:
+    0 0.04em #883a13,
+    0 0 0.23em #ffbf3e;
+}
+.lyric-display p {
+  color: #f1eeff;
+  font:
+    800 0.48em/1.35 'Nunito Variable',
+    sans-serif;
+  margin-top: 0.4em;
+}
+.sing-indicator {
+  gap: min(0.8vw, 10px);
+  height: 5vh;
+  justify-content: center;
+  filter: drop-shadow(0 2px 4px #0b032e);
+}
+.sing-indicator strong {
+  font: 800 clamp(28px, 6.1vh, 70px) var(--display);
+  color: #ffe997;
+  text-shadow: 0 3px 0 #a85119;
+}
+.sing-indicator i {
+  width: clamp(5px, 0.6vw, 10px);
+  aspect-ratio: 1;
+  border-radius: 60%;
+  background: #c9c4e3a8;
+}
+.sing-indicator .past {
+  background: #ffe37b;
+}
+.sing-indicator .current {
+  transform: scale(1.5);
+  background: white;
+  box-shadow: 0 0 0.5em #ffca47;
+}
+.sing-player {
+  width: min(93vw, 102vh, 1010px);
+  display: grid;
+  gap: clamp(8px, 1.8vh, 20px);
+}
+.sing-position {
+  gap: 0.8em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 1px 4px #090329;
+  font-weight: 900;
+}
+.sing-position input {
+  flex: 1;
+  cursor: pointer;
+  accent-color: #ffcf53;
+}
+.sing-controls {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  gap: 10px;
+}
+.sing-controls .primary {
+  font-size: clamp(17px, 2.7vh, 27px);
+  min-width: 9em;
+}
+.sing-controls .guide {
+  justify-self: end;
+  padding: 0.65em 1em;
+}
+.sing-songs {
+  gap: 1.2vw;
+  margin-top: 1.3vh;
+}
+.sing-songs button {
+  width: 50%;
+  border-radius: 20px;
+  padding: 7px;
+  background: #161438eb;
+  border: 2px solid #8a87c28c;
+  box-shadow: var(--lift);
+  text-align: left;
+  gap: 1em;
+  font-size: clamp(15px, 2.2vh, 22px);
+  font-weight: 900;
+  line-height: 1.2;
+}
+.sing-songs button[aria-pressed='true'] {
+  border-color: #ffde84;
+  background: #412966eb;
+  color: #ffeba5;
+}
+.sing-songs img {
+  width: 24%;
+  height: clamp(45px, 7vh, 82px);
+  object-fit: cover;
+  border-radius: 13px;
+}
+.sing-songs small {
+  margin-left: auto;
+  padding-right: 0.6em;
+  opacity: 0.78;
+}
+.snowfall {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.snowfall:before,
+.snowfall:after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle, #fff 1px, transparent 2.2px) 0 0/193px 156px,
+    radial-gradient(circle, #ffffffe0 0.5px, transparent 1.8px) 0 0/125px 102px;
+  animation: winter 22s linear infinite;
+}
+.snowfall:after {
+  animation-duration: 34s;
+  animation-delay: -15s;
+  opacity: 0.65;
+  filter: blur(0.6px);
+}
+@keyframes winter {
+  to {
+    background-position:
+      193px 936px,
+      125px 510px;
+  }
+}
+@media (max-width: 900px), (max-aspect-ratio: 1/1) {
+  .sing-player {
+    width: 93vw;
+  }
+  .sing-controls .guide span,
+  .sing-songs small {
+    display: none;
+  }
+  .sing-controls .guide {
+    width: 44px;
+    padding: 0;
+  }
+  .sing-stage {
+    padding-top: 2vh;
+  }
+}
+@media (max-width: 700px) {
+  .sing h1 {
+    display: none;
+  }
+  .sing .row {
+    gap: 6px;
+  }
+  .sing .round {
+    width: 39px;
+  }
+  .sing .tabs button {
+    padding: 5px 8px;
+  }
+  .sing-controls {
+    gap: 4px;
+  }
+  .sing-controls .primary {
+    min-width: 0;
+    padding: 0.65em 0.8em;
+  }
+  .sing-songs {
+    gap: 9px;
+  }
+  .sing-songs button {
+    flex-direction: column;
+    justify-content: start;
+    align-self: stretch;
+    text-align: center;
+    gap: 6px;
+    font-size: 14px;
+  }
+  .sing-songs img {
+    width: 100%;
+    height: clamp(38px, 7vh, 54px);
+  }
+  .lyric-display {
+    font-size: 7vw;
+  }
+  .lyric-display p {
+    font-size: 0.68em;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .sing {
+    padding-block: 10px;
+  }
+  .sing-stage {
+    padding-top: 0;
+  }
+  .sing-indicator {
+    height: 4vh;
+  }
+  .sing-songs {
+    margin: 0;
+  }
+  .sing-songs button {
+    flex-direction: row;
+    align-items: center;
+  }
+  .sing-songs img {
+    width: 20%;
+    height: 32px;
+  }
+  .sing-player {
+    gap: 6px;
+  }
+  .sing-controls .primary {
+    padding-block: 0.3em;
+  }
+  .lyric-display {
+    font-size: 10vh;
+    padding: 1vh 0;
+  }
+}

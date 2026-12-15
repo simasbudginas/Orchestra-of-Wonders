@@ -75,7 +75,7 @@ export default function Concert({
   useEffect(() => {
     if (phase === 'intro') {
       audio.tuning()
-      const timer = setTimeout(() => setPhase('idle'), 3000)
+      const timer = setTimeout(() => setPhase('idle'), 4200)
       return () => {
         clearTimeout(timer)
         audio.stop()

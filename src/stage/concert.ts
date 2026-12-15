@@ -2,7 +2,7 @@ import * as T from 'three'
 import { audio, type Song } from '../music'
 import { musician, animateMusician } from '../models'
 import { makePodium, radial, scenery, texture, disposeScene } from './scenery'
-import { paint, seeded } from './panorama'
+import { paint } from './panorama'
 
 export interface StageProps {
   song: Song
@@ -131,7 +131,20 @@ function createPerformers(scene: T.Scene, song: Song, quality: StageProps['quali
     glow.rotation.x = -Math.PI * 0.5
     glow.position.y = height + 0.01
     seat.add(glow)
-    return { i, id, seat, performer, model, mat, glow, pool, note, height, scale }
+    return {
+      i,
+      id,
+      seat,
+      performer,
+      model,
+      mat,
+      glow,
+      pool,
+      note,
+      height,
+      scale,
+      destination: seat.position.clone(),
+    }
   })
 }
 
@@ -145,26 +158,10 @@ export function concert(canvas: HTMLCanvasElement, labels: HTMLDivElement, curre
     antialias: quality !== 0,
     powerPreference: 'high-performance',
   })
-  const { glow, rim, screen } = scenery(scene, song.id, quality)
+  const { lamps, rim, compose, updateWeather } = scenery(scene, song.id, quality)
   const performers = createPerformers(scene, song, quality)
   const targets = performers.slice(0, -1)
   const tags = Array.from(labels.querySelectorAll('button'))
-  const rand = seeded(9163)
-  const points = Array.from(
-    { length: [32, 76, 122][quality] },
-    () => new T.Vector3((rand() - 0.5) * 13, rand() * 6, (rand() - 0.66) * 9),
-  )
-  const particles = new T.Points(
-    new T.BufferGeometry().setFromPoints(points),
-    new T.PointsMaterial({
-      map: glow,
-      size: 0.17,
-      blending: T.AdditiveBlending,
-      transparent: true,
-      depthWrite: false,
-    }),
-  )
-  scene.add(particles)
   let width = 0,
     height = 0
   const resize = () => {
@@ -181,7 +178,7 @@ export function concert(canvas: HTMLCanvasElement, labels: HTMLDivElement, curre
   resize()
 
   let yaw = 0,
-    pitch = 0.219,
+    pitch = 0.15,
     zoom = 1
   let drag: { x: number; y: number; yaw: number; pitch: number; active: boolean } | null = null
   let manual = false,
@@ -275,7 +272,9 @@ export function concert(canvas: HTMLCanvasElement, labels: HTMLDivElement, curre
   // Keep the stage clear of the transport bar across common aspect ratios.
   const target = new T.Vector3(0, 1.09, 0)
   function moveCamera(time: number, dt: number) {
-    const { camera: mode, reduced } = current()
+    const { camera: mode, reduced, phase } = current()
+    const intro =
+      phase === 'intro' && mode === 'front' && !reduced ? 1 - T.MathUtils.smootherstep(time, 0, 3.8) : 0
     const eyes = mode === 'eyes' && !manual
     const fov = eyes ? Math.max(76, (2 * Math.atan(1.7 / camera.aspect) * 180) / Math.PI) : 36
     if (camera.fov !== fov) {
@@ -283,8 +282,9 @@ export function concert(canvas: HTMLCanvasElement, labels: HTMLDivElement, curre
       camera.updateProjectionMatrix()
     }
     performers[performers.length - 1].seat.visible = !eyes
-    screen.scale.y = eyes ? 2.8 : 1
+
     if (eyes) {
+      compose(camera.aspect, 0, 0.24, 0.8, 0)
       camera.position.set(0, 1.86, 3.78)
       camera.lookAt(0, 1.25, -1)
       camera.updateMatrixWorld()
@@ -297,17 +297,20 @@ export function concert(canvas: HTMLCanvasElement, labels: HTMLDivElement, curre
       const delta = (cinema ? 0.43 * Math.sin(time * 0.23) : 0) - yaw
       yaw += Math.atan2(Math.sin(delta), Math.cos(delta)) * follow
       pitch +=
-        ((mode === 'top' ? 1.04 : cinema ? 0.36 + 0.16 * Math.sin(time * 0.31) : 0.219) - pitch) * follow
-      zoom += ((cinema ? 0.95 + 0.073 * Math.cos(time * 0.32) : 1) - zoom) * follow
+        ((mode === 'top' ? 1.04 : cinema ? 0.24 + 0.13 * Math.sin(time * 0.31) : 0.15) - pitch) * follow
+      zoom += ((cinema ? 0.95 + 0.082 * Math.cos(time * 0.32) : 1) - zoom) * follow
     }
-    const fit = Math.max(9.7, 16.3 / camera.aspect) * (1 + 0.23 * clamp((pitch - 0.32) / 0.72, 0, 1))
-    const r = Math.min(fit * zoom, 20)
-    camera.position.setFromSphericalCoords(r, Math.PI * 0.5 - pitch, yaw).add(target)
-    screen.position.y = 0.23 + Math.max(0, 0.22 - pitch) * 22
+    const high = T.MathUtils.smoothstep(pitch, 0.15, 0.97)
+    const fit = Math.max(13.45, 19.5 / camera.aspect)
+    const r = Math.min(fit * zoom, 44) + 6.8 * intro
+    target.y = 2.14 - 1.26 * high + 8.44 * intro
+    camera.position.setFromSphericalCoords(r, Math.PI * 0.5 - pitch, yaw + intro * 0.1).add(target)
+    compose(camera.aspect, yaw, pitch, zoom, intro)
     camera.lookAt(target)
     camera.updateMatrixWorld()
   }
 
+  const startedAt = performance.now()
   let raf = 0,
     last = 0,
     elapsed = 0,
@@ -323,23 +326,42 @@ export function concert(canvas: HTMLCanvasElement, labels: HTMLDivElement, curre
     const time = audio.time(),
       beat = (time * song.bpm) / 60
     const pulse = 0.5 + 0.5 * Math.cos(TAU * beat)
-    if (phase !== 'pause') elapsed += dt
-    endTime = phase === 'end' ? endTime + dt : 0
+    if (phase === 'intro') elapsed = (now - startedAt) / 1000
+    else if (phase !== 'pause') elapsed += dt
+    endTime = phase === 'end' && !reduced ? endTime + dt : 0
     moveCamera(elapsed, dt)
     canvas.style.cursor = drag?.active ? 'grabbing' : hover !== -1 ? 'pointer' : 'grab'
-    for (const { i, id, model, performer, seat, glow, pool, note, height: h, scale } of performers) {
+    for (const {
+      i,
+      id,
+      model,
+      performer,
+      seat,
+      glow,
+      pool,
+      note,
+      height: h,
+      scale,
+      destination,
+    } of performers) {
       const conductor = id < 0
       const selected = i === hover || document.activeElement === tags[i]
       const mutedPart = muted.includes(id)
-      const enter = phase === 'intro' && !reduced ? ease((elapsed - i * 0.105) / 1.68) : 1
+      const enter =
+        phase === 'intro' && !reduced ? T.MathUtils.smoothstep(elapsed - i * 0.105, 1.04, 2.91) : 1
+      // A flying podium carries the musician and anything too heavy to
+      // walk in with (the piano, harp, drum kit) as one grounded group.
+      seat.position.copy(destination)
+      if (enter < 1) {
+        const lift = 1 - enter
+        if (conductor) seat.position.z += 5 * lift
+        else seat.position.x += 8 * Math.sign(destination.x) * lift
+        seat.position.y = lift * (0.54 + 0.23 * Math.sin(elapsed * 3 + i))
+      }
       const x = seat.position.x
-      performer.position.set(
-        (1 - enter) * (x <= 0 ? -1 : 1) * (conductor ? 0 : 8),
-        h,
-        conductor ? (1 - enter) * 5 : 0,
-      )
-      performer.rotation.y = conductor ? Math.PI + Math.PI * ease(endTime) : -0.089 * x
-      const movementTime = active ? time : elapsed
+      performer.position.y = h
+      performer.rotation.y = conductor ? Math.PI + Math.PI * ease(endTime) : -0.089 * destination.x
+      const movementTime = active ? time : phase === 'end' ? endTime : elapsed
       const tune = phase === 'intro' && enter === 1
       const activity = conductor
         ? 0.37 + 0.63 * pulse
@@ -348,8 +370,16 @@ export function concert(canvas: HTMLCanvasElement, labels: HTMLDivElement, curre
           : tune
             ? 0.6 * Math.sin(elapsed * 8 + i) ** 2
             : articulation(song.parts[i].notes, time)
-      const pose = endTime > 0.45 ? 'bow' : enter < 1 ? 'enter' : active || tune ? 'play' : 'idle'
-      animateMusician(model, reduced ? 0 : movementTime, reduced ? 0 : activity, pose)
+      const pose = phase === 'end' ? 'bow' : enter < 1 ? 'enter' : active || tune ? 'play' : 'idle'
+      animateMusician(model, reduced ? 0 : movementTime, reduced ? 0 : activity, pose, {
+        bpm: song.bpm,
+        bodyTime: reduced ? 0 : elapsed,
+        notes: active && !conductor && !mutedPart ? song.parts[i].notes : undefined,
+        bowTime: endTime,
+        entrance: enter,
+        reduced,
+        muted: mutedPart,
+      })
       if (model.userData.dimmed !== mutedPart) {
         model.userData.dimmed = mutedPart
         model.traverse((o) => {
@@ -357,7 +387,7 @@ export function concert(canvas: HTMLCanvasElement, labels: HTMLDivElement, curre
             o.material.color.setHex(mutedPart ? 0x8c86ac : 0xffffff)
         })
       }
-      glow.visible = selected
+      glow.visible = selected || (effects && enter < 0.97)
       pool.material.opacity = mutedPart
         ? 0.04
         : selected
@@ -372,7 +402,7 @@ export function concert(canvas: HTMLCanvasElement, labels: HTMLDivElement, curre
         note.material.opacity = Math.sin(p * Math.PI)
       }
       if (conductor) continue
-      marker.set(x, h + scale * 2.15 + 0.09, seat.position.z).project(camera)
+      marker.set(x, seat.position.y + h + scale * 2.15 + 0.09, seat.position.z).project(camera)
       const tag = tags[i]
       const px = clamp((marker.x + 1) * width * 0.5, 64, width - 64)
       const py = clamp((1 - marker.y) * height * 0.5, 68, height - 88)
@@ -381,14 +411,8 @@ export function concert(canvas: HTMLCanvasElement, labels: HTMLDivElement, curre
       if (tag.dataset.show !== String(selected)) tag.dataset.show = String(selected)
     }
     rim.intensity = 2.86 + (active && effects && !reduced ? 0.36 * pulse : 0)
-    particles.visible = effects
-    if (effects && !reduced && phase !== 'pause') {
-      const attr = particles.geometry.getAttribute('position')
-      points.forEach((v, i) =>
-        attr.setXYZ(i, v.x + 0.2 * Math.sin(elapsed * 0.62 + i), (v.y + elapsed * 0.31) % 6, v.z),
-      )
-      attr.needsUpdate = true
-    }
+    lamps.visible = effects
+    updateWeather(reduced ? 0 : elapsed, effects, active && !reduced ? pulse : 0)
     renderer.render(scene, camera)
   }
   frame(performance.now())

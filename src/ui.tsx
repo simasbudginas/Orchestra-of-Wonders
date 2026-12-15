@@ -30,6 +30,7 @@ export const levels = [
 export const modes = [
   ['Magiškasis orkestras', 'Magical Orchestra'],
   ['Ritmo nuotykis', 'Rhythm Adventure'],
+  ['Kalėdinė karaokė', 'Christmas Karaoke'],
 ]
 export const medals = [
   ['Be medalio', 'No medal'],

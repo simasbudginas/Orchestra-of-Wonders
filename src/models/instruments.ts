@@ -216,7 +216,7 @@ function reeds(s: Sculpt, id: number): Parts {
   return [mouth, [0, -0.378, r], end]
 }
 
-function brass(s: Sculpt, id: number): Parts {
+function brass(s: Sculpt, id: number, lever = s): Parts {
   const horn = id === 14,
     tuba = id > 14,
     trombone = id === 13
@@ -278,16 +278,19 @@ function brass(s: Sculpt, id: number): Parts {
     bell(s, [0.397, -0.407, 0.021], end, 0.046, 0.202)
     valves = [0.362, -0.189, 0.079]
   } else if (trombone) {
-    s.curve(
+    // Two nested tubes and a sliding bow, with the musician's hand on the movable brace.
+    s.rod(gold, [0.049, 0, 0], [0.25, 0, 0], 0.023)
+    s.rod(gold, [0.227, 0, 0], [0.227, -0.142, 0], 0.014)
+    lever.curve(
       gold,
-      0.023,
-      [0.049, 0, 0],
+      0.029,
+      [0.387, 0, 0],
       [0.98, 0, 0],
       [1.046, -0.074, 0],
       [0.98, -0.141, 0],
-      [0.25, -0.141, 0],
+      [0.387, -0.141, 0],
     )
-    for (const x of [0.227, 0.431]) s.rod(gold, [x, 0, 0], [x, -0.142, 0], 0.014)
+    lever.rod(gold, [0.431, 0, 0], [0.431, -0.142, 0], 0.014)
     for (const y of [0, -0.141]) s.rod(silver, [0.236, y, 0], [0.685, y, 0], 0.024)
     s.curve(
       gold,
@@ -323,14 +326,14 @@ function brass(s: Sculpt, id: number): Parts {
     for (const offset of [-0.064, 0, 0.064]) {
       const [x, y, z] = valves
       s.rod(gold, [x + offset, y - 0.23, z], [x + offset, y, z], 0.024)
-      s.rod(silver, [x + offset, y, z], [x + offset, y + 0.047, z], 0.011)
-      s.rod(cream, [x + offset, y + 0.047, z], [x + offset, y + 0.057, z], 0.026)
+      lever.rod(silver, [x + offset, y, z], [x + offset, y + 0.047, z], 0.011)
+      lever.rod(cream, [x + offset, y + 0.047, z], [x + offset, y + 0.057, z], 0.026)
       s.ring(light, [x + offset, y - 0.202, z], 0.024, 0.005)
     }
   return [mouth, valves, end]
 }
 
-function percussion(s: Sculpt, id: number): Parts {
+function percussion(s: Sculpt, id: number, lever = s): Parts {
   function drum(x: number, y: number, z: number, r: number, h: number, body: number, vertical = false) {
     const p = (u: number, v: number, w: number): P =>
       vertical ? [x + u, y + w, z + v] : [x + u, y + v, z + w]
@@ -404,11 +407,18 @@ function percussion(s: Sculpt, id: number): Parts {
   }
   if (id === 20) {
     for (const a of sides) {
+      const cymbal = a > 0 ? lever : s
       const x = a * 0.145
-      s.rod(gold, [x, 0, 0], [x + a * 0.039, 0, 0], 0.307, 0.09)
-      s.ball(gold, [x, 0, 0], [0.097, 0.097, 0.097])
-      s.ring(light, [x, 0, 0], 0.306, 0.008, [0, Math.PI / 2, 0])
-      s.curve(0x782924, 0.018, [x + a * 0.06, 0.047, 0], [x + a * 0.151, 0, 0], [x + a * 0.063, -0.043, 0])
+      cymbal.rod(gold, [x, 0, 0], [x + a * 0.039, 0, 0], 0.307, 0.09)
+      cymbal.ball(gold, [x, 0, 0], [0.097, 0.097, 0.097])
+      cymbal.ring(light, [x, 0, 0], 0.306, 0.008, [0, Math.PI / 2, 0])
+      cymbal.curve(
+        0x782924,
+        0.018,
+        [x + a * 0.06, 0.047, 0],
+        [x + a * 0.151, 0, 0],
+        [x + a * 0.063, -0.043, 0],
+      )
     }
     return [
       [-0.157, 0.185, 0],
@@ -428,8 +438,8 @@ function percussion(s: Sculpt, id: number): Parts {
       [-0.29, 0.041, 0],
     )
     s.ring(ink, [0, 0.594, 0], 0.072, 0.009, [0, Math.PI / 2, 0])
-    s.rod(silver, [0.5, 0.25, 0.057], [0.084, 0.055, 0.057], 0.011)
-    s.rod(ink, [0.5, 0.25, 0.057], [0.368, 0.19, 0.057], 0.023)
+    lever.rod(silver, [0.5, 0.25, 0.057], [0.084, 0.055, 0.057], 0.011)
+    lever.rod(ink, [0.5, 0.25, 0.057], [0.368, 0.19, 0.057], 0.023)
     return [
       [0.087, 0.398, 0],
       [-0.266, 0.019, 0],
@@ -533,8 +543,9 @@ function keys(s: Sculpt, id: number): Parts {
   ]
 }
 
-export function makeInstrument(id: number, low = false) {
+export function makeInstrument(id: number, low = false, articulate = false) {
   const s = new Sculpt(low)
+  const lever = articulate && ((id >= 12 && id <= 16) || id === 20 || id === 21) ? new Sculpt(low) : s
   const parts =
     id < 4
       ? strings(s, id)
@@ -545,12 +556,14 @@ export function makeInstrument(id: number, low = false) {
           : id < 12
             ? reeds(s, id)
             : id < 17
-              ? brass(s, id)
+              ? brass(s, id, lever)
               : id < 25
-                ? percussion(s, id)
+                ? percussion(s, id, lever)
                 : keys(s, id)
   const mesh = s.build('instrument-' + id)
-  return { mesh, parts: parts.map(vec) }
+  const movable = lever === s ? undefined : lever.build('mechanism')
+  if (movable) mesh.add(movable)
+  return { mesh, parts: parts.map(vec), movable }
 }
 
 export function instrument(id: number): T.Group {

@@ -1,6 +1,7 @@
 import { statSync } from 'node:fs'
 import { afterEach, expect, it, vi } from 'vitest'
-import { families, instruments, narrate, stopVoice } from '../instruments'
+import { families, instruments, narrate, replaySentence, setVoiceSpeed, stopVoice } from '../instruments'
+import { narrationLines } from './sentences'
 
 it('links the 27 bilingual introductions, part labels and narration assets by ID', () => {
   expect(instruments).toHaveLength(27)
@@ -12,7 +13,14 @@ it('links the 27 bilingual introductions, part labels and narration assets by ID
       expect(name[lang].trim()).toBeTruthy()
       expect(intro[lang].length).toBeGreaterThan(100)
       expect(new Set(parts.map((part) => part[lang].trim()).filter(Boolean)).size).toBe(3)
-      expect(statSync(`public/voices/${folder}/${id}.mp3`).size).toBeGreaterThan(0)
+      const { size } = statSync(`public/voices/${folder}/${id}.mp3`)
+      const lines = narrationLines(instruments[i], lang as 0 | 1)
+      expect(lines.map((line) => line.text).join(' ')).toBe(intro[lang])
+      expect(lines[0].start).toBe(0)
+      // The fixed 64 kbps mono tracks contain about 8000 bytes per second.
+      expect(lines.every(({ start }, j) => start < size / 8000 && (!j || start > lines[j - 1].start))).toBe(
+        true,
+      )
     }
   })
 })
@@ -25,6 +33,10 @@ afterEach(() => {
 class TestClip {
   src = ''
   volume = 0
+  playbackRate = 1
+  currentTime = 0
+  preservesPitch = false
+  ontimeupdate?: () => void
   onended?: () => void
   onerror?: () => void
   pause = vi.fn()
@@ -32,6 +44,24 @@ class TestClip {
   removeAttribute = vi.fn()
   play = vi.fn().mockResolvedValue(undefined)
 }
+
+it('uses the media clock to keep sentence highlighting and replay in sync at different speeds', async () => {
+  const clips = captureClips()
+  const onTime = vi.fn()
+  const narration = narrate(1, 0, 0.8, { speed: 0.9, onTime })
+  expect(clips[0].preservesPitch).toBe(true)
+  expect(clips[0].playbackRate).toBe(0.9)
+  setVoiceSpeed(0.8)
+  expect(clips[0].playbackRate).toBe(0.8)
+  replaySentence(3.21)
+  clips[0].ontimeupdate!()
+  expect(onTime).toHaveBeenLastCalledWith(3.21)
+  clips[0].onended!()
+  await narration
+  expect(clips[0].ontimeupdate).toBeNull()
+  replaySentence(1)
+  expect(clips[0].currentTime).toBe(3.21)
+})
 
 function captureClips() {
   const clips: TestClip[] = []

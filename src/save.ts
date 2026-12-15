@@ -6,15 +6,17 @@ export const defaultSettings = {
   volume: 0.78,
   effectsVolume: 0.65,
   voice: 0.88,
+  voiceSpeed: 1,
   mute: false,
   quality: 1 as Difficulty,
   reduced: false,
   effects: true,
   delay: 0,
+  layoutVersion: 2,
   keys: [
-    ['D', 'F', 'J'],
-    ['D', 'F', 'J', 'K'],
-    ['D', 'F', 'G', 'J', 'K'],
+    ['A', 'S', 'D'],
+    ['A', 'S', 'D', 'F'],
+    ['A', 'S', 'D', 'F', 'G'],
   ],
 }
 export type Settings = typeof defaultSettings
@@ -24,6 +26,14 @@ export const empty: Progress = { concerts: [], heard: [], quiz: 0, scores: {} }
 export function read<T extends object>(key: string, defaults: T): T {
   try {
     const saved = JSON.parse(localStorage.getItem('wonders.v1.' + key) || '{}')
+    if (key === 'settings' && !saved.layoutVersion && Array.isArray(saved.keys)) {
+      // Migrate only the old presets, leaving player-defined bindings intact.
+      const legacy = ['DFJ', 'DFJK', 'DFGJK']
+      saved.keys = defaultSettings.keys.map((preset, i) => {
+        const row = saved.keys[i]
+        return Array.isArray(row) && row.length === preset.length && row.join('') !== legacy[i] ? row : preset
+      })
+    }
     return { ...defaults, ...saved }
   } catch {
     return defaults

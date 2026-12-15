@@ -1,21 +1,24 @@
 # Stebuklų orkestras · Orchestra of Wonders
 
-Lietuviškas ir angliškas naršyklinis muzikos žaidimas. Skirtas kompiuteriui su pele ir klaviatūra. Žaidime yra 10 demonstracinių aranžuočių, po šešias atskirai valdomas partijas, 27 instrumentai ir 180 ritmo sekų. Visas turinys pasiekiamas iš karto.
+Lietuviškas ir angliškas naršyklinis muzikos žaidimas. Skirtas kompiuteriui su pele ir klaviatūra. Žaidime yra 10 orkestrinių aranžuočių, po šešias atskirai valdomas partijas, 27 instrumentai ir 180 ritmo sekų. Dvi kalėdines dainas galima dainuoti abiem kalbomis. Visas turinys pasiekiamas iš karto.
 
 ## Kaip žaisti
 
-Jei turi failą **Stebuklu-orkestras.html**, išsaugok jį kompiuteryje ir atidaryk šiuolaikinėje naršyklėje. Visi vaizdai, garsai, balsai ir programos kodas įtraukti į šį failą. Jei organizacijos naršyklė draudžia vietinius HTML failus, žaidimą galima paleisti iš projekto per HTTP.
+Jei turi vieno failo leidimą **Stebuklu-orkestras-2.html**, išsaugok jį kompiuteryje ir atidaryk šiuolaikinėje naršyklėje. Visi vaizdai, garsai, balsai ir programos kodas įtraukti į šį failą. Jei organizacijos naršyklė draudžia vietinius HTML failus, žaidimą galima paleisti iš projekto per HTTP.
 
 - **Magiškasis orkestras.** Pasirink kūrinį ir spausk „Į sceną“. Prieš koncertą spustelėk muzikantą, kad išgirstum jo pasakojimą. Spausk „Pradėti koncertą“. Grojant spustelėk muzikantą arba rask jo instrumentą garso pulte apačioje. Išbandyk nutildymą ir „Solo“. Informacijos mygtukas sustabdo koncertą, kol vyksta pristatymas.
 - **Kamera.** Viršuje pasirink sceną, dirigento žvilgsnį, vaizdą iš viršaus, laisvą kamerą arba kino režimą. Vilk pele, ratuku keisk atstumą. Jei „WebGL 2“ neveikia, muzikantus galima valdyti per 2D schemą.
-- **Ritmo nuotykis.** Pasirink kūrinį, instrumentą ir sunkumą. Paspausk klavišą, kai nata pasieks liniją. Sujungtas natas grok kartu, ilgas laikyk iki galo. Treniruočių bandymas trunka 20 sekundžių ir neįrašomas į rekordus. Tarpas arba Esc pristabdo. Nustatymuose galima keisti klavišus ir kompensuoti garso vėlavimą.
-- **Instrumentai.** Pasuk modelį pele arba rodyklėmis. Gali išklausyti pristatymą, pereiti prie solo arba išbandyti tembro, šeimos ir registro klausos užduotis.
+- **Ritmo nuotykis.** Pasirink kūrinį, instrumentą ir sunkumą. Paspausk klavišą, kai nata pasieks liniją. Tik pataikęs išgirsi savo partiją. Praleidus natą orkestras groja toliau, o tavo instrumentas tyli iki kito pataikymo. Natos artėja vis greičiau, į užduotį įtraukiama daugiau kūrinio natų, bet muzikos tempas nekinta. Sujungtas natas grok kartu, ilgas laikyk iki galo. Treniruočių bandymas trunka 20 sekundžių ir neįrašomas į rekordus. Tarpas arba Esc pristabdo. Nustatymuose galima keisti klavišus ir kompensuoti garso vėlavimą.
+- **Kalėdinė karaokė.** Pasirink „Skamba varpeliai“ arba „Linksmų Kalėdų“. LT ir EN mygtukais gali pakeisti dainos kalbą net viduryje posmo. Spausk „Dainuoti“ ir sek auksu paryškintus skiemenis. Išjungęs „Melodiją“ girdėsi tik pritarimą. Rodyklės leidžia kartoti eilutes. Mikrofono nereikia, balsas neįrašomas ir nevertinamas.
+- **Instrumentai.** Pasuk modelį pele arba rodyklėmis. Klausydamasis pristatymo sek paryškintą sakinį, kartok jį arba keisk balso greitį. Gali pereiti prie solo arba išbandyti tembro, šeimos ir registro klausos užduotis.
 
-| Sunkumas | Klavišai | Leistina paklaida | Praleidus natą |
+| Sunkumas | Klavišai | Leistina paklaida | Užduotys |
 | --- | --- | --- | --- |
-| Lengvas | D F J | ±180 ms | Partija 250 ms skamba perpus tyliau |
-| Vidutinis | D F J K | ±120 ms | Partija nutyla 500 ms |
-| Sunkus | D F G J K | ±85 ms | Partija nutyla 800 ms |
+| Lengvas | A S D | ±180 ms | Po vieną natą |
+| Vidutinis | A S D F | ±120 ms | Dviejų natų akordai ir ilgos natos |
+| Sunkus | A S D F G | ±85 ms | Iki trijų natų akordai ir ilgos natos |
+
+Ankstesni numatytieji deriniai atnaujinami automatiškai. Žaidėjo pakeisti deriniai išsaugomi.
 
 Už labai tikslų pataikymą skiriama 100 taškų, už gerą – 70. Daugiklis didėja pasiekus 10, 25 ir 50 pataikymų seriją. Medalius lemia tikslumas be daugiklio. Bronza skiriama nuo 60 %, sidabras nuo 80 %, auksas nuo 95 %. Rekordai ir nustatymai saugomi naršyklėje per `localStorage`. Jie gali skirtis tarp failų, įrenginių ir domenų. Privatus naršymas ar naršyklės politika gali neleisti jų išsaugoti.
 
@@ -44,20 +47,19 @@ Atverk terminale nurodytą vietinį adresą. Nereikia prisijungimo, API raktų a
 - `src/main.tsx`, `Menu.tsx`, `Selection.tsx`, `Options.tsx` ir `save.ts` valdo ekranus, LT/EN sąsają, nustatymus ir vietinius rekordus.
 - `src/Concert.tsx`, `Stage.tsx`, `stage/`, `models.ts` ir `models/` sukuria sceną, gyvūnus bei instrumentus naudodami „Three.js“. Procedūriniai modeliai turi judančias dalis, o grojimo judesius valdo partijų natų įvykiai.
 - `src/instruments.ts`, `Learning.tsx` ir `Viewer.tsx` aprašo instrumentų šeimas, tekstus, apžiūrą ir klausos iššūkius. Skaičiai nuo 0 iki 26 sieja modelius, garso banką, pristatymus ir partijas.
-- `src/music/scores.ts` saugo kūrinių, aranžuočių, tempų, pasaulių ir partijų aprašus. `src/music/bank.ts` ir `sampler.ts` aprašo garso pavyzdžius, sintezę ir partijų generavimą. `src/music.ts` parengia vienodo ilgio 32 kHz monofoninius buferius, atskirus stiprintuvus, panoramą ir bendrą „Web Audio“ laikrodį. Naudojama 30 ms garsumo perėjimo trukmė.
+- `src/music/scores.ts` saugo kūrinių, aranžuočių, tempų, pasaulių ir partijų aprašus. `src/music/bank.ts` ir `sampler.ts` aprašo įrašytus instrumentų garsus, artikuliaciją ir partijų generavimą. `src/music.ts` parengia vienodo ilgio 48 kHz monofoninius buferius, atskirus stiprintuvus, panoramą ir bendrą „Web Audio“ laikrodį. Ritmo režime paleidžiamos penkios pritarimo partijos. Pataikymas paleidžia pasirinktos partijos atkarpą iki kitos užduoties.
 - `src/rhythm.ts` kuria ritmo sekas iš tikslių partijų natų pradžių, vertina pataikymus ir medalius. `RhythmGame.tsx` piešia perspektyvinę trasą per „Canvas 2D“. Pakeitus natų išdėstymo logiką padidink `chartVersion`, kad rekordai liktų atskirti.
+- `src/karaoke.ts` susieja skiemenis su melodijos natų pradžiomis. `src/Karaoke.tsx` rodo dainos žodžius pagal orkestro laikrodį.
 - `public/` saugo paveikslus, miniatiūras ir MP3. `scripts/portable.mjs` įterpia resursus į vieną HTML dokumentą.
 
 ## Patikra
 
-Praėjo 24 automatiniai testai. Tikrinami visų 180 sekų laikai ir įveikiamumas, akordai, laikomos natos, taškai, klaidų poveikis garsui, 20 partijos perjungimų, pauzė ir bendras partijų startas. Taip pat tikrinami balso failai, modelių geometrija, instrumentų dalių žymos ir rekordų atskyrimas.
+Testai tikrina visų 180 sekų laikus, akordus, laikomas natas, taškus, klavišų derinių perkėlimą, atskirą grojamos partijos paleidimą, bendrą partijų laikrodį, abiejų kalbų karaokės skiemenis, balsų laiko žymas, modelių geometriją ir rekordų atskyrimą.
 
-„Chromium“ naršyklėje tikrinti 3D ir atsarginis 2D režimai, paleidimas po garso įkėlimo klaidos, nutildymas, „Solo“, pristatymo pauzė, tęsimas, koncerto pabaiga, pakartojimas, kalbos perjungimas ir įrašytų duomenų atkūrimas. Vieno failo turinys išbandytas pateikiant HTML naršyklei ir blokuojant išorinius išteklius. Tiesioginį vietinių failų atidarymą bandomojoje aplinkoje draudžia naršyklės politika. Automatizuotas sunkus „Pavasario“ smuiko bandymas surinko 43 000 taškų, 128 iš eilės ir 100 % tikslumą. Tai programinis laiko patikrinimas. Žaidimo sudėtingumą dar verta išbandyti su žmonėmis.
+Vieno failo leidimas bandomas „Chromium“ naršyklėje užblokavus išorinius išteklius. Rezultatai priklauso nuo įrenginio, ypač naudojant „Bluetooth“ ausines. Ritmo nustatymuose galima pakoreguoti delsą.
 
-## Demonstracinio leidimo ribos
+## Garso šaltiniai ir ribos
 
-Garsas sukurtas iš „VSCO 2 Community Edition“ instrumentų pavyzdžių ir sintezės. Kūrinių fragmentai peraranžuoti žaidimui. Balsai sintetiniai. Galutiniam leidimui reikėtų profesionaliai įrašytų partijų ir balsų, muzikos specialisto peržiūros, teisių patikros platinimo teritorijose bei bandymų fiziniuose įrenginiuose su skirtingomis naršyklėmis. 60 FPS ir konkreti garso išvesties delsa negarantuojami.
+Muziką žaidimas atkuria pagal savo aranžuotes iš instrumentų garso pavyzdžių. Naudojami „VSCO 2 CE“, „VCSL“, „Salamander Grand Piano“, „Karoryfer“, „FluidR3 GM“ ir Ajovos universiteto bibliotekų garsai. Eufonijos tembras modeliuotas iš tenoro trombono įrašų. Lietuviškus tekstus skaito „Reginutė“, angliškus – „Kokoro“. Abu balsai sintetiniai, tarimas gali būti netikslus. Lietuviški dainų žodžiai pritaikyti šioms aranžuotėms. Prieš viešą platinimą patikrink turinio naudojimo sąlygas savo šalyje.
 
-Norint pakeisti garso pavyzdžius, atnaujink atitinkamo instrumento failą `public/music/`, derinimo aukščius `src/music/bank.ts` ir šaltinių aprašą. MP3 rinkiniuose yra 100 ms kalibravimo pradžia su žyme ties 50 ms ir 2,6 s lizdai. Studijinėms partijoms `audio.prepare` vietoje `renderPart` naudok vienodo ilgio dekoduotus buferius, patikrink kiekvieno pradžios poslinkį ir atnaujink natų laikus. Pakeitęs turinį pakartok testus ir sukurk abu leidimus.
-
-Žr. [teisių aprašą](licenses.json), [garso šaltinius](public/music/CREDITS.txt), [balsų keitimo instrukcijas](VOICES.md) ir [bibliotekų licencijas](public/NOTICES.txt).
+Žr. [teisių aprašą](licenses.json), [muzikos šaltinius](public/music/CREDITS.txt), [balsų šaltinius](public/voices/CREDITS.txt), [balsų keitimo instrukcijas](VOICES.md) ir [bibliotekų licencijas](public/NOTICES.txt).

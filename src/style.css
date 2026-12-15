@@ -239,7 +239,7 @@ a {
   align-items: center;
   justify-content: center;
   flex-direction: column;
-  --deck: min(78vw, 116vh, 1230px);
+  --deck: min(91vw, 157vh, 1550px);
   padding: 4vh 0 5vh;
 }
 .logo {
@@ -254,15 +254,15 @@ a {
 .choices {
   display: flex;
   width: var(--deck);
-  gap: 4%;
+  gap: 2.45%;
   container-type: inline-size;
 }
 .choice {
   position: relative;
-  width: 48%;
-  aspect-ratio: 1.27;
-  border-radius: 3cqw;
-  padding: 0.42cqw;
+  width: 31.7%;
+  aspect-ratio: 1.17;
+  border-radius: 2.1cqw;
+  padding: 0.33cqw;
   background: linear-gradient(155deg, #fffcbe, #ffb71c 18%, #fff5b7 40%, #ffc855 67%, #f38112 83%, #fff490);
   box-shadow:
     0 0.45cqw #9a530e,
@@ -280,6 +280,25 @@ a {
     0 1.3cqw 2cqw #05031cce,
     0 0 2.2cqw #d361ff61;
 }
+.choice.mode2 {
+  background: linear-gradient(155deg, #fffdcd, #65f7cc 22%, #fffff8 40%, #92f3db 67%, #059f89 87%, #f2ffbd);
+  box-shadow:
+    0 0.45cqw #096655,
+    0 1.3cqw 2cqw #05031cce,
+    0 0 2.2cqw #56feda55;
+}
+.mode2 .cover {
+  background: #024339;
+}
+.mode2 .cover:after {
+  background: linear-gradient(0deg, #033237, #075047 28%, #004839ba 33%, transparent 50%);
+  box-shadow:
+    inset 0 0 1.8cqw #01272ea1,
+    inset 0 0 0 0.24cqw #02574a8f;
+}
+.mode2 .caption {
+  color: #dcfff5;
+}
 .choice:hover:enabled {
   transform: translateY(-1%) scale(1.025);
   filter: brightness(1.07);
@@ -289,9 +308,9 @@ a {
 }
 .cover {
   position: absolute;
-  inset: 0.42cqw;
+  inset: 0.33cqw;
   overflow: hidden;
-  border-radius: 2.65cqw;
+  border-radius: 1.8cqw;
   background: #082f78;
 }
 .cover img {
@@ -302,7 +321,7 @@ a {
   position: absolute;
   inset: 0;
   content: '';
-  background: linear-gradient(0deg, #102263 0, #0a2869f7 15%, #082466b3 24%, transparent 40%);
+  background: linear-gradient(0deg, #102263 0, #0a2869 28%, #082466b3 33%, transparent 50%);
   border-radius: inherit;
   box-shadow:
     inset 0 0 1.8cqw #0302219c,
@@ -312,7 +331,7 @@ a {
   background: #500f82;
 }
 .mode1 .cover:after {
-  background: linear-gradient(0deg, #481380, #481380fa 15%, #400765a8 24%, transparent 40%);
+  background: linear-gradient(0deg, #481380, #481380 28%, #400765a8 33%, transparent 50%);
   box-shadow:
     inset 0 0 1.8cqw #270236a1,
     inset 0 0 0 0.24cqw #6607748f;
@@ -325,7 +344,7 @@ a {
   justify-content: space-between;
   text-align: left;
   text-shadow: 0 0.2cqw 0.38cqw #03042680;
-  font-size: 1.87cqw;
+  font-size: 1.28cqw;
   font-weight: 760;
   color: #daefff;
 }
@@ -334,7 +353,7 @@ a {
 }
 .caption strong {
   display: block;
-  font-size: 3.26cqw;
+  font-size: 2.17cqw;
   letter-spacing: -0.036em;
   color: white;
   text-shadow:
@@ -345,7 +364,7 @@ a {
 .play {
   justify-content: center;
   flex: none;
-  width: 6.25cqw;
+  width: 4.25cqw;
   aspect-ratio: 1;
   border-radius: 50%;
   border: 0.28cqw solid #fff6bd;
@@ -362,7 +381,7 @@ a {
   margin-left: 6%;
 }
 .glint {
-  width: 3.3cqw;
+  width: 2.5cqw;
   aspect-ratio: 1;
   position: absolute;
   top: -3.5%;
@@ -458,8 +477,8 @@ a {
 }
 @media (max-width: 680px) and (orientation: portrait) {
   .menu {
-    --deck: min(91vw, 56vh);
-    padding: 80px 0 32px;
+    --deck: min(91vw, 43vh);
+    padding: 80px 0 24px;
   }
   .logo {
     width: min(76vw, 41vh);
@@ -467,11 +486,11 @@ a {
   }
   .choices {
     display: grid;
-    gap: 2.7vh;
+    gap: 2vh;
   }
   .choice {
     width: 100%;
-    aspect-ratio: 1.58;
+    aspect-ratio: 2.17;
     border-radius: 5cqw;
     padding: 1cqw;
   }
@@ -479,11 +498,18 @@ a {
     inset: 0.8cqw;
     border-radius: 4.4cqw;
   }
+  .cover img {
+    height: 100%;
+    object-fit: cover;
+    object-position: center 38%;
+  }
   .cover:after,
-  .mode1 .cover:after {
+  .mode1 .cover:after,
+  .mode2 .cover:after {
     background: linear-gradient(0deg, #151453 0%, #120537be 27%, transparent 55%);
   }
   .caption {
+    bottom: 8%;
     font-size: 3.7cqw;
   }
   .caption strong {
@@ -506,12 +532,6 @@ a {
   .menu nav svg {
     width: 1.5em;
   }
-}
-.cover:after {
-  background: linear-gradient(0deg, #102263 0, #0a2869 21%, #082466b3 30%, transparent 46%);
-}
-.mode1 .cover:after {
-  background: linear-gradient(0deg, #481380, #481380 21%, #400765a8 30%, transparent 46%);
 }
 .btn {
   padding: 0.69em 1.24em;
@@ -873,8 +893,5 @@ kbd,
   }
   .select-bar h1 {
     font-size: 1.35rem;
-  }
-  .menu .cover:after {
-    background: linear-gradient(0deg, #151453 0%, #120537be 27%, transparent 55%);
   }
 }

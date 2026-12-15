@@ -258,8 +258,14 @@ export function Help() {
         <h3>{t('Ritmo nuotykis', 'Rhythm Adventure')}</h3>
         <p>
           {t(
-            'Kai nata pasieks liniją, spausk atitinkamą klavišą. Sujungtas natas grok kartu, ilgas laikyk iki galo. Tarpas arba Esc pristabdo žaidimą.',
-            'Press a note’s key as it reaches the line. Play linked notes together and hold long ones to the end. Space or Esc pauses the game.',
+            'Pradėk nuo A, S ir D. Kai nata pasieks liniją, spausk jos klavišą. Sujungtas natas grok kartu, ilgas laikyk iki galo. Tarpas arba Esc pristabdo žaidimą.',
+            'Start with A, S and D. Press a note’s key as it reaches the line. Play linked notes together and hold long ones to the end. Space or Esc pauses the game.',
+          )}
+        </p>
+        <p>
+          {t(
+            'Natos juda vis greičiau, o muzikos tempas nesikeičia. Praleidus natą, tavo instrumentas tyli iki kito pataikymo. Orkestras groja toliau.',
+            'Notes move faster as you play. The orchestra keeps its tempo. If you miss a note, your instrument stays silent until the next hit.',
           )}
         </p>
         <p>
@@ -268,17 +274,28 @@ export function Help() {
             'A perfect hit earns 100 points and a good one earns 70. Streaks of 10, 25 and 50 earn ×2, ×3 and ×4. Reach 60% accuracy for bronze, 80% for silver or 95% for gold.',
           )}
         </p>
+        <h3>{t('Kalėdinė karaokė', 'Christmas Karaoke')}</h3>
+        <p>
+          {t(
+            'Pasirink dainą ir žodžių kalbą. Dainuok, kai skiemenys nusidažo auksu. Jei melodiją jau moki, išjunk ją ir palik tik pritarimą. Mikrofono nereikia.',
+            'Choose a song and a lyrics language. Sing as the syllables turn gold. When you know the tune, switch the melody off to sing with the backing alone. No microphone needed.',
+          )}
+        </p>
         <button className="btn" onClick={() => open('quiz')}>
           <Ear />
           {t('Klausos iššūkis', 'Listening challenge')}
         </button>
         <small>
           {t(
-            'Demonstracinės aranžuotės su VSCO 2 CE įrašais ir sintezuotais garsais. Sintetiniai balsai – eSpeak NG.',
-            'Demo arrangements using VSCO 2 CE recordings and synthesized sounds. Synthetic voices by eSpeak NG.',
+            'Lietuvišką balsą sukūrė „Reginutė“, anglišką – „Kokoro“. Abu balsai sintezuoti dirbtiniu intelektu.',
+            'AI-generated voices by Reginutė in Lithuanian and Kokoro in English.',
           )}{' '}
           <a href={asset('/music/CREDITS.txt')} target="_blank" rel="noreferrer">
-            {t('Šaltiniai', 'Credits')}
+            {t('Muzika', 'Music credits')}
+          </a>{' '}
+          ·{' '}
+          <a href={asset('/voices/CREDITS.txt')} target="_blank" rel="noreferrer">
+            {t('Balsai', 'Voice credits')}
           </a>{' '}
           ·{' '}
           <a href={asset('/NOTICES.txt')} target="_blank" rel="noreferrer">

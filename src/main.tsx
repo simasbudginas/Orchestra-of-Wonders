@@ -12,9 +12,10 @@ import type { Result } from './rhythm'
 import './style.css'
 import './windows.css'
 
+const Karaoke = lazy(() => import('./Karaoke'))
 const Concert = lazy(() => import('./Concert'))
 const RhythmGame = lazy(() => import('./RhythmGame'))
-type Screen = 'home' | 'select' | 'loading' | 'error' | 'concert' | 'rhythm' | 'results'
+type Screen = 'home' | 'karaoke' | 'select' | 'loading' | 'error' | 'concert' | 'rhythm' | 'results'
 
 function Stars() {
   return (
@@ -78,7 +79,7 @@ function App() {
   useEffect(() => {
     function escape(e: KeyboardEvent) {
       if (e.key === 'Escape' && panel === undefined) {
-        if (view === 'select') home()
+        if (view === 'select' || view === 'karaoke') home()
         if (view === 'results' || view === 'error' || view === 'loading') back()
       }
     }
@@ -137,7 +138,7 @@ function App() {
         <Music className="loader" size={48} />
         <h2>{t('Ruošiama scena…', 'Preparing the stage…')}</h2>
         <progress max={song.parts.length} value={ready} aria-label={t('Įkeltos partijos', 'Loaded parts')} />
-        <button className="btn" onClick={back}>
+        <button className="btn" onClick={view === 'karaoke' ? home : back}>
           {t('Atšaukti', 'Cancel')}
         </button>
       </div>
@@ -149,7 +150,15 @@ function App() {
         className={'app screen-' + view + (view === 'home' ? ' home' : '') + (s.reduced ? ' reduced' : '')}
       >
         {view === 'home' && s.effects && !s.reduced && <Stars />}
-        {view === 'home' && <Menu choose={choose} />}
+        {view === 'home' && (
+          <Menu
+            choose={choose}
+            karaoke={() => {
+              void audio.unlock().catch(() => {})
+              change('karaoke')
+            }}
+          />
+        )}
         {view === 'select' && <Selection choice={choice} setChoice={select} home={home} start={start} />}
         {view === 'loading' && loading}
         {view === 'error' && (
@@ -175,6 +184,7 @@ function App() {
           </div>
         )}
         <Suspense fallback={loading}>
+          {view === 'karaoke' && <Karaoke home={home} />}
           {view === 'concert' && <Concert {...{ song, home, back }} overlay={!!panels.length} />}
           {view === 'rhythm' && (
             <RhythmGame

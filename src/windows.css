@@ -262,6 +262,57 @@ body:has(dialog[open]) {
 .profile .btn {
   font-size: 1rem;
 }
+.narration-text [aria-current] {
+  color: #ffdf89;
+  background-color: #ffca4220;
+  border-radius: 0.25em;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.narration-tools,
+.narration-tools label,
+.narration-tools button {
+  display: flex;
+  align-items: center;
+  gap: 0.45em;
+}
+.narration-tools {
+  flex-wrap: wrap;
+  gap: 0.5rem 1.2rem;
+  font-size: 0.92rem;
+  color: #e0ddff;
+}
+.narration-tools button {
+  color: var(--gold);
+  min-height: 34px;
+}
+.narration-tools select {
+  background: #100e2d;
+  padding: 0.3em 0.45em;
+  border: 1px solid var(--edge);
+  border-radius: 0.7em;
+  color: white;
+}
+@media (max-width: 550px) {
+  .profile, .profile section {
+    gap: 12px;
+  }
+  .profile .viewer {
+    height: clamp(225px, 30dvh, 305px);
+  }
+  .narration-text {
+    font-size: 1rem;
+    line-height: 1.48;
+  }
+  .narration-tools {
+    font-size: 0.87rem;
+    gap: 0.5rem;
+  }
+  .profile .btn {
+    padding: 0.55em 0.8em;
+    font-size: 0.93rem;
+  }
+}
 .quiz {
   display: flex;
   flex-direction: column;

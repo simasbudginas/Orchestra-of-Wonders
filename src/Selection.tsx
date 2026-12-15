@@ -165,7 +165,14 @@ export function Selection({
                 {rhythm ? t('Žaisti', 'Play') : t('Į sceną', 'Go to stage')}
               </button>
             </div>
-            <small className="demo">{t('Demonstracinė aranžuotė', 'Demo arrangement')}</small>
+            <small className="demo">
+              {rhythm
+                ? t(
+                    'Tavo instrumentas suskambės tik pataikius į natą.',
+                    'Your instrument plays only when you hit a note.',
+                  )
+                : t('Orkestrinė aranžuotė', 'Orchestral arrangement')}
+            </small>
           </div>
         </section>
       </div>

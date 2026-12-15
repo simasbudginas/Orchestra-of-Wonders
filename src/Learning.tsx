@@ -1,8 +1,9 @@
 import { asset } from './assets.ts'
 import { lazy, Suspense, useState, useRef, useEffect } from 'react'
-import { Check, ChevronRight, Ear, Music, Play, RotateCcw, Square, Volume2 } from 'lucide-react'
+import { Check, ChevronRight, Ear, Gauge, Music, Play, RotateCcw, Square, Volume2 } from 'lucide-react'
 import { audio } from './music'
-import { families, instruments, narrate, stopVoice } from './instruments'
+import { families, instruments, narrate, replaySentence, setVoiceSpeed, stopVoice } from './instruments'
+import { narrationLines } from './content/sentences'
 import { Modal, Tabs, useGame } from './ui'
 const Viewer = lazy(() => import('./Viewer'))
 
@@ -44,8 +45,10 @@ export function Catalog() {
 }
 
 export function Profile({ id }: { id: number }) {
-  const { s, t, update, p } = useGame()
+  const { s, set, t, update, p } = useGame()
   const item = instruments[id]
+  const lines = narrationLines(item, s.lang)
+  const [sentence, setSentence] = useState(0)
   const [phase, setPhase] = useState<'voice' | 'solo' | 'off' | 'error'>('off')
   const seq = useRef(0)
   function stop() {
@@ -59,7 +62,12 @@ export function Profile({ id }: { id: number }) {
     try {
       if (voice && s.voice && !s.mute) {
         setPhase('voice')
-        await narrate(id, s.lang, s.voice)
+        setSentence(0)
+        await narrate(id, s.lang, s.voice, {
+          speed: s.voiceSpeed,
+          onTime: (time) =>
+            setSentence(lines.reduce((current, line, i) => (line.start <= time ? i : current), 0)),
+        })
       }
       if (ticket !== seq.current) return
       setPhase('solo')
@@ -84,7 +92,38 @@ export function Profile({ id }: { id: number }) {
         </div>
         <section>
           <h3>{families[item.family][s.lang]}</h3>
-          <p>{item.intro[s.lang]}</p>
+          <p className="narration-text">
+            {lines.map(({ text, start }, i) => (
+              <span key={start} aria-current={phase === 'voice' && i === sentence ? 'true' : undefined}>
+                {i ? ' ' : ''}
+                {text}
+              </span>
+            ))}
+          </p>
+          <div className="narration-tools">
+            <label>
+              <Gauge size={17} />
+              {t('Balso greitis', 'Voice speed')}
+              <select
+                value={s.voiceSpeed}
+                onChange={(e) => {
+                  const voiceSpeed = Number(e.currentTarget.value)
+                  setVoiceSpeed(voiceSpeed)
+                  set({ voiceSpeed })
+                }}
+              >
+                {[0.8, 0.9, 1, 1.1, 1.2].map((rate) => (
+                  <option value={rate} key={rate}>
+                    {String(rate).replace('.', s.lang ? '.' : ',')}×
+                  </option>
+                ))}
+              </select>
+            </label>
+            <button disabled={phase !== 'voice'} onClick={() => replaySentence(lines[sentence].start)}>
+              <RotateCcw size={16} />
+              {t('Pakartoti sakinį', 'Repeat sentence')}
+            </button>
+          </div>
           <div className="row">
             {phase === 'voice' || phase === 'solo' ? (
               <button

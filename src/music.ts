@@ -54,6 +54,8 @@ class Orchestra {
   private active?: Song
   private stems: Stem[] = []
   private sources: { source: AudioBufferSourceNode; fade: GainNode }[] = []
+  private phrase?: { source: AudioBufferSourceNode; fade: GainNode }
+  private player?: Stem
   private started?: number
   private offset = 0
   private revision = 0
@@ -116,7 +118,7 @@ class Orchestra {
     this.active = song
   }
 
-  play(offset = 0) {
+  play(offset = 0, playerId?: number) {
     if (!this.nodes || !this.active) throw Error('Prepare a song before playback')
     this.pause()
     this.stopDemo()
@@ -127,20 +129,61 @@ class Orchestra {
     this.started = ctx.currentTime + 0.1
     // A negative offset gives the rhythm lane a silent, pausable count-in.
     const start = this.started - Math.min(this.offset, 0)
-    this.sources = this.stems.map((stem) => {
-      const source = ctx.createBufferSource()
-      source.buffer = stem.buffer
-      const fade = ctx.createGain()
-      fade.gain.setValueAtTime(0, start)
-      fade.gain.linearRampToValueAtTime(1, start + 0.006)
-      source.connect(fade).connect(stem.gain)
-      source.onended = () => {
-        source.disconnect()
-        fade.disconnect()
-      }
-      source.start(start, Math.max(0, this.offset))
-      return { source, fade }
-    })
+    // Never start the player's part with the backing tracks, even in practice.
+    this.player = this.stems.find((stem) => stem.id === playerId)
+    this.sources = this.stems
+      .filter((stem) => stem !== this.player)
+      .map((stem) => {
+        const source = ctx.createBufferSource()
+        source.buffer = stem.buffer
+        const fade = ctx.createGain()
+        fade.gain.setValueAtTime(0, start)
+        fade.gain.linearRampToValueAtTime(this.player ? 0.54 : 1, start + 0.006)
+        source.connect(fade).connect(stem.gain)
+        source.onended = () => {
+          source.disconnect()
+          fade.disconnect()
+        }
+        source.start(start, Math.max(0, this.offset))
+        return { source, fade }
+      })
+  }
+
+  // An easy target may cover several notes. The next target has its own attack
+  // and must never leak through if the player misses it.
+  playPhrase(from: number, until: number) {
+    const stem = this.player
+    if (!stem || this.started === undefined || from >= until) return
+    this.endPhrase()
+    const ctx = stem.gain.context
+    const source = ctx.createBufferSource()
+    const fade = ctx.createGain()
+    const when = Math.max(ctx.currentTime, this.started)
+    const length = until - from
+    // Cymbals and triangle are deliberately quiet in the backing arrangement.
+    const level = stem.id === 20 || stem.id === 21 ? 2.2 : 1.45
+    const release = Math.min(0.045, length / 3)
+    source.buffer = stem.buffer
+    fade.gain.setValueAtTime(0, when)
+    fade.gain.linearRampToValueAtTime(level, when + Math.min(0.003, length / 3))
+    fade.gain.setValueAtTime(level, when + length - release)
+    fade.gain.linearRampToValueAtTime(0, when + length)
+    source.connect(fade).connect(stem.gain)
+    source.onended = () => {
+      source.disconnect()
+      fade.disconnect()
+      if (this.phrase?.source === source) this.phrase = undefined
+    }
+    this.phrase = { source, fade }
+    source.start(when, from, length)
+  }
+
+  endPhrase() {
+    if (!this.phrase) return
+    const { fade, source } = this.phrase
+    ramp(fade, 0, 0.006)
+    source.stop(fade.context.currentTime + 0.006)
+    this.phrase = undefined
   }
 
   time() {
@@ -156,6 +199,8 @@ class Orchestra {
   }
 
   pause() {
+    this.endPhrase()
+    this.player = undefined
     this.offset = this.time()
     this.started = undefined
     // A six-millisecond release avoids cutting a waveform at its peak.

@@ -1,4 +1,4 @@
-/** Four repeats of a painted cyclorama keep the skyline continuous in orbit mode. */
+/** Shared tints for atmospheric haze, stage accents and the audience. */
 export const worlds = {
   // Sky, hills, foreground, and fabric accents
   spring: ['#153c75', '#166d77', '#153257', '#1b9984'],

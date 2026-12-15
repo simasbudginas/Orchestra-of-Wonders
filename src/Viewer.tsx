@@ -176,7 +176,12 @@ function inspect(
       const time = playing && !reduced ? audio.demoTime() : -1
       const note = solo.find((n) => time >= n.time && time < n.time + n.duration)
       const strike = note ? 1 - (time - note.time) / note.duration : 0
-      animateMusician(model, reduced ? 0 : t, strike, note ? 'play' : 'idle')
+      animateMusician(model, reduced ? 0 : time < 0 ? t : time, strike, time >= 0 ? 'play' : 'idle', {
+        bpm: 60 / 0.355,
+        notes: solo,
+        reduced,
+        bodyTime: reduced ? 0 : t,
+      })
     }
     renderer.render(scene, camera)
     if (!asPlayer) placePins()

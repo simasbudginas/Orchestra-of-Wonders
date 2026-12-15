@@ -1,0 +1,45 @@
+STEBUKLŲ ORKESTRAS • ORCHESTRA OF WONDERS
+Instrumentų pristatymai • Instrument introductions
+
+Visus 54 įrašus pagal šiam žaidimui parašytus tekstus sugeneravo DI.
+All 54 spoken tracks are AI-generated from original scripts for this game.
+
+Lietuvių kalba • Lithuanian
+
+„Reginutė“ lt_LT-reginute1-medium v1.0.0 © 2026 Robertas Tarasevičius.
+Balsas, garsynas ir kirčiavimo žodyno šaltiniai – CC BY 4.0.
+https://github.com/RobertasTa/reginute/releases/tag/v1.0.0
+https://creativecommons.org/licenses/by/4.0/
+
+LIEPA (2013–2015) – Vilniaus universitetas, Matematikos ir informatikos
+institutas bei Filologijos fakultetas. Partneriai – Lietuvių kalbos
+institutas, Lietuvos edukologijos universitetas ir Šiaulių universitetas.
+Projektui vadovavo prof. Laimutis Telksnys. Garsyno darbai ir dokumentacija
+– Gediminas Navickas. Garsyną platformoje „Hugging Face“ paskelbė
+MEL DYNAMICS, MB.
+https://huggingface.co/datasets/meldynamics/liepa-tts
+
+Kirčiavimo žodyno pagrindas – Arūno Smaliuko „g2p-lt-lexicon“ ir LIEPA
+garsyno anotacijos. Modelio kilmė – „Piper“ ru_RU-irina-medium,
+anksčiau en_US-lessac-medium.
+https://huggingface.co/datasets/svogunas/g2p-lt-lexicon
+
+Anglų kalba • English
+
+Kokoro-82M v1.0 by hexgrad, Apache License 2.0.
+ONNX release packaged by the sherpa-onnx project.
+https://huggingface.co/hexgrad/Kokoro-82M
+https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models
+https://www.apache.org/licenses/LICENSE-2.0
+
+Apdorojimas • Production
+
+Sintezei naudoti „Piper“ ir „sherpa-onnx“. Kiekvienas sakinys sugeneruotas
+atskirai. Pritaikytas kalbėjimo tempas, įterptos pauzės, pakoreguoti dažniai,
+suvienodintas garsumas ir įrašai užkoduoti MP3 formatu su „FFmpeg“ bei LAME.
+
+We rendered sentences individually with Piper and sherpa-onnx, adjusted
+speech speed and pauses, filtered and normalized the audio, and encoded
+the results with FFmpeg and LAME. The game distributes only the rendered
+audio, scripts and sentence timings. No models or training data are bundled.
+The credited people and institutions do not endorse this game.

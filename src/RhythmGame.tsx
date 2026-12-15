@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowLeft, Flame, Music2, Pause, Play, RotateCcw, Star } from 'lucide-react'
+import { ArrowLeft, Gauge, Flame, Music2, Pause, Play, RotateCcw, Star } from 'lucide-react'
 import { audio, type Song } from './music'
 import { instruments } from './instruments'
-import { makeChart, multiplier, RhythmJudge, type Result, type Difficulty } from './rhythm'
+import { makeChart, scrollSpeed, multiplier, RhythmJudge, type Result, type Difficulty } from './rhythm'
 import './rhythm.css'
 
 type Props = {
@@ -35,6 +35,7 @@ function drawTrack(
   judge: RhythmJudge,
   now: number,
   bpm: number,
+  speed: number,
   animate: boolean,
   effects: boolean,
 ) {
@@ -55,7 +56,7 @@ function drawTrack(
     horizon = h * 0.21,
     target = h * 0.8
   const radius = Math.min(cell * 0.35, h * 0.047, 51)
-  const look = [2.85, 2.45, 2.1][judge.level]
+  const look = [2.85, 2.45, 2.1][judge.level] / speed
   const x = (lane: number, scale = 1) => w / 2 + cell * scale * (lane - lanes / 2)
   const y = (scale: number) => target - ((1 - scale) * (target - horizon)) / 0.68
   const depth = (time: number) => 1 / (1 + (2.125 * (time - now)) / look)
@@ -241,6 +242,7 @@ export default function RhythmGame({
   const meter = useRef<HTMLDivElement>(null)
   const feedback = useRef<HTMLDivElement>(null)
   const timer = useRef<HTMLSpanElement>(null)
+  const speedLabel = useRef<HTMLSpanElement>(null)
   const pads = useRef<HTMLDivElement>(null)
   const [paused, setPaused] = useState(false)
   const [count, setCount] = useState(3)
@@ -260,13 +262,8 @@ export default function RhythmGame({
       frozen = false,
       done = false,
       resumeAt = 0
-    let stoppedTime = 0,
-      level = 1
+    let stoppedTime = 0
     const time = () => (resumeAt ? stoppedTime : audio.time()) - delay / 1000
-    const mix = (next: number) => {
-      if (level !== next) audio.mix(id, next)
-      level = next
-    }
     const pause = () => {
       if (frozen || done) return
       if (!resumeAt) {
@@ -283,7 +280,7 @@ export default function RhythmGame({
       if (!frozen) return pause()
       frozen = false
       setPaused(false)
-      if (stoppedTime < -0.5) audio.play(stoppedTime)
+      if (stoppedTime < -0.5) audio.play(stoppedTime, id)
       else resumeAt = performance.now() + 1800
       frame = requestAnimationFrame(tick)
     }
@@ -293,14 +290,24 @@ export default function RhythmGame({
       resumeAt = 0
       setPaused(false)
       judge = new RhythmJudge(chart, difficulty)
-      mix(1)
-      audio.play(-2.8)
+      audio.play(-2.8, id)
       frame = requestAnimationFrame(tick)
     }
     const hit = (lane: number, down: boolean) => {
       if (done || frozen || (resumeAt && !judge.holding)) return
-      if (down) judge.press(lane, time())
-      else judge.release(lane, time())
+      const before = judge.index
+      if (down) {
+        const held = judge.holding && judge.current?.lanes.includes(lane) && !judge.down.has(lane)
+        const played = judge.press(lane, time())
+        if (played) {
+          const index = judge.holding ? judge.index : judge.index - 1
+          audio.playPhrase(played.time, chart[index + 1]?.time ?? end)
+        } else if (held && judge.holding && !resumeAt) {
+          // Re-engaging a sustain during the grace period after a pause.
+          audio.playPhrase(Math.max(0, audio.time()), chart[judge.index + 1]?.time ?? end)
+        }
+      } else judge.release(lane, time())
+      if (before !== judge.index && judge.feedback?.kind === 'miss') audio.endPhrase()
     }
     const input = (event: KeyboardEvent) => {
       if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
@@ -323,19 +330,29 @@ export default function RhythmGame({
       if (done || frozen) return
       if (resumeAt && timestamp >= resumeAt) {
         resumeAt = 0
-        audio.play(stoppedTime)
+        audio.play(stoppedTime, id)
+        if (judge.holding && judge.current?.lanes.every((lane) => judge.down.has(lane))) {
+          audio.playPhrase(Math.max(0, stoppedTime), chart[judge.index + 1]?.time ?? end)
+        }
       }
       const elapsed = resumeAt ? stoppedTime : audio.time()
       const now = elapsed - delay / 1000
       const remaining = resumeAt ? (resumeAt - timestamp) / 600 : (-elapsed - 0.26) / 0.85
       setCount(Math.min(3, Math.max(0, Math.ceil(remaining))))
-      if (!resumeAt) judge.update(now)
+      if (!resumeAt) {
+        const before = judge.index
+        judge.update(now)
+        if (before !== judge.index && judge.feedback?.kind === 'miss') audio.endPhrase()
+      }
       if (!practice) {
-        mix(judge.gain(now))
         setScore(judge.score)
         setCombo(judge.streak)
       }
-      if (canvas.current) drawTrack(canvas.current, judge, now, song.bpm, !reduced && effects, effects)
+      const speed = scrollSpeed(now, end)
+      const label = (lang ? speed.toFixed(2) : speed.toFixed(2).replace('.', ',')) + '×'
+      if (speedLabel.current && speedLabel.current.textContent !== label)
+        speedLabel.current.textContent = label
+      if (canvas.current) drawTrack(canvas.current, judge, now, song.bpm, speed, !reduced && effects, effects)
       if (meter.current) meter.current.style.transform = 'scaleX(' + restrict(elapsed / end) + ')'
       const readout = displayTime(Math.max(0, elapsed))
       if (timer.current && timer.current.textContent !== readout) timer.current.textContent = readout
@@ -354,7 +371,6 @@ export default function RhythmGame({
         })
       if (elapsed >= end) {
         done = true
-        mix(1)
         audio.stop()
         callback.current(practice ? { score: 0, combo: 0, accuracy: 0, medal: 0 } : judge.result())
         return
@@ -374,7 +390,6 @@ export default function RhythmGame({
       window.removeEventListener('keyup', input)
       window.removeEventListener('blur', pause)
       document.removeEventListener('visibilitychange', visibility)
-      mix(1)
       audio.stop()
     }
   }, [song, id, difficulty, map, lang, delay, practice, end, reduced, effects])
@@ -416,6 +431,10 @@ export default function RhythmGame({
           )}
         </div>
         <div className="rg-timer">
+          <span className="rg-speed" title={t('Natų judėjimo greitis', 'Note scroll speed')}>
+            <Gauge size={18} />
+            <span ref={speedLabel} />
+          </span>
           <span>
             <span ref={timer}>0:00</span> / {displayTime(end)}
           </span>

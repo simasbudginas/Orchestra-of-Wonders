@@ -3,7 +3,7 @@
 // after '/'). A pitch is followed by a count in eighths. C = middle C.
 type Labels = [string, string]
 export type Note = { time: number; duration: number; pitch: number; velocity?: number }
-export type Part = { id: number; notes: Note[] }
+export type Part = { id: number; notes: Note[]; role?: Role }
 export type Song = {
   id: string
   title: Labels
@@ -13,9 +13,10 @@ export type Song = {
   duration: number
   bpm: number
   parts: Part[]
+  melody?: Note[]
 }
 
-type Role = 'theme' | 'answer' | 'bass' | 'inner' | 'pedal' | 'ripple' | 'beat'
+export type Role = 'theme' | 'answer' | 'bass' | 'inner' | 'pedal' | 'ripple' | 'beat'
 type Arrangement = Omit<Song, 'duration' | 'parts'> & {
   meter?: 3 | 4
   bars: string
@@ -288,7 +289,8 @@ function arrange({ players, bars, verses, meter = 4, shift = 0, ...info }: Arran
     .split('|')
     .map((b) => b.trim().split(/\s+/))
   const length = lines.length * verses * meter
-  const parts: Part[] = players.map(([id]) => ({ id, notes: [] }))
+  const parts: Part[] = players.map(([id, role]) => ({ id, role, notes: [] }))
+  const melody: Note[] = []
   let start = 0
 
   for (let verse = 0; verse < verses; verse++) {
@@ -328,6 +330,7 @@ function arrange({ players, bars, verses, meter = 4, shift = 0, ...info }: Arran
             const accent = info.id === 'king' || info.id === 'fairy' || info.id === 'tell' ? 0.74 : 0.94
             const value = base + pitch(match[1]) + shift
             add(i, beat, value + (id === 6 && value < 75 ? 12 : 0), dur * accent, lead ? 1 : 0.35)
+            if (lead) melody.push(parts[i].notes.at(-1)!)
           })
         beat += dur
       }
@@ -397,7 +400,7 @@ function arrange({ players, bars, verses, meter = 4, shift = 0, ...info }: Arran
     }
   }
   for (const part of parts) part.notes.sort((a, b) => a.time - b.time)
-  return { ...info, parts, duration: compact(length * pulse + 1.23) }
+  return { ...info, parts, melody, duration: compact(length * pulse + 1.23) }
 }
 
 export const songs = scores.map(arrange)

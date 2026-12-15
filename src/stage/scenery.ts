@@ -1,4 +1,5 @@
-import { asset } from '../assets.ts'
+import { garden, weather } from './garden'
+import { landscape } from './landscape'
 import * as T from 'three'
 import { paint, seeded, palette } from './panorama'
 
@@ -136,21 +137,7 @@ export function makePodium(id: string) {
 export function scenery(scene: T.Scene, id: string, quality: number) {
   const [sky, hill, dark, accent] = palette(id)
   scene.background = new T.Color(dark)
-  const background = new T.TextureLoader().load(asset(`/worlds/${id}.webp`), undefined, undefined, () => {
-    screen.visible = false
-  })
-  background.colorSpace = T.SRGBColorSpace
-  background.wrapS = T.MirroredRepeatWrapping
-  background.repeat.x = 4
-  background.offset.x = 0.5
-  const screen = new T.Mesh(
-    new T.CylinderGeometry(23, 23, 17.8, 112, 1, true),
-    new T.MeshBasicMaterial({ map: background, color: 0xbbafda, side: T.BackSide }),
-  )
-  // Face the orchestra, no mirrored motifs from inside the cylinder.
-  screen.scale.x = -1
-  screen.position.y = 0.23
-  scene.add(screen)
+  const compose = landscape(scene, id)
   const stage = new T.Mesh(new T.CircleGeometry(7.1, 100), new T.MeshBasicMaterial({ map: floor(id) }))
   stage.rotation.x = -Math.PI * 0.5
   scene.add(stage)
@@ -183,63 +170,18 @@ export function scenery(scene: T.Scene, id: string, quality: number) {
   const fill = new T.DirectionalLight('#bbc7ff', 0.92)
   fill.position.set(6, 2, 4)
   scene.add(hemi, front, fill, rim)
-  const brass = new T.MeshPhongMaterial({ color: '#d69249', specular: '#ffdd97', shininess: 27 })
-  const luminous = new T.MeshBasicMaterial({ color: '#fff49b' })
   const glow = radial('#ffcc67', [
     [0, 1],
     [0.12, 0.7],
     [0.49, 0.22],
     [1, 0],
   ])
-  const poles: T.Vector3[] = [],
-    bulbs: T.Vector3[] = []
-  for (let i = 0; i <= 6; i++) {
-    const a = (i - 3) * 0.505
-    const h = 3.92 - Math.cos(a) * 0.78
-    const post = new T.Vector3(6.56 * Math.sin(a), h, -6.56 * Math.cos(a))
-    poles.push(post)
-    const from = poles[i - 1]
-    if (!from) continue
-    const curve = new T.QuadraticBezierCurve3(
-      from,
-      new T.Vector3().lerpVectors(from, post, 0.5).add(new T.Vector3(0, -0.96, 0)),
-      post,
-    )
-    const wire = new T.Mesh(new T.TubeGeometry(curve, 22, 0.013, 4, false), brass)
-    scene.add(wire)
-    for (let j = 0; j < 10; j++) bulbs.push(curve.getPoint((j + 0.5) / 10))
-  }
-  const lampWire = new T.InstancedMesh(new T.CylinderGeometry(0.036, 0.054, 1, 8), brass, poles.length)
-  const cap = new T.InstancedMesh(new T.SphereGeometry(0.12, 12, 8), luminous, poles.length)
-  const bulbsMesh = new T.InstancedMesh(new T.SphereGeometry(0.044, 8, 7), luminous, bulbs.length)
-  const matrix = new T.Matrix4()
-  for (const [i, p] of poles.entries()) {
-    matrix.makeScale(1, p.y, 1).setPosition(p.x, p.y * 0.5, p.z)
-    lampWire.setMatrixAt(i, matrix)
-    cap.setMatrixAt(i, matrix.makeTranslation(p.x, p.y + 0.1, p.z))
-  }
-  for (const [i, p] of bulbs.entries())
-    bulbsMesh.setMatrixAt(i, matrix.makeTranslation(p.x, p.y - 0.035, p.z))
-  scene.add(lampWire, cap, bulbsMesh)
-  const glowPoints = new T.BufferGeometry().setFromPoints([...bulbs, ...poles])
-  scene.add(
-    new T.Points(
-      glowPoints,
-      new T.PointsMaterial({
-        map: glow,
-        size: 1.23,
-        transparent: true,
-        blending: T.AdditiveBlending,
-        depthWrite: false,
-      }),
-    ),
-  )
-
   // Instanced audience silhouettes encircle the stage below the footlights.
   const bodyPalette = [dark, hill, sky, accent]
   const seats = quality === 0 ? 44 : 80
   const spectators = new T.InstancedMesh(new T.SphereGeometry(1, 8, 5), new T.MeshBasicMaterial(), seats * 4)
   const rand = seeded(83)
+  const matrix = new T.Matrix4()
   for (let i = 0; i < seats; i++) {
     const a = ((i * circle) / seats) * 2 + (i < seats / 2 ? 0 : 0.07)
     const r = (i < seats / 2 ? 8.2 : 9.6) + rand() * 0.16
@@ -259,7 +201,9 @@ export function scenery(scene: T.Scene, id: string, quality: number) {
     }
   }
   scene.add(spectators)
-  return { glow, rim, screen }
+  const lamps = garden(scene, id, glow)
+  const updateWeather = weather(scene, id, quality, glow)
+  return { lamps, rim, compose, updateWeather }
 }
 
 export function disposeScene(scene: T.Scene) {
@@ -271,6 +215,9 @@ export function disposeScene(scene: T.Scene) {
       for (const m of Array.isArray(o.material) ? o.material : [o.material]) {
         resources.add(m)
         for (const v of Object.values(m)) if (v instanceof T.Texture) resources.add(v)
+        if (m instanceof T.ShaderMaterial)
+          for (const { value } of Object.values(m.uniforms))
+            if (value instanceof T.Texture) resources.add(value)
       }
     }
   })

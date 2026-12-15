@@ -1,7 +1,9 @@
 import * as T from 'three'
-import { Sculpt, ink, cream, gold, porcelain, vec, type P } from './models/sculpt'
-import { head, body, colors } from './models/animals'
-import { makeInstrument } from './models/instruments'
+import { vec, type P } from './models/sculpt'
+import { head, body, shoes, tail } from './models/animals'
+import { arm } from './models/arms'
+import { conduct, mount } from './models/playing'
+import { phrasing, smooth, type Cues, type Pose } from './models/phrasing'
 
 export { instrument } from './models/instruments'
 
@@ -14,7 +16,7 @@ function positionInstrument(id: number, mesh: T.Mesh): Grip {
   }
   const local = (p: P): P => mesh.localToWorld(vec(p)).toArray()
   if (id < 2) {
-    put([-0.227, 1.08, 0.431], [-0.48, -0.23, -1.41], id === 0 ? 0.89 : 1)
+    put([-0.277, 1.124, 0.433], [-0.304, 0.04, -1.9], id === 0 ? 0.89 : 1)
     return { right: [-0.227, 0.754, 0.607], left: local([0.077, 0.761, -0.042]) }
   }
   if (id < 4) {
@@ -55,7 +57,7 @@ function positionInstrument(id: number, mesh: T.Mesh): Grip {
     return { right: local([0.045, -0.51, 0]), left: local([0.371, -0.211, 0.159]) }
   }
   if (id === 20) {
-    put([0, 0.851, 0.615], [0.136, -0.695, -0.122])
+    put([0, 0.851, 0.615], [0.136, -0.326, -0.122])
     return { right: local([-0.273, 0, 0]), left: local([0.273, 0, 0]) }
   }
   if (id === 21) {
@@ -75,116 +77,108 @@ function positionInstrument(id: number, mesh: T.Mesh): Grip {
   return { right: [-0.346, 0.898, 0.412], left: [0.346, 0.898, 0.412] }
 }
 
-function arm(id: number, side: number, hand: P, low: boolean) {
-  const s = new Sculpt(low)
-  const [fur, , ear, jacket] = colors(id)
-  const shoulder: P = [side * 0.313, 0.914, 0.013]
-  const elbow: P = [side * 0.431, (hand[1] + shoulder[1]) * 0.5 - 0.124, hand[2] * 0.395]
-  const cuff = vec(hand).lerp(vec(elbow), 0.233).toArray()
-  s.rod(jacket, shoulder, elbow, 0.103, 0.096)
-  s.ball(jacket, elbow, 0.096)
-  s.rod(jacket, elbow, cuff, 0.096, 0.082)
-  s.rod(cream, cuff, hand, 0.083, 0.061)
-  s.rod(gold, cuff, vec(cuff).lerp(vec(hand), 0.262).toArray(), 0.089)
-  const paw = id < 0 ? porcelain : id === 2 ? ear : fur
-  const [x, y, z] = hand
-  s.ball(paw, hand, [0.107, 0.11, 0.115])
-  s.ball(paw, [x - 0.072 * side, y + 0.06, z + 0.02], 0.046)
-  if (id === -1 && side === -1) {
-    s.rod(ink, [x + 0.047, y - 0.072, z], [x - 0.05, y + 0.099, z], 0.024)
-    s.rod(porcelain, [x - 0.05, y + 0.099, z], [x - 0.426, y + 0.844, z + 0.106], 0.018, 0.006)
-    s.ball(gold, [x - 0.426, y + 0.844, z + 0.106], 0.018)
-  }
-  if (id >= 0 && id < 4 && side === -1) {
-    const a = vec(hand),
-      b = id < 2 ? new T.Vector3(0.612, 0.736, -0.052) : new T.Vector3(1, 0.039, -0.115)
-    s.rod(
-      0x653021,
-      a.clone().addScaledVector(b, -0.122).toArray(),
-      a.clone().addScaledVector(b, 0.914).toArray(),
-      0.015,
-    )
-    a.z += 0.031
-    s.rod(cream, a.toArray(), a.clone().addScaledVector(b, 0.914).toArray(), 0.009)
-    s.ball(ink, a.clone().addScaledVector(b, 0.921).toArray(), 0.024)
-  }
-  if ([17, 18, 19, 22, 24].includes(id)) {
-    const end: P =
-      id === 19
-        ? [x - side * 0.321, 0.61, 0.867]
-        : [x - side * 0.216, id === 22 ? 0.832 : id === 24 ? 0.786 : 0.711, z + 0.273]
-    s.rod(0xe38d39, hand, end, 0.019)
-    s.ball(id === 18 || id === 24 ? cream : porcelain, end, id === 18 || id === 24 ? 0.021 : 0.059)
-  }
-  const mesh = s.build(side > 0 ? 'left' : 'right')
-  mesh.geometry.translate(-shoulder[0], -shoulder[1], -shoulder[2])
-  mesh.position.set(...shoulder)
-  return mesh
-}
+const poses = new WeakMap<T.Group, ReturnType<typeof rig>>()
 
-interface Puppet {
-  id: number
-  face: T.Mesh
-  chest: T.Group
-  left: T.Mesh
-  right: T.Mesh
+function rig(id: number, low: boolean, root: T.Group) {
+  // Feet stay grounded as the torso pivots from the hips.
+  const hips = new T.Group()
+  hips.name = 'hips'
+  const chest = new T.Group()
+  chest.position.y = -0.405
+  hips.add(chest)
+  const { mesh: face, eyes, ears } = head(id, low)
+  face.position.y = 1.493
+  chest.add(face, body(id, low))
+  const plume = tail(id, low)
+  if (plume) chest.add(plume)
+  const legs = shoes(low)
+  root.add(hips, ...legs)
+  const instrument = id === -1 ? undefined : mount(id, low, root, chest, positionInstrument)
+  const right = arm(root, id, -1, low, instrument?.grips.right ?? [-0.531, 1.113, 0.533])
+  const left = arm(root, id, 1, low, instrument?.grips.left ?? [0.578, 1.086, 0.383])
+  return { id, face, eyes, ears, plume, legs, hips, chest, instrument, left, right }
 }
-const poses = new WeakMap<T.Group, Puppet>()
 
 /** Feet at the origin. +Z points towards the audience. */
 export function musician(id: number, low = false): T.Group {
   const root = new T.Group()
-  const chest = new T.Group()
-  const face = head(id, low)
-  face.position.y = 1.493
-  chest.add(face, body(id, low))
-  root.add(chest)
-  let hands: Grip = { right: [-0.531, 1.113, 0.533], left: [0.578, 1.086, 0.383] }
-  if (id !== -1) {
-    const { mesh } = makeInstrument(id, low)
-    hands = positionInstrument(id, mesh)
-    const floor = [2, 3, 4, 17, 18, 19, 22, 24, 25, 26].includes(id)
-    ;(floor ? root : chest).add(mesh)
-  }
-  const left = arm(id, 1, hands.left, low),
-    right = arm(id, -1, hands.right, low)
-  chest.add(left, right)
-  poses.set(root, { id, face, chest, left, right })
+  poses.set(root, rig(id, low, root))
+  animateMusician(root, 0, 0, 'idle')
   return root
 }
 
-export function animateMusician(
-  model: T.Group,
-  time: number,
-  activity: number,
-  pose: 'idle' | 'play' | 'bow' | 'enter',
-) {
+const torso = new T.Matrix4()
+const { sin, cos, abs, max } = Math
+export function animateMusician(model: T.Group, time: number, activity: number, pose: Pose, cues: Cues = {}) {
   const puppet = poses.get(model)
   if (!puppet) return
-  const { id, face, chest, left, right } = puppet
-  const phase = time * 2.7 + id * 1.41
-  const strike = pose === 'play' ? activity : 0
-  const walk = pose === 'enter' ? Math.sin(time * 14) : 0
-  const nod = pose === 'bow' ? 1 : 0
-  chest.rotation.z = 0.014 * Math.sin(phase) + strike * 0.034 * Math.sin(phase * 1.28) + 0.065 * walk
-  chest.rotation.x = nod * 0.157
-  chest.position.y = 0.007 * Math.sin(phase) + Math.abs(walk) * 0.097 + 0.014 * strike
-  face.rotation.z = 0.041 * Math.sin(phase * 0.62) + 0.067 * strike * Math.sin(phase)
-  face.rotation.y = 0.04 * Math.sin(phase * 0.49)
-  face.rotation.x = nod * 0.43 + 0.071 * strike - (id >= 5 && id < 17 ? 0.047 : 0.115)
-  if (id < 0) {
-    right.rotation.x = 0.303 * Math.sin(phase * 2.18) - 0.368 * strike + 0.16 * nod
-    right.rotation.z = 0.462 * Math.cos(phase * 1.09)
-    left.rotation.x = 0.215 * Math.sin(phase) - 0.219 * strike + 0.334 * nod
-  } else if (id < 4) {
-    right.rotation.x = (id < 2 ? -0.193 : 0.032) * strike
-    right.rotation.y = (id < 2 ? 0.093 : 0.246) * strike
-  } else if ([17, 18, 19, 22, 24].includes(id)) {
-    left.rotation.x = -0.431 * (1 - strike) * (0.74 + 0.26 * Math.cos(phase * 2))
-    right.rotation.x = -0.431 * (1 - strike) * (0.74 - 0.26 * Math.cos(phase * 2))
-  } else {
-    right.rotation.x = 0.091 * strike
-    left.rotation.x = -0.059 * strike
-    if (id === 23) left.rotation.y = -0.123 * strike
+  const { id, face, eyes, ears, plume, legs, hips, chest, instrument, left, right } = puppet
+  const music = phrasing(id, time, activity, pose, cues)
+  const { playing, walk, bow, salutation, phase, breathe, lilt, stride, pulse, accent, step } = music
+  const wind = id >= 5 && id < 17
+  const gesture = id === -1
+  const floor = (id >= 2 && id <= 4) || id >= 17
+  const strong = playing ? 1 : 0
+  const range = gesture ? 1.26 : floor ? 0.74 : 1
+  const turn = sin(0.59 * phase + 0.61)
+  const tuck = salutation * 0.16
+  const weight = playing ? 0.5 - 0.5 * cos(step - 0.1) : 0
+  const roll = (0.098 * lilt + 0.024 * turn) * range
+
+  hips.rotation.set(
+    0.307 * bow + 0.044 * walk + 0.014 * breathe - 0.031 * pulse + tuck,
+    0.048 * turn + 0.125 * lilt * range + 0.135 * stride,
+    roll + 0.09 * stride,
+  )
+  hips.position.set(
+    0.03 * lilt + 0.039 * stride,
+    0.405 + 0.014 * breathe + 0.078 * abs(stride) + 0.021 * weight - 0.036 * pulse - 0.028 * bow,
+    0,
+  )
+  face.rotation.set(
+    0.291 * bow +
+      0.024 * breathe +
+      0.035 * walk +
+      0.11 * salutation +
+      (floor ? 0.071 : wind ? -0.012 : -0.087) +
+      0.054 * pulse +
+      0.028 * accent,
+    (wind ? 0.041 : 0.119) * sin(0.66 * phase) - 0.069 * lilt + 0.052 * stride,
+    -0.43 * roll + 0.062 * sin(0.97 * phase) + 0.034 * strong * sin(step - 0.77),
+  )
+
+  // Each character blinks independently of note rate. Eye reflections travel
+  // with the pupils as the animal looks from the page to the conductor.
+  const period = 3.12 + ((id + 1) % 6) * 0.347
+  const since = ((cues.bodyTime ?? time) + 0.74 + (id + 1) * 1.759) % period
+  const blink = cues.reduced ? 0 : 1 - smooth(abs(since - 0.11), 0.019, 0.113)
+  eyes.scale.y = 1 - 0.934 * max(blink, bow * 0.77)
+  eyes.position.x = 0.007 * sin(0.86 * phase)
+  for (const ear of ears) {
+    const side = Math.sign(ear.position.x)
+    const flop = sin(phase * 1.52 + side * 0.61)
+    ear.rotation.z = 0.054 * flop + 0.119 * stride + side * (0.138 * bow + 0.071 * blink + 0.07 * pulse)
+    ear.rotation.x = 0.066 * flop - 0.094 * stride + 0.099 * strong * sin(step * 2 - 0.79)
   }
+  if (plume) {
+    plume.rotation.y = (gesture ? 0.407 : 0.28) * sin(phase * 1.16) + 0.078 * lilt
+    plume.rotation.z = 0.152 * cos(phase * 1.16) + 0.093 * stride
+  }
+  for (const leg of legs) {
+    const side = Math.sign(leg.position.x)
+    const swing = side * stride
+    const toe =
+      strong * (id === 24 && side < 0 ? 0.29 * music.kick : 0.115 * (side > 0 ? weight : 1 - weight))
+    leg.position.y = 0.39 + max(0, swing) * 0.137
+    leg.rotation.x = toe + 0.305 * swing
+    leg.rotation.z = 0.198 * swing - 0.023 * lilt
+  }
+
+  hips.updateMatrix()
+  chest.updateMatrix()
+  torso.multiplyMatrices(hips.matrix, chest.matrix)
+  if (instrument) instrument.play(right, left, face, torso, music)
+  else conduct(right, left, torso, music)
+  right.place(torso)
+  left.place(torso)
 }

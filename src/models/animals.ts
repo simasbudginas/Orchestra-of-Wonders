@@ -78,6 +78,8 @@ export function head(id: number, low: boolean) {
   const kind = animals[id] ?? 'cat',
     [fur, muzzle, ear] = colors(id)
   const is = (...names: string[]) => names.includes(kind)
+  const eyeShapes = new Sculpt(low)
+  const ears = []
   const bird = is('owl', 'swan', 'penguin')
   const cat = is('tiger', 'cat', 'fox', 'red panda')
   if (is('lion', 'sheep')) {
@@ -88,36 +90,57 @@ export function head(id: number, low: boolean) {
     }
   }
   for (const x of sides) {
+    const animated = is(
+      'rabbit',
+      'bunny',
+      'elephant',
+      'dog',
+      'pug',
+      'fox',
+      'mouse',
+      'cat',
+      'red panda',
+      'squirrel',
+      'sheep',
+    )
+    const earShapes = animated ? new Sculpt(low) : s
     if (is('rabbit', 'bunny')) {
       const angle = -x * (is('rabbit') ? 0.24 : 0.42)
       const reach = is('rabbit') ? 0.393 : 0.451
-      s.ball(fur, [reach * 0.67 * x, 0.487, 0], [0.128, 0.391, 0.114], angle)
-      s.ball(ear, [reach * 0.706 * x, 0.526, 0.072], [0.077, 0.292, 0.057], angle)
+      earShapes.ball(fur, [reach * 0.67 * x, 0.487, 0], [0.128, 0.391, 0.114], angle)
+      earShapes.ball(ear, [reach * 0.706 * x, 0.526, 0.072], [0.077, 0.292, 0.057], angle)
     } else if (is('elephant', 'koala', 'mouse')) {
       const radius = is('elephant') ? 0.323 : is('koala') ? 0.237 : 0.21
       const y = is('elephant') ? 0.001 : 0.273
-      s.ball(fur, [0.452 * x, y, -0.076], [radius, radius * 1.1, 0.137], x * 0.39)
-      s.ball(
+      earShapes.ball(fur, [0.452 * x, y, -0.076], [radius, radius * 1.1, 0.137], x * 0.39)
+      earShapes.ball(
         is('koala') ? cream : ear,
         [0.472 * x, y, 0.002],
         [radius * 0.73, radius * 0.803, 0.076],
         x * 0.39,
       )
     } else if (cat || is('squirrel')) {
-      triangleEar(s, x, fur, ear)
+      triangleEar(earShapes, x, fur, ear)
     } else if (is('dog', 'pug', 'sheep')) {
-      s.ball(
+      earShapes.ball(
         is('sheep') ? muzzle : ear,
         [0.453 * x, is('pug') ? 0.143 : 0.04, 0.007],
         [0.137, 0.25, 0.109],
         x * 0.254,
       )
     } else if (is('owl')) {
-      s.rod(fur, [0.215 * x, 0.21, -0.022], [0.428 * x, 0.41, -0.009], 0.177, 0.019)
+      earShapes.rod(fur, [0.215 * x, 0.21, -0.022], [0.428 * x, 0.41, -0.009], 0.177, 0.019)
     } else if (!bird && !is('walrus')) {
       const r = is('otter', 'hippo') ? 0.082 : 0.15
-      s.ball(is('panda', 'leopard') ? ink : fur, [0.356 * x, 0.312, -0.026], [r, r, 0.099])
-      s.ball(is('panda') ? 0x493953 : ear, [0.356 * x, 0.318, 0.041], [r * 0.64, r * 0.64, 0.049])
+      earShapes.ball(is('panda', 'leopard') ? ink : fur, [0.356 * x, 0.312, -0.026], [r, r, 0.099])
+      earShapes.ball(is('panda') ? 0x493953 : ear, [0.356 * x, 0.318, 0.041], [r * 0.64, r * 0.64, 0.049])
+    }
+
+    if (animated) {
+      const pin = earShapes.build('ear' + x)
+      pin.position.set(x * 0.31, is('dog', 'pug', 'sheep', 'elephant') ? 0.16 : 0.245, 0)
+      pin.geometry.translate(-pin.position.x, -pin.position.y, 0)
+      ears.push(pin)
     }
     if (is('moose')) {
       const antler = 0xde9f62
@@ -179,10 +202,16 @@ export function head(id: number, low: boolean) {
       s.ball(0xffbf4b, [cx, cy, cz + 0.012], [0.139, 0.152, 0.055])
     }
     const depth = cz + (owleyes ? 0.045 : -0.002)
-    s.ball(ink, [cx, cy, depth], [radius, radius * 1.21, 0.058], 0, true)
-    s.ball(0x100d24, [cx, cy + 0.014, depth + 0.019], [radius * 0.845, radius * 0.935, 0.051], 0, true)
-    s.ball(porcelain, [cx - radius * 0.29, cy + radius * 0.36, depth + 0.068], radius * 0.317)
-    s.ball(0xbde9ff, [cx + radius * 0.387, cy - radius * 0.28, depth + 0.062], radius * 0.14)
+    eyeShapes.ball(ink, [cx, cy, depth], [radius, radius * 1.21, 0.058], 0, true)
+    eyeShapes.ball(
+      0x100d24,
+      [cx, cy + 0.014, depth + 0.019],
+      [radius * 0.845, radius * 0.935, 0.051],
+      0,
+      true,
+    )
+    eyeShapes.ball(porcelain, [cx - radius * 0.29, cy + radius * 0.36, depth + 0.068], radius * 0.317)
+    eyeShapes.ball(0xbde9ff, [cx + radius * 0.387, cy - radius * 0.28, depth + 0.062], radius * 0.14)
     s.ball(
       0xf28a82,
       [
@@ -252,12 +281,17 @@ export function head(id: number, low: boolean) {
     s.block(gold, [0, 0.476, -0.318], [0.083, 0.083, 0.026], 0.009, [0, 0, 0.785])
     s.block(0x10adba, [0, 0.476, -0.335], [0.045, 0.045, 0.013], 0.005, [0, 0, 0.785])
   }
-  return s.build('head-' + kind)
+  const mesh = s.build('head-' + kind)
+  const eyes = eyeShapes.build('eyes')
+  eyes.geometry.translate(0, -0.043, 0)
+  eyes.position.y = 0.043
+  mesh.add(eyes, ...ears)
+  return { mesh, eyes, ears }
 }
 
 export function body(id: number, low: boolean) {
   const s = new Sculpt(low),
-    [fur, muzzle, ear, jacket] = colors(id)
+    jacket = colors(id)[3]
   for (const x of sides) {
     if (id === -1) {
       s.ball(jacket, [x * 0.114, 0.44, -0.253], [0.163, 0.375, 0.047], x * 0.29)
@@ -280,10 +314,6 @@ export function body(id: number, low: boolean) {
         [x * 0.33, 0.925, -0.108],
       )
     }
-    s.ball(0x291e34, [0.165 * x, 0.306, 0], [0.133, 0.235, 0.133])
-    s.ball(ink, [0.166 * x, 0.106, 0.049], [0.158, 0.113, 0.215])
-    s.ball(0x483749, [0.166 * x, 0.047, 0.046], [0.162, 0.045, 0.217])
-    s.ring(gold, [0.166 * x, 0.166, 0.007], 0.138, 0.009)
   }
   s.ball(jacket, [0, 0.712, 0], [0.36, 0.428, 0.284])
   s.ball(porcelain, [0, 0.912, 0.202], [0.151, 0.243, 0.104])
@@ -322,6 +352,26 @@ export function body(id: number, low: boolean) {
     )
     s.ball(light, [0.043, 0.615, -0.31], 0.021)
   }
+  return s.build('costume')
+}
+
+export function shoes(low: boolean) {
+  return sides.map((x) => {
+    const s = new Sculpt(low)
+    s.ball(0x291e34, [0.165 * x, 0.306, 0], [0.133, 0.235, 0.133])
+    s.ball(ink, [0.166 * x, 0.106, 0.049], [0.158, 0.113, 0.215])
+    s.ball(0x483749, [0.166 * x, 0.047, 0.046], [0.162, 0.045, 0.217])
+    s.ring(gold, [0.166 * x, 0.166, 0.007], 0.138, 0.009)
+    const mesh = s.build('leg' + x)
+    mesh.geometry.translate(-0.166 * x, -0.39, 0)
+    mesh.position.set(0.166 * x, 0.39, 0)
+    return mesh
+  })
+}
+
+export function tail(id: number, low: boolean) {
+  const [fur, muzzle, ear] = colors(id)
+  const s = new Sculpt(low)
   if ([1, 6, 7, 18, 22].includes(id)) {
     const x = -1
     s.ball(fur, [0.387 * x, 0.528, -0.266], [0.226, 0.46, 0.194], 0.547)
@@ -340,6 +390,9 @@ export function body(id: number, low: boolean) {
       [-0.562, 0.732, -0.289],
     )
     s.ball(id === 12 ? ear : cream, [-0.561, 0.727, -0.289], 0.069)
-  }
-  return s.build('costume')
+  } else return undefined
+  const mesh = s.build('tail')
+  mesh.geometry.translate(0, -0.46, 0.22)
+  mesh.position.set(0, 0.46, -0.22)
+  return mesh
 }
