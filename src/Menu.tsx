@@ -105,10 +105,12 @@ export function Menu({
   choose,
   karaoke,
   studio,
+  academy,
 }: {
   choose: (rhythm: boolean) => void
   karaoke: () => void
   studio: () => void
+  academy: () => void
 }) {
   const { s, t, open } = useGame()
   return (
@@ -133,14 +135,21 @@ export function Menu({
           <button
             className={'choice mode' + i}
             key={i}
-            onClick={[() => choose(false), () => choose(true), karaoke, studio][i]}
+            onClick={[() => choose(false), () => choose(true), karaoke, studio, academy][i]}
           >
             <span className="cover">
-              <img
-                draggable={false}
-                src={asset(['/fox.webp', '/rabbit.webp', '/carol.webp', '/dancer.webp'][i])}
-                alt=""
-              />
+              {i === 4 ? (
+                <span
+                  className="owl"
+                  style={{ backgroundImage: 'url(' + asset('/academy/cards.webp') + ')' }}
+                />
+              ) : (
+                <img
+                  draggable={false}
+                  src={asset(['/fox.webp', '/rabbit.webp', '/carol.webp', '/dancer.webp'][i])}
+                  alt=""
+                />
+              )}
             </span>
             <span className="caption">
               <span>
@@ -152,6 +161,7 @@ export function Menu({
                       t('Pagauk ritmą!', 'Catch the beat!'),
                       t('Dainuok kartu!', 'Sing along!'),
                       t('Pažink baleto judesius!', 'Learn ballet moves!'),
+                      t('Išgirsk ir atpažink!', 'Listen and learn!'),
                     ][i]
                   }
                 </span>

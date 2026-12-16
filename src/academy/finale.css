@@ -1,0 +1,232 @@
+.ak-finale.ak-panel {
+  width: min(940px, 100%);
+  margin-inline: auto;
+  padding: clamp(10px, 1.8vh, 22px) clamp(10px, 2vw, 24px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(7px, 1.2vh, 14px);
+}
+.ak-finale-controls,
+.ak-finale-select,
+.ak-finale-line,
+.ak-finale-status,
+.ak-finale-total,
+.ak-finale-result,
+.ak-finale-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+.ak-finale-select {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  color: var(--gold);
+}
+.ak-finale-select svg {
+  position: absolute;
+  pointer-events: none;
+  left: 14px;
+}
+.ak-finale-select svg:last-child {
+  left: auto;
+  right: 14px;
+}
+.ak-finale-select select {
+  width: 100%;
+  appearance: none;
+  font: 800 clamp(1rem, 1.9vw, 1.25rem) / 1.2 var(--display);
+  text-overflow: ellipsis;
+  color: inherit;
+  padding: 10px 38px 10px 44px;
+  border: 1px solid #c5b9ef80;
+  border-radius: 16px;
+  background: #1b143bbd;
+  min-height: 44px;
+}
+.ak-finale-select option {
+  background: #271d4e;
+}
+.ak-finale-controls .round[aria-pressed='true'] {
+  color: var(--gold);
+  border-color: #eed48a;
+  box-shadow: inset 0 0 14px #f7bd4f3d;
+}
+.ak-finale-sheet.ak-paper {
+  border-radius: 17px;
+  padding: 8px clamp(6px, 1.4vw, 16px);
+  overflow: hidden;
+  color: #524972;
+  text-shadow: none;
+}
+.ak-finale-line {
+  font-size: 0.9rem;
+  font-weight: 900;
+  justify-content: space-between;
+  padding-inline: 5px;
+}
+.ak-finale-progress {
+  display: flex;
+  gap: 5px;
+  flex: 1;
+  max-width: 32%;
+}
+.ak-finale-progress span {
+  flex: 1;
+  background: #625c841f;
+  border-radius: 5px;
+  height: 6px;
+}
+.ak-finale-progress .played {
+  background: #409587;
+}
+.ak-finale-progress .here {
+  background: #ca7914;
+}
+.ak-finale-notation {
+  height: clamp(125px, 21vh, 210px);
+}
+.ak-finale-status {
+  min-height: 35px;
+  font-size: clamp(0.95rem, 1.7vw, 1.1rem);
+  font-weight: 850;
+  line-height: 1.2;
+  padding: 0 0.25rem;
+}
+.ak-finale-status b {
+  min-width: 2.9em;
+  padding: 5px 10px;
+  border-radius: 2em;
+  background: #ffe192;
+  color: #392357;
+  text-align: center;
+}
+.ak-finale-total {
+  margin-left: auto;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+  gap: 5px;
+}
+.ak-finale-result span:first-child,
+.ak-finale-total,
+.ak-finale-status .higher,
+.ak-finale-status .lower,
+.ak-finale-status .miss {
+  color: var(--gold);
+}
+.ak-finale-result {
+  flex-wrap: wrap;
+  gap: 5px;
+}
+.ak-finale-result span:first-child {
+  display: flex;
+}
+.ak-finale-status .yes {
+  color: #9cf4cb;
+}
+.ak-finale-actions {
+  justify-content: center;
+  padding-top: 4px;
+}
+.ak-finale-actions .btn {
+  min-width: 9em;
+}
+@media (max-width: 680px) {
+  .ak-finale-controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 6px;
+  }
+  .ak-finale-controls .tabs {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-self: center;
+  }
+  .ak-finale-controls .tabs button,
+  .ak-finale-actions .btn {
+    font-size: 0.95rem;
+    padding: 8px 13px;
+    min-width: 0;
+  }
+  .ak-finale-notation {
+    height: clamp(105px, 32vw, 150px);
+  }
+  .ak-finale-status {
+    min-height: 40px;
+    gap: 5px;
+  }
+  .ak-finale-controls,
+  .ak-finale-line {
+    font-size: 0.86rem;
+  }
+}
+/* In landscape on a phone, keep the full staff and keys visible together. */
+@media (min-width: 620px) and (max-height: 520px) {
+  .ak-finale.ak-panel {
+    grid-template-columns: clamp(216px, 30%, 260px) minmax(0, 1fr);
+    grid-template-areas:
+      'controls sheet'
+      'status sheet'
+      'status piano'
+      'actions piano';
+    padding: 9px;
+    gap: 7px 12px;
+    align-items: center;
+  }
+  .ak-finale-controls {
+    grid-area: controls;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 6px;
+  }
+  .ak-finale-select {
+    grid-column: 1 / -1;
+  }
+  .ak-finale-select select {
+    font-size: 0.94rem;
+    padding: 8px 26px 8px 35px;
+  }
+  .ak-finale-select svg {
+    left: 9px;
+  }
+  .ak-finale-select svg:last-child {
+    right: 7px;
+  }
+  .ak-finale-controls .tabs {
+    grid-column: 1;
+    flex-wrap: nowrap;
+  }
+  .ak-finale-controls .tabs button,
+  .ak-finale-actions .btn {
+    font-size: 0.87rem;
+    padding: 7px;
+    min-width: 0;
+  }
+  .ak-finale-sheet.ak-paper {
+    grid-area: sheet;
+    padding: 4px 8px;
+  }
+  .ak-finale-notation {
+    height: clamp(94px, 25vh, 130px);
+  }
+  .ak-finale .ak-piano {
+    grid-area: piano;
+  }
+  .ak-finale-status {
+    grid-area: status;
+    flex-wrap: wrap;
+    justify-content: center;
+    font-size: 0.96rem;
+    gap: 6px;
+  }
+  .ak-finale-result {
+    justify-content: center;
+  }
+  .ak-finale-total {
+    margin: 0 auto;
+  }
+  .ak-finale-actions {
+    grid-area: actions;
+    gap: 5px;
+  }
+}

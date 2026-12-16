@@ -13,12 +13,15 @@ import type { Result } from './rhythm'
 import './style.css'
 import './windows.css'
 
+const academyOnly = import.meta.env.VITE_ACADEMY_ONLY === 'true'
+const Academy = lazy(() => import('./academy/Academy'))
 const Studio = lazy(() => import('./Studio'))
 const Concert = lazy(() => import('./Concert'))
 const RhythmGame = lazy(() => import('./RhythmGame'))
 type Screen =
   | 'home'
   | 'studio'
+  | 'academy'
   | 'karaoke'
   | 'select'
   | 'loading'
@@ -51,7 +54,7 @@ function App() {
     read('settings', { ...defaultSettings, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches }),
   )
   const [p, progress] = useState(() => read('progress', empty))
-  const [view, change] = useState<Screen>('home')
+  const [view, change] = useState<Screen>(academyOnly ? 'academy' : 'home')
   const [panels, show] = useState<Panel[]>([])
   const [choice, select] = useState<SelectionState>({
     index: 0,
@@ -78,7 +81,9 @@ function App() {
   }
   useEffect(() => {
     document.documentElement.lang = s.lang ? 'en' : 'lt'
-    document.title = t('Stebuklų orkestras', 'Orchestra of Wonders')
+    document.title = academyOnly
+      ? t('Magiškoji natų akademija', 'Magical Note Academy')
+      : t('Stebuklų orkestras', 'Orchestra of Wonders')
     save('settings', s)
     audio.volume(s.mute ? 0 : s.volume, s.mute ? 0 : s.effectsVolume)
   }, [s])
@@ -103,7 +108,7 @@ function App() {
     change(screen)
   }
   function home() {
-    leave('home')
+    leave(academyOnly ? 'academy' : 'home')
   }
   function back() {
     leave('select')
@@ -148,7 +153,7 @@ function App() {
         <Music className="loader" size={48} />
         <h2>{t('Ruošiama scena…', 'Preparing the stage…')}</h2>
         <progress max={song.parts.length} value={ready} aria-label={t('Įkeltos partijos', 'Loaded parts')} />
-        <button className="btn" onClick={view === 'studio' ? home : back}>
+        <button className="btn" onClick={view === 'studio' || view === 'academy' ? home : back}>
           {t('Atšaukti', 'Cancel')}
         </button>
       </div>
@@ -161,7 +166,12 @@ function App() {
       >
         {view === 'home' && s.effects && !s.reduced && <Stars />}
         {view === 'home' && (
-          <Menu choose={choose} karaoke={() => change('karaoke')} studio={() => change('studio')} />
+          <Menu
+            academy={() => change('academy')}
+            choose={choose}
+            karaoke={() => change('karaoke')}
+            studio={() => change('studio')}
+          />
         )}
         {view === 'select' && (
           <Selection overlay={!!panels.length} choice={choice} setChoice={select} home={home} start={start} />
@@ -190,6 +200,7 @@ function App() {
           </div>
         )}
         <Suspense fallback={loading}>
+          {view === 'academy' && <Academy home={academyOnly ? undefined : home} blocked={!!panels.length} />}
           {view === 'studio' && <Studio home={home} />}
           {view === 'karaoke' && <Karaoke home={home} />}
           {view === 'concert' && <Concert {...{ song, home, back }} overlay={!!panels.length} />}
@@ -211,8 +222,8 @@ function App() {
         )}
         {panel === 'catalog' && <Catalog />}
         {panel === 'trophies' && <Achievements />}
-        {panel === 'settings' && <Settings />}
-        {panel === 'help' && <Help />}
+        {panel === 'settings' && <Settings academy={view === 'academy'} />}
+        {panel === 'help' && <Help academy={view === 'academy'} />}
         {panel === 'quiz' && <Quiz />}
         {typeof panel === 'number' && <Profile id={panel} />}
       </div>

@@ -1,0 +1,105 @@
+.ak-mic-button,
+.ak-mic button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4em;
+  padding: 6px 12px;
+  min-height: 36px;
+  font-size: 0.92rem;
+  font-weight: 850;
+  line-height: 1.15;
+  border-radius: 20px;
+  color: #f6eeff;
+}
+.ak-mic-button {
+  border: 1px solid #c0aaff70;
+  background: #393162;
+}
+.ak-mic {
+  width: min(100%, 370px);
+  padding: 10px 12px;
+  color: white;
+  background: linear-gradient(145deg, #443777, #1c163e);
+  border: 1px solid #c5acf975;
+  box-shadow: 0 6px 24px #08052050;
+  border-radius: 20px;
+  text-align: center;
+}
+.ak-mic-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.ak-mic-actions button {
+  padding: 5px 8px;
+}
+.ak-mic-actions button[aria-pressed] {
+  flex: 1;
+}
+.ak-mic-actions button[aria-pressed='true'] {
+  background: #9b8bea50;
+  color: #ffe299;
+}
+.ak-mic-actions button[aria-pressed='true']:disabled {
+  opacity: 1;
+}
+.ak-mic small {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #e4dcff;
+  margin: 7px 0;
+}
+.ak-mic .ak-mic-on {
+  color: #47224d;
+  background: linear-gradient(#ffebae, #ffb84c);
+}
+.ak-mic .ak-mic-stop {
+  background: #7b2c57;
+  border: 1px solid #ffb1d1;
+}
+.ak-mic-display {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-variant-numeric: tabular-nums;
+  margin-top: 10px;
+  font-size: 0.92rem;
+  color: #ffde9e;
+}
+.ak-mic-display strong {
+  min-width: 3.3em;
+}
+.ak-mic-display span {
+  min-width: 4.2em;
+}
+.ak-mic-display.tuned {
+  color: #9df2c6;
+}
+.ak-gauge {
+  position: relative;
+  flex: 1;
+  height: 7px;
+  background: linear-gradient(90deg, #ff9e7c, #ffe48c 39%, #66d5b5 39%, #66d5b5 61%, #ffe48c 61%, #ff9e7c);
+  border-radius: 10px;
+}
+.ak-gauge::before,
+.ak-gauge i {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  height: 14px;
+  width: 2px;
+  background: #103538;
+  transform: translate(-50%, -50%);
+}
+.ak-gauge i {
+  width: 5px;
+  background: white;
+  box-shadow: 0 0 0 1px #0f1226;
+  border-radius: 4px;
+  height: 18px;
+}

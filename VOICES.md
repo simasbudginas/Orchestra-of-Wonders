@@ -10,7 +10,13 @@ Klausantis paryškinamas skaitomas sakinys. Mygtukas „Pakartoti sakinį“ gr�
 
 `src/content/lt.json` ir `src/content/en.json` saugo kiekvieno sakinio pradžią sekundėmis nuo įrašo pradžios. Pirmoji žyma visada lygi nuliui. Galite pakeisti bet kurį įrašą savo įgarsinimu išlaikydami failo vardą. Atnaujinkite jo laiko žymas, tekstą ir autorystės informaciją.
 
-## Kaip atnaujinti balsus
+## Natų pavadinimai
+
+„Reginutė“ lietuviškai taria „do, re, mi, fa, sol, la, si“ (`public/academy/voice-lt.mp3`). „Kokoro“ balsas Nr. 2 angliškai taria „do, re, mi, fa, sol, la, ti“ (`public/academy/voice-en.mp3`). Įrašai veikia ir atsisiųstoje žaidimo versijoje.
+
+Kiekviename faile iš eilės sudėti septyni skiemenys. Kiekvienam skirta po 0,8 sekundės, įskaitant tylą skiemens pabaigoje. Keičiant įrašus reikia išlaikyti šiuos tarpus arba pakoreguoti `voiceSlot` reikšmę faile `src/academy/sound.ts`. Abu failai yra vieno kanalo, 24 kHz, 80 kbit/s.
+
+## Kaip atnaujinti instrumentų pristatymus
 
 Generuoti įrašus reikia tik keičiant pristatymus. Naudota „Node.js“ 24, „Python“ 3.12 ir „FFmpeg“ 7.1.5 su „libmp3lame“. Iš projekto šakninio katalogo sukurkite atskirą „Python“ aplinką.
 

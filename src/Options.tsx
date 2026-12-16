@@ -85,7 +85,7 @@ function Bindings() {
     </>
   )
 }
-export function Settings() {
+export function Settings({ academy = false }: { academy?: boolean }) {
   const { s, t, set } = useGame()
   const [tab, go] = useState(0)
   const names = [t('Muzika', 'Music'), t('Balsas', 'Voice'), t('Garso efektai', 'Sound effects')]
@@ -93,12 +93,14 @@ export function Settings() {
   return (
     <Modal title={t('Nustatymai', 'Settings')}>
       <div className="options">
-        <Tabs
-          options={[t('Bendri', 'General'), t('Klavišai ir ritmas', 'Keys & timing')]}
-          index={tab}
-          select={go}
-          label={t('Skiltis', 'Section')}
-        />
+        {!academy && (
+          <Tabs
+            options={[t('Bendri', 'General'), t('Klavišai ir ritmas', 'Keys & timing')]}
+            index={tab}
+            select={go}
+            label={t('Skiltis', 'Section')}
+          />
+        )}
         {tab === 0 ? (
           <>
             <div className="setting">
@@ -239,8 +241,53 @@ export function Achievements() {
   )
 }
 
-export function Help() {
+export function Help({ academy = false }: { academy?: boolean }) {
   const { t, open } = useGame()
+  if (academy)
+    return (
+      <Modal title={t('Natų akademija', 'Note Academy')}>
+        <div className="help">
+          <h3>{t('Nuo ko pradėti?', 'Where do I start?')}</h3>
+          <p>
+            {t(
+              'Natų sode paliesk gėlytę. Išgirsi natą ir jos pavadinimą, pamatysi vietą penklinėje ir fortepijono klavišą. Baltus klavišus nuo DO iki SI taip pat gali groti klavišais A, S, D, F, G, H, J.',
+              'Tap a flower in the garden to hear a note and its name. Find it on the staff and the piano. A, S, D, F, G, H and J also play the white keys from DO to TI.',
+            )}
+          </p>
+          <h3>{t('Klausa ir penklinė', 'Listening and reading')}</h3>
+          <p>
+            {t(
+              'Veikloje „Kas skamba?“ išgirsi paslėptą natą. Pakartok ją arba palygink su DO. Pas pelytę perskaityk natą ir surask klavišą. Jei nori padainuoti ar pagroti tikru instrumentu, įjunk mikrofoną. Garsas lieka tavo įrenginyje. Gaudant drugelį galima išjungti laikmatį.',
+              'In What’s Playing? listen to the mystery note. Replay it or compare it with DO. At Mouse’s Piano read the note and find the key. To sing or play a real instrument, turn on the microphone. Audio stays on this device. You can turn off the timer when catching the butterfly.',
+            )}
+          </p>
+          <h3>{t('Melodijos ir žvaigždutės', 'Tunes and stars')}</h3>
+          <p>
+            {t(
+              'Atkartok trumpas melodijas iš atminties. Mažajame koncerte pasirink „Mokausi“, kad orkestras tavęs palauktų. Įvaldęs melodiją išbandyk „Koncertą“. Žvaigždutės už geriausią kiekvieno lygio rezultatą atrakina naujus instrumentus, sukneles ir vietoves.',
+              'Repeat short tunes from memory. In Little Concert choose Practice to make the orchestra wait for you. Once you know the tune, try Concert. Stars from your best score in each level unlock instruments, dresses and scenery.',
+            )}
+          </p>
+          <small>
+            {t(
+              'Balsai susintetinti su „Reginute“ ir „Kokoro“.',
+              'Voices synthesised with Reginutė and Kokoro.',
+            )}{' '}
+            <a href={asset('/music/CREDITS.txt')} target="_blank" rel="noreferrer">
+              {t('Muzika', 'Music')}
+            </a>{' '}
+            ·{' '}
+            <a href={asset('/voices/CREDITS.txt')} target="_blank" rel="noreferrer">
+              {t('Balsai', 'Voices')}
+            </a>{' '}
+            ·{' '}
+            <a href={asset('/NOTICES.txt')} target="_blank" rel="noreferrer">
+              {t('Licencijos', 'Licenses')}
+            </a>
+          </small>
+        </div>
+      </Modal>
+    )
   return (
     <Modal title={t('Pagalba', 'Help')}>
       <div className="help">
@@ -274,6 +321,13 @@ export function Help() {
           {t(
             'Tikslus paspaudimas vertas 100 taškų, geras – 70. Surink 10, 25 ar 50 iš eilės ir taškai daugės 2, 3 ar 4 kartus. Medaliai už tikslumą: 60 % bronza, 80 % sidabras, 95 % auksas.',
             'A perfect hit earns 100 points and a good one earns 70. Streaks of 10, 25 and 50 earn ×2, ×3 and ×4. Reach 60% accuracy for bronze, 80% for silver or 95% for gold.',
+          )}
+        </p>
+        <h3>{t('Natų akademija', 'Note Academy')}</h3>
+        <p>
+          {t(
+            'Pradėk nuo Natų sodo. Klausos užduotyje gali išgirsti DO ir palyginti garsus. Fortepijonu grok liečiant klavišus arba kompiuterio klaviatūra. Jei nori padainuoti ar pagroti tikru instrumentu, pelytės pamokoje įjunk mikrofoną. Garsas lieka tavo įrenginyje.',
+            'Start in the Note Garden. Listen to a reference DO in ear training. Play by touch or with the computer keyboard. To sing or play a real instrument, turn on the microphone in the mouse’s lesson. Sound stays on this device.',
           )}
         </p>
         <h3>{t('Šokių studija', 'Dance Studio')}</h3>

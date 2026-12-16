@@ -259,8 +259,8 @@ a {
 }
 .choice {
   position: relative;
-  width: 23.65%;
-  aspect-ratio: 1.06;
+  width: 18.56%;
+  aspect-ratio: 0.87;
   border-radius: 1.8cqw;
   padding: 0.28cqw;
   background: linear-gradient(155deg, #fffcbe, #ffb71c 18%, #fff5b7 40%, #ffc855 67%, #f38112 83%, #fff490);
@@ -315,6 +315,26 @@ a {
 .mode3 .caption {
   color: #ffe7f5;
 }
+.choice.mode4 {
+  --tone: #35318a;
+  background: linear-gradient(155deg, #fffdcd, #72d6ff 22%, white 40%, #92cdff 67%, #3677da 87%, #f2ffbd);
+  box-shadow:
+    0 0.45cqw #274883,
+    0 1.3cqw 2cqw #05031cce,
+    0 0 2.2cqw #56befa55;
+}
+.mode4 .owl {
+  position: absolute;
+  width: 100%;
+  aspect-ratio: 1;
+  top: -1%;
+  left: 0;
+  background-size: 306% 204%;
+  background-position: 50% 99%;
+}
+.mode4 .cover:after {
+  background: linear-gradient(0deg, #292360, var(--tone) 28%, #312585b3 33%, transparent 50%);
+}
 .choice:hover:enabled {
   transform: translateY(-1%) scale(1.025);
   filter: brightness(1.07);
@@ -362,7 +382,7 @@ a {
   justify-content: space-between;
   text-align: left;
   text-shadow: 0 0.2cqw 0.38cqw #03042680;
-  font-size: 1.09cqw;
+  font-size: 0.99cqw;
   font-weight: 760;
   color: #daefff;
 }
@@ -371,7 +391,7 @@ a {
 }
 .caption strong {
   display: block;
-  font-size: 1.63cqw;
+  font-size: 1.34cqw;
   letter-spacing: -0.036em;
   color: white;
   text-shadow:
@@ -382,7 +402,7 @@ a {
 .play {
   justify-content: center;
   flex: none;
-  width: 3.2cqw;
+  width: 2.85cqw;
   aspect-ratio: 1;
   border-radius: 50%;
   border: 0.28cqw solid #fff6bd;
@@ -499,6 +519,30 @@ a {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 3.3cqw;
+  }
+  .choice.mode4 {
+    grid-column: span 2;
+    aspect-ratio: 4.7;
+  }
+  .menu .mode4 .cover {
+    background: linear-gradient(125deg, #2c245f, #493ba0);
+  }
+  .menu .mode4 .cover:after {
+    background: linear-gradient(90deg, transparent 24%, #352b78 36%, transparent 100%);
+  }
+  .menu .mode4 .owl {
+    width: 36%;
+    top: -23%;
+  }
+  .menu .mode4 .caption {
+    left: 38%;
+    bottom: 0;
+    top: 0;
+  }
+  .menu .mode4 .caption strong {
+    font-size: 4.7cqw;
+    min-height: 0;
+    margin: 0;
   }
   .choice {
     width: 100%;

@@ -32,6 +32,7 @@ export const modes = [
   ['Ritmo nuotykis', 'Rhythm Adventure'],
   ['Kalėdinė karaokė', 'Christmas Karaoke'],
   ['Šokių studija', 'Dance Studio'],
+  ['Natų akademija', 'Note Academy'],
 ]
 export const medals = [
   ['Be medalio', 'No medal'],

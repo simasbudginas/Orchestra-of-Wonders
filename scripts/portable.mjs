@@ -3,7 +3,10 @@ import { build } from 'vite'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 
+const academyOnly = process.argv.includes('--academy')
+const filename = academyOnly ? 'Natu-akademija' : 'Stebuklu-orkestras'
 const { output } = await build({
+  define: { 'import.meta.env.VITE_ACADEMY_ONLY': JSON.stringify(String(academyOnly)) },
   base: '/',
   build: {
     write: false,
@@ -28,44 +31,73 @@ for (const item of output) {
   if (item.type === 'asset' && mime[extname(item.fileName)])
     files['/' + item.fileName] = Buffer.from(item.source)
 }
-const encoded = {}
-for (const [path, buffer] of Object.entries(files)) {
-  encoded[path] = 'data:' + mime[extname(path)] + ';base64,' + buffer.toString('base64')
-}
 const js = output.find((part) => part.type === 'chunk' && part.isEntry).code
 const styles = String(output.find((part) => part.fileName.endsWith('.css')).source).replace(
   /url\(["']?(\/[^)'"]+)["']?\)/g,
   (_, path) => {
-    if (!encoded[path]) throw Error('Missing asset ' + path)
-    const data = encoded[path]
-    return 'url(' + data + ')'
+    if (!files[path]) throw Error('Missing asset ' + path)
+    return 'url(data:' + mime[extname(path)] + ';base64,' + files[path].toString('base64') + ')'
   },
 )
-for (const name of Object.keys(encoded)) {
-  if (name.endsWith('.woff2') || name === '/forest.webp' || name === '/rhythm.webp') delete encoded[name]
-}
-// Blob URLs keep binary assets in the browser's media cache. They expire on close.
-const preload = `
-globalThis.orchestraAssets = {};
-for(const [path,data] of Object.entries(${JSON.stringify(encoded)})) {
-  // Decode only the assets the player requests. In particular, the entire
-  // listening library need not be decoded just to show the main menu.
-  Object.defineProperty(globalThis.orchestraAssets, path, {
-    configurable: true,
-    get() {
-      const [header, body] = data.split(',');
-      const raw = atob(body);
-      const bytes = new Uint8Array(raw.length);
-      for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
-      const url = URL.createObjectURL(new Blob([bytes],{type:header.slice(5,-7)}));
-      Object.defineProperty(this, path, {value:url});
-      return url;
+
+// Five ASCII characters per four bytes keeps the standalone HTML under 100 MiB.
+// Exclude double quotes, backslashes and '<' for JSON inside an HTML script.
+const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#%&()*+,-./:;=?@[]^_{}'
+const digits = Buffer.from(alphabet)
+function encode85(bytes) {
+  const encoded = Buffer.allocUnsafe(Math.ceil(bytes.length / 4) * 5)
+  for (let i = 0, j = 0; i < bytes.length; i += 4, j += 5) {
+    // Bitwise operations zero-pad the last word if it has fewer than four bytes.
+    let word = ((bytes[i] << 24) | (bytes[i + 1] << 16) | (bytes[i + 2] << 8) | bytes[i + 3]) >>> 0
+    for (let d = 4; d >= 0; d--) {
+      encoded[j + d] = digits[word % 85]
+      word = Math.floor(word / 85)
     }
-  });
+  }
+  return encoded.toString('ascii')
 }
-`
+const encoded = {}
+for (const [path, bytes] of Object.entries(files)) {
+  if (path.endsWith('.woff2') || path === '/forest.webp' || path === '/rhythm.webp') continue
+  // The smaller edition uses the same samples and artwork as the full game.
+  if (
+    academyOnly &&
+    !/^\/(academy\/|worlds\/|music\/(0|2|4|5|7|25|26)\.mp3$)/.test(path) &&
+    !path.endsWith('.txt')
+  )
+    continue
+  encoded[path] = [mime[extname(path)], bytes.length, encode85(bytes)]
+}
+
+// This function runs in the browser. Defer decoding until the player requests
+// an asset, then cache its Blob URL until the document closes.
+function registerAssets(bundle, alphabet) {
+  const values = new Uint8Array(128)
+  for (let i = 0; i < alphabet.length; i++) values[alphabet.charCodeAt(i)] = i
+  globalThis.orchestraAssets = {}
+  for (const [path, [type, length, data]] of Object.entries(bundle)) {
+    Object.defineProperty(globalThis.orchestraAssets, path, {
+      configurable: true,
+      get() {
+        const view = new DataView(new ArrayBuffer((data.length / 5) * 4))
+        for (let i = 0, j = 0; i < data.length; j += 4) {
+          let word = 0
+          for (let d = 0; d < 5; d++) word = word * 85 + values[data.charCodeAt(i++)]
+          view.setUint32(j, word)
+        }
+        const bytes = new Uint8Array(view.buffer, 0, length)
+        const url = URL.createObjectURL(new Blob([bytes], { type }))
+        Object.defineProperty(this, path, { value: url })
+        return url
+      },
+    })
+  }
+}
+const payload = JSON.stringify(encoded).replaceAll('<', '\\u003c')
+const preload = `(${registerAssets})(${payload}, ${JSON.stringify(alphabet)});`
 const html = `<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stebuklų orkestras</title><style>${styles}</style></head>
 <body style="margin:0;background:#0e1232"><div id="root"></div><script type="module">${preload}\n${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>`
 await mkdir('release', { recursive: true })
-await writeFile('release/Stebuklu-orkestras.html', html)
-console.log('release/Stebuklu-orkestras.html', Buffer.byteLength(html), 'bytes')
+const target = 'release/' + filename + '.html'
+await writeFile(target, html)
+console.log(target, Buffer.byteLength(html), 'bytes')

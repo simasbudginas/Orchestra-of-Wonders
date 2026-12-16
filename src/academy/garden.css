@@ -1,0 +1,320 @@
+.ak-garden {
+  width: min(100%, 980px);
+  margin: 0 auto;
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(12px, 2.2vh, 23px);
+}
+.ak-garden .garden-box {
+  padding: clamp(8px, 1.3vh, 16px);
+  background: linear-gradient(
+    180deg,
+    #251e51f7 0%,
+    #272257e8 12%,
+    #352d6466 29%,
+    #17354563 55%,
+    #1c284be0 77%,
+    #1b1640f7
+  );
+  backdrop-filter: blur(4px);
+}
+.garden-top,
+.garden-hint,
+.garden-options,
+.garden-options label,
+.garden-options button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.garden-top {
+  justify-content: space-between;
+  padding-inline: 5px;
+  min-height: 46px;
+}
+.garden-hint {
+  font: 800 clamp(16px, 2.25cqw, 25px) / 1.1 var(--display);
+  text-shadow: 0 2px 3px #160d39;
+  color: #fff3e1;
+}
+.garden-hint svg,
+.garden-hint span {
+  color: var(--gold);
+}
+.garden-hint span {
+  font-variant-numeric: tabular-nums;
+}
+.garden-top .btn {
+  padding: 6px 16px;
+  min-height: 40px;
+}
+.garden-options label,
+.garden-options button {
+  min-height: 40px;
+  padding: 6px 12px;
+  color: #e4dff8;
+  font-size: 15px;
+  font-weight: 900;
+  background: #100e3166;
+  border-radius: 22px;
+  border: 1px solid #ffffff47;
+}
+.garden-options button[aria-pressed='true'] {
+  background: linear-gradient(#6659a7, #4d448f);
+  border-color: #b6a8ff;
+  color: white;
+}
+.garden-options button[aria-pressed='true'] svg {
+  color: var(--gold);
+}
+.garden-options label {
+  position: relative;
+  padding: 0;
+  color: var(--gold);
+}
+.garden-options label svg {
+  position: absolute;
+  pointer-events: none;
+}
+.garden-options label svg:first-child {
+  left: 12px;
+}
+.garden-options label svg:last-child {
+  right: 10px;
+}
+.garden-options select {
+  border-radius: 22px;
+  appearance: none;
+  padding: 8px 31px 8px 34px;
+  color: #fff9e6;
+}
+.garden-options option {
+  background: #2c2556;
+}
+.garden-options option:disabled {
+  color: #c3b4deb3;
+}
+.garden-bed {
+  display: flex;
+  margin: clamp(6px, 1.3vh, 12px) auto;
+  justify-content: center;
+}
+.garden-flower {
+  position: relative;
+  min-width: 0;
+  width: calc(100% / 7);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 28%;
+  padding: 0 0 5px;
+}
+.garden-flower > svg {
+  display: block;
+  width: min(100%, 16.8vh);
+  overflow: visible;
+  filter: drop-shadow(0 4px 4px #0e113c93);
+}
+.garden-bloom {
+  transform-origin: 0 0;
+  transition: transform 0.28s cubic-bezier(0.15, 1.6, 0.6, 1);
+}
+.garden-flower:hover .garden-bloom {
+  transform: translateY(-3px) rotate(5deg);
+}
+.garden-eye {
+  animation: garden-blink 6s var(--phase) infinite;
+}
+@keyframes garden-blink {
+  0%,
+  95%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+.garden-flower.selected > svg {
+  filter: drop-shadow(0 0 8px #fffed1) drop-shadow(0 1px 9px var(--petal));
+}
+.garden-flower.selected .garden-bloom {
+  transform: translateY(-4px) scale(1.09);
+}
+.garden-flower i {
+  position: absolute;
+  right: 7%;
+  top: 3%;
+  display: grid;
+  place-items: center;
+  background: #0c8b65;
+  border: 2px solid #bdfed5;
+  box-shadow: 0 2px 6px #15032477;
+  border-radius: 50%;
+  color: white;
+  width: clamp(21px, 2.65cqw, 26px);
+  aspect-ratio: 1;
+}
+.garden-flower i svg {
+  stroke-width: 3.5;
+}
+.garden-flower b {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  color: var(--petal);
+  background: #21173f;
+  border: 2px solid var(--petal);
+  border-radius: 100px;
+  box-shadow: 0 3px 4px #1f163673;
+  margin-top: -1.02em;
+  z-index: 1;
+  font: 800 clamp(15px, 2.24cqw, 22px) / 1.06 var(--display);
+  padding: 0.23em 0.54em 0.16em;
+}
+.garden-flower:not(:has(b)) {
+  margin-bottom: 12px;
+}
+.garden-flower small {
+  font-size: 0.72em;
+  color: white;
+  opacity: 0.85;
+}
+.garden-flower.selected b {
+  color: #201636;
+  background: var(--petal);
+  border-color: #fff4bf;
+}
+.garden-flower.selected small {
+  color: inherit;
+}
+.ak-garden .garden-staff {
+  height: clamp(125px, 21vh, 196px);
+  padding: 4px;
+  border-radius: 16px;
+}
+@container (max-width:890px) {
+  .garden-options button {
+    padding: 9px;
+    min-width: 40px;
+  }
+  .garden-options button span {
+    display: none;
+  }
+}
+@container (max-width:690px) {
+  .garden-top {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px 12px;
+    padding: 0;
+  }
+  .garden-options {
+    flex-basis: 100%;
+  }
+  .garden-flower b {
+    border-width: 1px;
+  }
+  .garden-top .btn {
+    padding: 4px 10px;
+    min-height: 34px;
+    font-size: 14px;
+  }
+  .garden-hint {
+    font-size: clamp(15px, 4.7cqw, 20px);
+  }
+}
+@container (max-width:520px) {
+  .garden-bed {
+    margin-block: 4px;
+    flex-wrap: wrap;
+  }
+  .garden-flower {
+    width: 25%;
+  }
+  .garden-flower > svg {
+    width: min(100%, 10vh);
+  }
+  .garden-flower i {
+    right: 0;
+  }
+  .ak-garden .garden-staff {
+    height: min(38cqw, 160px);
+  }
+  .ak-garden .ak-piano > div {
+    height: clamp(85px, 12vh, 132px);
+  }
+  .garden-options {
+    gap: 4px;
+  }
+  .garden-options select {
+    padding-inline: 10px 24px;
+    font-size: 14px;
+  }
+  .garden-options label svg:first-child {
+    display: none;
+  }
+  .garden-options label svg:last-child {
+    right: 6px;
+  }
+}
+/* Keep the keyboard in reach beside the staff on short landscape screens. */
+@media (min-width: 760px) and (max-height: 530px) {
+  .ak-garden {
+    gap: 8px;
+  }
+  .ak-garden .garden-box {
+    padding: 5px;
+  }
+  .garden-top {
+    min-height: 36px;
+  }
+  .garden-options label,
+  .garden-options button,
+  .garden-top .btn {
+    min-height: 34px;
+    padding-block: 4px;
+  }
+  .garden-options label {
+    padding-block: 0;
+  }
+  .garden-options select {
+    padding-block: 0;
+    height: 32px;
+  }
+  .garden-bed {
+    margin: 0;
+  }
+  .garden-flower {
+    padding-bottom: 0;
+  }
+  .garden-flower:not(:has(b)) {
+    margin-bottom: 0;
+  }
+  .garden-flower > svg {
+    width: 14vh;
+  }
+  .garden-flower b {
+    display: none;
+  }
+  .ak-garden .garden-staff {
+    height: max(80px, 21vh);
+    padding-block: 1px;
+  }
+  .ak-garden .ak-piano {
+    padding-block: 5px;
+  }
+  .ak-garden .ak-piano > div {
+    height: max(72px, 18vh);
+  }
+  .ak-garden .ak-key {
+    padding-bottom: 8px;
+    font-size: 15px;
+  }
+  .ak-garden .ak-key kbd,
+  .ak-garden .ak-key i {
+    display: none;
+  }
+}

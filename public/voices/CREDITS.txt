@@ -1,8 +1,10 @@
 STEBUKLŲ ORKESTRAS • ORCHESTRA OF WONDERS
-Instrumentų pristatymai • Instrument introductions
+Instrumentų pristatymai ir natų pavadinimai • Instrument introductions and note names
 
-Visus 54 įrašus pagal šiam žaidimui parašytus tekstus sugeneravo DI.
-All 54 spoken tracks are AI-generated from original scripts for this game.
+DI įgarsino 54 šiam žaidimui parašytus instrumentų pristatymus ir du
+natų pavadinimų įrašus. Natas taria „Reginutė“ ir „Kokoro“.
+The 54 original instrument introductions and two solfège recordings
+are AI-generated. Reginutė and Kokoro also voice the note names.
 
 Lietuvių kalba • Lithuanian
 

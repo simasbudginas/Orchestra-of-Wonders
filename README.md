@@ -1,10 +1,17 @@
 # Stebuklų orkestras · Orchestra of Wonders
 
-Lietuviškas ir angliškas naršyklinis muzikos žaidimas. Skirtas kompiuteriui su pele ir klaviatūra. Žaidime yra 10 orkestrinių aranžuočių, po šešias atskirai valdomas partijas, 27 instrumentai ir 180 ritmo sekų. Dvi kalėdines dainas galima dainuoti abiem kalbomis. Šokių studijoje trys pelytės atlieka baletą ir kviečia susipažinti su devyniais judesiais. Visas turinys pasiekiamas iš karto.
+Lietuviškas ir angliškas naršyklinis muzikos žaidimas. Skirtas kompiuteriui su pele ir klaviatūra. Žaidime yra 10 orkestrinių aranžuočių, po šešias atskirai valdomas partijas, 27 instrumentai ir 180 ritmo sekų. Dvi kalėdines dainas galima dainuoti abiem kalbomis. Šokių studijoje trys pelytės atlieka baletą ir kviečia susipažinti su devyniais judesiais. Natų akademijoje šešios veiklos padeda susieti garsus, klavišus ir natų rašybą. Visas pamokas galima rinktis iš karto.
+
+## Atsisiųsti žaidimą
+
+- [Visas „Stebuklų orkestras“ su Natų akademija (ZIP, 78 MB)](https://github.com/simasbudginas/Orchestra-of-Wonders/archive/refs/tags/zaidimas-5.zip)
+- [Tik „Natų akademija“ (ZIP, 15 MB)](https://github.com/simasbudginas/Orchestra-of-Wonders/archive/refs/tags/natu-akademija-5.zip)
+
+Prisijunk prie „GitHub“ paskyros, turinčios prieigą prie šios privačios saugyklos. Išskleisk pasirinktą ZIP archyvą ir naršyklėje atidaryk jame esantį HTML failą. Abu leidimai veikia be interneto.
 
 ## Kaip žaisti
 
-Jei turi vieno failo leidimą **Stebuklu-orkestras-4.html**, išsaugok jį kompiuteryje ir atidaryk šiuolaikinėje naršyklėje. Visi vaizdai, garsai, balsai ir programos kodas įtraukti į šį failą. Jei organizacijos naršyklė draudžia vietinius HTML failus, žaidimą galima paleisti iš projekto per HTTP.
+Jei turi vieno failo leidimą **Stebuklu-orkestras-5.html**, išsaugok jį kompiuteryje ir atidaryk šiuolaikinėje naršyklėje. Visi vaizdai, garsai, balsai ir programos kodas įtraukti į šį failą. Jei organizacijos naršyklė draudžia vietinius HTML failus, žaidimą galima paleisti iš projekto per HTTP.
 
 - **Klausytis įrašo.** Skiltyje „Magiškasis orkestras“ pasirink vieną iš dešimties kūrinių ir spausk „Klausytis įrašo“. Šalia mygtuko matysi atlikėją arba įrašo šaltinį. Spausk garso bangą, kad pereitum į kitą įrašo vietą. Įrašas ir žaidimo aranžuotė gali skirtis trukme, atlikėjais ir tempu.
 - **Magiškasis orkestras.** Pasirink kūrinį ir spausk „Į sceną“. Prieš koncertą spustelėk muzikantą, kad išgirstum jo pasakojimą. Spausk „Pradėti koncertą“. Grojant spustelėk muzikantą arba rask jo instrumentą garso pulte apačioje. Išbandyk nutildymą ir „Solo“. Informacijos mygtukas sustabdo koncertą, kol vyksta pristatymas.
@@ -14,6 +21,23 @@ Jei turi vieno failo leidimą **Stebuklu-orkestras-4.html**, išsaugok jį kompi
 - **Šokių studija.** Spausk „Pradėti baletą“. Trijų pelyčių šokį lydi šešių instrumentų orkestras, grojantis Piotro Čaikovskio „Cukrinių slyvų fėjos šokį“. Rodyklėmis pereik prie kito judesio. Spausk „Mokytis judesio“, kad iš arčiau pamatytum, kaip jį atlieka pagrindinė balerina. Grįžus į „Spektaklį“ muzika tęsis nuo tos pačios vietos.
 - **Judesiai ir spėlionė.** Pasirink vieną iš devynių judesių. Pelytė jį kartos be muzikos. Šalia prancūziško pavadinimo perskaitysi paaiškinimą lietuviškai arba angliškai. Gali sulėtinti judesį perpus, stebėti iš šono ir slankikliu pasirinkti konkrečią pozą. Spėlionėje rinkis vieną iš trijų pavadinimų. Pabaigoje matysi, kiek judesių atpažinai iš pirmo karto.
 - **Instrumentai.** Pasuk modelį pele arba rodyklėmis. Klausydamasis pristatymo sek paryškintą sakinį, kartok jį arba keisk balso greitį. Gali pereiti prie solo arba išbandyti tembro, šeimos ir registro klausos užduotis.
+
+## Natų akademija
+
+Pagrindiniame meniu spausk pelėdos paveikslėlį arba atidaryk atskirą failą `Natu-akademija.html`. Abiem atvejais pamokos ir instrumentų įrašai vienodi.
+
+1. **Natų sodas.** Paliesk gėlytę, išgirsk natą ir jos pavadinimą. Sek pažymėtą natą penklinėje ir klavišą. Vėliau išjunk balsą, užrašus ar spalvas. Nuo DO iki SI grok klavišais A, S, D, F, G, H, J.
+2. **Kas skamba?** Iš pradžių atskirk DO ir SOL. Garsą gali pakartoti arba palyginti su DO. Suklydus išgirsi savo pasirinktą ir ieškomą natą. Vėliau išbandyk visą gamą, skirtingus instrumentus bei dvi oktavas.
+3. **Pelytės fortepijonas.** Rask natą pagal jos vietą penklinėje. Išbandyk diezus, bemolius ir boso raktą. Užuomina parodo ir natą, ir atitinkamą klavišą.
+4. **Pagauk natą.** Sugrok natą, kol drugelis nepasiekė krašto. Kylant lygiui laikas trumpėja. Mygtukas „Be laiko ribos“ leidžia treniruotis neskubant.
+5. **Muzikinė atmintis.** Pakartok tris melodijas. Pradėk nuo dviejų garsų, paskutiniame lygyje atkartok ir ritmą.
+6. **Mažasis koncertas.** Pasirink vieną iš šešių kūrinių. Režimu „Mokausi“ orkestras tavęs palauks. Režimu „Koncertas“ pritariama tolygiai, o melodiją girdi tik pataikęs. Lietuviškos melodijos „Du gaideliai“ ir „Keturinė polka“ pateiktos supaprastintomis mokomosiomis aranžuotėmis.
+
+Mikrofoną galima pasirinkti pelytės pamokoje. „Dainuoju“ priima tą pačią natą bet kurioje oktavoje, „Groju“ tikrina ir oktavą. Įjunk tik davęs naršyklei leidimą ir išlaikyk vieną stabilų garsą. Žaidimas analizuoja garsą įrenginyje, jo nesaugo ir nesiunčia. Mikrofonas išsijungia atpažinus natą, užvėrus užduotį arba praėjus minutei. Kai naršyklė neleidžia naudoti mikrofono, grok ekrane arba klaviatūra.
+
+Skiltyje „Pažanga“ matysi, kaip dažnai pavyko atsakyti iš pirmo karto. Klausos ir skaitymo pratimuose sunkesnės natos parenkamos dažniau. Žvaigždutės skaičiuojamos už geriausią kiekvieno lygio ir kūrinio rezultatą. Jos atrakina arfą, fleitą bei čelestą sode, pelytės aprangą ir fonus. Naršyklė pažangą saugo vietoje. Atskirame faile ir visame žaidime pažanga gali skirtis.
+
+## Ritmo nuotykio valdymas
 
 | Sunkumas | Klavišai | Leistina paklaida | Užduotys |
 | --- | --- | --- | --- |
@@ -42,12 +66,14 @@ Atverk terminale nurodytą vietinį adresą. Nereikia prisijungimo, API raktų a
 | `npm run build` | „TypeScript“ patikra ir statinis leidimas kataloge `dist/` |
 | `npm run preview` | Vietinė `dist/` leidimo peržiūra |
 | `npm run portable` | Vienas savarankiškas failas `release/Stebuklu-orkestras.html` |
+| `npm run portable -- --academy` | Tik akademija su įrašais ir vaizdais faile `release/Natu-akademija.html` |
 
 Žiniatinklio leidimui iškelk visą `dist/` turinį į vieną svetainės katalogą išlaikydamas aplankų struktūrą. Vienam failui naudok `npm run portable`. Daugiafailis `dist/index.html` reikalauja HTTP serverio.
 
 ## Projekto sandara
 
 - `src/main.tsx`, `Menu.tsx`, `Selection.tsx`, `Options.tsx` ir `save.ts` valdo ekranus, LT/EN sąsają, nustatymus ir vietinius rekordus.
+- `src/academy/` apima pamokas, interaktyvų fortepijoną, penklinę, garso aukščio nustatymą, mokomąsias partitūras ir pažangą.
 - `src/Concert.tsx`, `Stage.tsx`, `stage/`, `models.ts` ir `models/` sukuria sceną, gyvūnus bei instrumentus naudodami „Three.js“. Procedūriniai modeliai turi judančias dalis, o grojimo judesius valdo partijų natų įvykiai.
 - `src/instruments.ts`, `Learning.tsx` ir `Viewer.tsx` aprašo instrumentų šeimas, tekstus, apžiūrą ir klausos iššūkius. Skaičiai nuo 0 iki 26 sieja modelius, garso banką, pristatymus ir partijas.
 - `src/music/scores.ts` saugo kūrinių, aranžuočių, tempų, pasaulių ir partijų aprašus. `src/music/bank.ts` ir `sampler.ts` aprašo įrašytus instrumentų garsus, artikuliaciją ir partijų generavimą. `src/music.ts` parengia vienodo ilgio 48 kHz garso buferius ir išlaiko stereo įrašų kanalus. Atskiras partijas valdo stiprintuvai, panoramos mazgai ir bendras „Web Audio“ laikrodis. Ritmo režime paleidžiamos penkios pritarimo partijos. Pataikymas paleidžia pasirinktos partijos atkarpą iki kitos užduoties.

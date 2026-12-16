@@ -1,0 +1,295 @@
+.ak-quiz {
+  width: min(100%, 980px);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: auto;
+  gap: clamp(16px, 2.4vh, 24px);
+}
+.ak-question {
+  padding: clamp(10px, 1.65vh, 20px) clamp(12px, 2vw, 28px) clamp(15px, 2.25vh, 26px);
+}
+.ak-round {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  color: var(--gold);
+  font-weight: 900;
+  margin: 0 3px 4px;
+}
+.ak-round div {
+  display: flex;
+  gap: 6px;
+}
+.ak-round i {
+  background: #574e83;
+  width: 14px;
+  aspect-ratio: 1;
+  border: 1px solid #978bc2;
+  border-radius: 50%;
+}
+.ak-round i.current {
+  background: var(--gold);
+  border-color: #ffffb1;
+  box-shadow: 0 0 9px #ffdc7f87;
+}
+.ak-round i.right {
+  background: #7bf5c2;
+}
+.ak-round i.helped {
+  background: #8acbff;
+}
+.ak-round i.timeout {
+  background: #ff986a;
+}
+.ak-prompt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 1.7vw, 22px);
+}
+.ak-task {
+  flex: 1 1 0;
+  min-width: 0;
+  display: grid;
+  gap: clamp(7px, 1.4vh, 16px);
+  place-items: center;
+}
+.ak-task h2 {
+  font-size: clamp(21px, 2.35vw, 32px);
+  text-wrap: balance;
+  min-height: 1.1em;
+}
+.ak-task h2.correct {
+  color: #a6ffd8;
+}
+.ak-task h2.try {
+  color: #ffe0a6;
+}
+.ak-task h2 svg {
+  vertical-align: middle;
+}
+.ak-task p {
+  font-size: clamp(14px, 1.52vw, 17px);
+  color: #e8e2ff;
+  text-wrap: balance;
+}
+.ak-player {
+  width: 32%;
+  height: clamp(220px, 39vh, 388px);
+  background: radial-gradient(closest-side, #9464b06e, transparent);
+}
+.ak-options {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  width: 100%;
+}
+.ak-options .btn {
+  padding: 0.45em 1em;
+  min-height: 39px;
+  font-size: 0.95em;
+}
+.ak-options .btn.active {
+  opacity: 1;
+}
+.ak-scoreboard {
+  position: relative;
+  width: 100%;
+  height: clamp(126px, 20vh, 220px);
+  padding: 3px clamp(6px, 1vw, 18px);
+  overflow: hidden;
+}
+.ak-catch .ak-scoreboard {
+  height: clamp(150px, 27vh, 270px);
+}
+.ak-hourglass {
+  position: absolute;
+  height: 6px;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(90deg, #d478c0, #8479f2);
+}
+.ak-ear .ak-question {
+  padding: clamp(18px, 3vw, 40px);
+}
+.ak-ear .ak-prompt {
+  margin: 10px auto 24px;
+}
+.ak-ear .ak-task h2 {
+  font-size: clamp(25px, 3.2vw, 43px);
+  color: var(--gold);
+}
+.ak-listener {
+  width: 32%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 3px solid #f6d69d;
+  background-size: 306% 204%;
+  background-position: 50% 1%;
+  box-shadow:
+    0 0 30px #bf8d6854,
+    0 4px 12px #08032085;
+}
+.ak-hear {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 16px;
+  align-items: center;
+  min-height: 132px;
+}
+.ak-hear p {
+  width: 100%;
+}
+.ak-reveal {
+  width: min(90%, 310px);
+  height: 110px;
+}
+.ak-answers {
+  display: flex;
+  align-items: center;
+  gap: clamp(7px, 1.5vw, 20px);
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.ak-answers button {
+  background: linear-gradient(#fff9, #fff0 85%), var(--tone);
+  border: 2px solid #fff6cf;
+  box-shadow:
+    inset 0 -4px 2px #1c023a29,
+    0 4px 0 #0f0b2f99,
+    0 7px 12px #0e062e80;
+  color: #30204b;
+  flex: 0 1 12%;
+  min-width: 88px;
+  padding: 0.6em 0 0.55em;
+  border-radius: 18px;
+  font: 800 clamp(22px, 2vw, 30px) / 1 var(--display);
+}
+.ak-answers button.mistake {
+  opacity: 0.55;
+}
+.ak-answers button.correct {
+  box-shadow:
+    0 0 0 4px #6dffb8,
+    0 0 21px #63e4ab;
+  opacity: 1;
+}
+@media (max-width: 800px) {
+  .ak-ear .ak-task h2 {
+    font-size: 23px;
+  }
+  .ak-player {
+    width: 26%;
+  }
+  .ak-options .btn {
+    font-size: 0.88rem;
+    padding: 0.45em 0.75em;
+  }
+  .ak-answers {
+    gap: 10px;
+  }
+  .ak-answers button {
+    min-width: 64px;
+    font-size: 20px;
+  }
+}
+@media (max-width: 620px) {
+  .ak-prompt {
+    flex-direction: column;
+    gap: 5px;
+  }
+  .ak-task {
+    width: 100%;
+  }
+  .ak-player {
+    width: 174px;
+    height: 126px;
+    margin-top: -15px;
+  }
+  .ak-quiz .ak-question {
+    padding: 10px 9px 16px;
+  }
+  .ak-ear .ak-prompt {
+    margin: 6px auto 15px;
+    gap: 12px;
+  }
+  .ak-listener {
+    width: min(38%, 17vh);
+  }
+  .ak-hear {
+    gap: 9px;
+    min-height: 126px;
+  }
+  .ak-hear .btn {
+    padding: 0.55em 0.85em;
+    font-size: 0.9rem;
+  }
+  .ak-answers button {
+    min-width: 62px;
+    flex-basis: 20%;
+    font-size: 19px;
+    border-radius: 14px;
+  }
+  .ak-task p {
+    font-size: 13px;
+  }
+  .ak-scoreboard {
+    height: clamp(110px, 16vh, 160px);
+  }
+  .ak-catch .ak-scoreboard {
+    height: 145px;
+  }
+  .ak-options {
+    gap: 8px;
+  }
+  .ak-options .btn,
+  .ak-options .ak-mic-button {
+    min-height: 41px;
+    font-size: 0.84rem;
+    padding: 0.3em 0.68em;
+  }
+  .ak-round {
+    font-size: 14px;
+  }
+  .ak-round i {
+    width: 11px;
+  }
+}
+
+@media (max-width: 620px) {
+  .ak-read .ak-prompt {
+    display: grid;
+    grid-template-columns: 31% minmax(0, 1fr);
+    gap: 8px 0;
+  }
+  .ak-read .ak-task {
+    display: contents;
+  }
+  .ak-read .ak-player {
+    width: 100%;
+    height: clamp(64px, 11vh, 106px);
+    margin: 0;
+  }
+  .ak-read .ak-task h2 {
+    padding: 0 4px;
+    font-size: clamp(17px, 5vw, 22px);
+  }
+  .ak-read .ak-task > :not(h2) {
+    grid-column: span 2;
+  }
+  .ak-read .ak-options .btn,
+  .ak-read .ak-options .ak-mic-button {
+    gap: 0.22em;
+    padding: 0.35em 0.53em;
+    font-size: clamp(11px, 3.35vw, 15px);
+  }
+  .ak-read .ak-options {
+    gap: 6px;
+  }
+  .ak-quiz .ak-piano > div {
+    height: clamp(88px, 14vh, 130px);
+  }
+}
