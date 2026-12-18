@@ -1,5 +1,6 @@
 // Optional asset build: node scripts/render-carols.mjs with Playwright, Chromium
-// and FFmpeg (libmp3lame) installed. No extra dependencies for players or Vite.
+// Pass specific song IDs after the script name to rebuild only those tracks.
+// Requires FFmpeg (libmp3lame) installed. No extra dependencies for players or Vite.
 import { createRequire } from 'node:module'
 import { mkdir } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
@@ -21,12 +22,15 @@ try {
   const songs = await page.evaluate(async () =>
     (await import('/src/carols.ts')).carols.map((song) => song.id),
   )
-  for (const id of [...songs, 'fairy'])
+  const requested = process.argv.slice(2)
+  const all = [...songs, 'fairy']
+  for (const id of requested) if (!all.includes(id)) throw Error('Unknown song ' + id)
+  for (const id of requested.length ? requested : all)
     for (const guide of id === 'fairy' ? [true] : [true, false]) {
       chunks.length = 0
       const { path, title } = await page.evaluate(
         async ({ id, guide }) => {
-          const { carols, countIn, carolTrack } = await import('/src/carols.ts')
+          const { carols, countIn, carolTrack, carolTonic } = await import('/src/carols.ts')
           const ballet = id === 'fairy'
           const song = ballet
             ? (await import('/src/ballet/score.ts')).fairy
@@ -57,7 +61,7 @@ try {
           // Bell cues sound immediately and share the score's tempo and key.
           for (let i = 0; i < 3 && !ballet; i++) {
             const start = (i * seconds) / 3
-            const hz = (song.id === 'bells' ? 523.25 : 698.46) * (i === 2 ? 1.5 : 1)
+            const hz = 440 * 2 ** ((carolTonic(song) + 12 - 69) / 12) * (i === 2 ? 1.5 : 1)
             for (const [ratio, peak, tail] of [
               [1, 0.107, 0.52],
               [2.013, 0.028, 0.36],
@@ -119,6 +123,8 @@ try {
         { input: Buffer.concat(chunks) },
       )
       console.log(path)
+      // Release the previous six decoded stereo players before the next mix.
+      await page.reload()
     }
 } finally {
   await browser.close()

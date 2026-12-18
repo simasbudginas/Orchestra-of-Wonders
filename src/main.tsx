@@ -27,7 +27,8 @@ import './windows.css'
 
 const academyOnly = import.meta.env.VITE_ACADEMY_ONLY === 'true'
 const composerOnly = import.meta.env.VITE_COMPOSER_ONLY === 'true'
-const initialView = academyOnly ? 'academy' : composerOnly ? 'composer' : 'home'
+const karaokeOnly = import.meta.env.VITE_KARAOKE_ONLY === 'true'
+const initialView = karaokeOnly ? 'karaoke' : academyOnly ? 'academy' : composerOnly ? 'composer' : 'home'
 const Family = lazy(() => import('./family/Family'))
 const Composer = lazy(() => import('./composer/Composer'))
 const Cottage = lazy(() => import('./cottage/Cottage'))
@@ -146,11 +147,13 @@ function App() {
   }
   useEffect(() => {
     document.documentElement.lang = s.lang ? 'en' : 'lt'
-    document.title = academyOnly
-      ? t('Magiškoji natų akademija', 'Magical Note Academy')
-      : composerOnly
-        ? t('Kompozitoriaus studija', 'Composer’s Studio')
-        : t('Stebuklų orkestras', 'Orchestra of Wonders')
+    document.title = karaokeOnly
+      ? t('Kalėdinė karaokė', 'Christmas Karaoke')
+      : academyOnly
+        ? t('Magiškoji natų akademija', 'Magical Note Academy')
+        : composerOnly
+          ? t('Kompozitoriaus studija', 'Composer’s Studio')
+          : t('Stebuklų orkestras', 'Orchestra of Wonders')
     save('settings', s)
     audio.volume(s.mute ? 0 : s.volume, s.mute ? 0 : s.effectsVolume)
   }, [s])
@@ -328,12 +331,12 @@ function App() {
               home={home}
               place={view}
               blocked={!!panels.length}
-              onComplete={() => reward(view, 'visit')}
+              onComplete={(task = 'visit') => reward(view, task)}
             />
           )}
           {view === 'academy' && <Academy home={academyOnly ? undefined : home} blocked={!!panels.length} />}
           {view === 'studio' && <Studio home={home} />}
-          {view === 'karaoke' && <Karaoke home={home} />}
+          {view === 'karaoke' && <Karaoke home={karaokeOnly ? undefined : home} />}
           {view === 'concert' && <Concert {...{ song, home, back }} overlay={!!panels.length} />}
           {view === 'rhythm' && (
             <RhythmGame

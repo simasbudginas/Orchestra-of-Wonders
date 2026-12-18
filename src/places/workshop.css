@@ -1,0 +1,706 @@
+.pl-stop.pl-workshop {
+  background-position: left center;
+  padding-bottom: 2vh;
+  gap: 2.5vh;
+}
+.pl-stop.pl-workshop::before {
+  background: linear-gradient(#1b091dcf, transparent 24%, transparent 86%, #1d040a5e);
+}
+.fox-shop {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 28% minmax(0, 1.08fr) minmax(330px, 1fr);
+  gap: 1.6vw;
+  align-items: center;
+  justify-items: center;
+  margin: auto;
+}
+
+/* The board is an inline illustration. Positions below follow the nut and bridge
+   coordinates from Lyre.tsx. String lengths are proportional to 1/frequency. */
+.fx-lyre {
+  grid-column: 2;
+  position: relative;
+  width: min(100%, 60dvh, 630px);
+  aspect-ratio: 500/572;
+  margin-top: 5vh;
+  isolation: isolate;
+  container-type: inline-size;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.fx-lyre:before {
+  content: '';
+  position: absolute;
+  height: 11%;
+  width: 97%;
+  bottom: -1%;
+  left: 3%;
+  background: radial-gradient(closest-side, #300706df, #2602024a 62%, transparent);
+}
+.fx-body {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+  inset: 0;
+  filter: drop-shadow(0 3px 4px #230d0d70) drop-shadow(3px 10px 12px #33151088);
+}
+.fx-wire {
+  position: absolute;
+  top: 5.76923%;
+  width: 16%;
+  height: 69.40559%;
+  touch-action: none;
+  border-radius: 7cqw;
+}
+.fx-wire > * {
+  pointer-events: none;
+}
+.fx-wire.current {
+  background: linear-gradient(transparent, #fbd88c40 15%, #fbd88c2e 80%, transparent);
+}
+.fx-wire.lit {
+  background: linear-gradient(transparent, var(--wire) 46%, transparent);
+}
+.fx-wire.lit:after {
+  content: '';
+  display: block;
+  position: absolute;
+  inset: -3% -24%;
+  z-index: -1;
+  background: radial-gradient(closest-side, var(--wire), transparent);
+  opacity: 0.66;
+}
+.fx-wire kbd,
+.fx-wire strong,
+.fx-wire b {
+  position: absolute;
+  left: 50%;
+  translate: -50% -50%;
+  font-weight: 1000;
+  white-space: nowrap;
+}
+.fx-wire kbd {
+  top: 5.54%;
+  font:
+    1000 5.2cqw/1 'Nunito Variable',
+    sans-serif;
+  color: #fff9dd;
+}
+.fx-wire strong {
+  display: grid;
+  place-items: center;
+  height: 8cqw;
+  width: 14cqw;
+  top: 96%;
+  font-size: 4.15cqw;
+  color: #311421;
+  background: linear-gradient(#ffffff73, #fff0 64%, #6e251e38), var(--wire);
+  border: 0.48cqw solid #fff3b7;
+  box-shadow:
+    0 0.7cqw #612f1c,
+    0 1.2cqw 2cqw #20041b8e;
+  border-radius: 2cqw;
+}
+.fx-wire strong svg {
+  position: absolute;
+  right: -10%;
+  top: -35%;
+  width: 5.3cqw;
+  height: 5.3cqw;
+  background: #155339;
+  color: white;
+  border-radius: 50%;
+  border: 1px solid #fff6cf;
+  stroke-width: 3px;
+  padding: 0.35cqw;
+}
+.fx-run {
+  position: absolute;
+  width: 100%;
+  left: 0;
+  top: 11.083%;
+  height: 76.322%;
+}
+.fx-run i,
+.fx-run:after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  translate: -50% 0;
+  border-radius: 2cqw;
+}
+.fx-run:after {
+  height: 100%;
+  width: 0.62cqw;
+  z-index: 0;
+  background: linear-gradient(90deg, #80442c, #f3d288);
+}
+.fx-run i {
+  z-index: 1;
+  height: calc(var(--length) * 100%);
+  width: 1.1cqw;
+  background: linear-gradient(90deg, #e87030, #ffedca 34%, var(--wire));
+  box-shadow: 0 0 1.5cqw var(--wire);
+}
+.fx-wire.lit i {
+  animation: fx-pluck 0.49s ease-out;
+}
+@keyframes fx-pluck {
+  10%,
+  33%,
+  55% {
+    transform: translateX(0.8cqw);
+  }
+  20%,
+  45%,
+  64% {
+    transform: translateX(-0.8cqw);
+  }
+}
+.fx-run i:before,
+.fx-run em {
+  content: '';
+  position: absolute;
+  left: 50%;
+  translate: -50% -50%;
+  background: radial-gradient(circle at 34% 17%, white, var(--wire) 38%, #491328 113%);
+  height: 5.9cqw;
+  width: 5.9cqw;
+  border: 0.59cqw solid #fff9bc;
+  border-radius: 50%;
+  box-shadow: 0 0.47cqw 0.67cqw #45171b9c;
+}
+.fx-run em {
+  top: calc((1 - var(--goal)) * 100%);
+  width: 11cqw;
+  height: 1cqw;
+  background: #fff6a4;
+  box-shadow: 0 0 0.85cqw #fff9d8;
+}
+.fx-run > svg {
+  position: absolute;
+  color: #fff8bb;
+  top: 42%;
+  width: 9cqw;
+  height: 9cqw;
+  fill: #fff;
+  filter: drop-shadow(0 0 4px #49223b);
+  animation: fx-pop 0.54s ease-out both;
+  z-index: 3;
+}
+@keyframes fx-pop {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-21cqw) rotate(23deg);
+  }
+}
+.fx-wire.current i:before {
+  box-shadow:
+    0 0 0 0.86cqw var(--enamel),
+    0 0 2cqw 1cqw white;
+}
+.fx-wire.current strong,
+.fx-wire.lit strong {
+  box-shadow:
+    0 0 0 0.6cqw #fff5cc,
+    0 0 3cqw 1cqw #ffe18a;
+}
+.fx-wire.broken .fx-run:after {
+  background: repeating-linear-gradient(#ffeb9e9c 0 1.2cqw, transparent 1.2cqw 2.8cqw);
+}
+.fx-wire.broken .fx-run i {
+  display: none;
+}
+.fx-wire.broken .fx-run b {
+  display: grid;
+  place-items: center;
+  width: 10cqw;
+  height: 10cqw;
+  top: 50%;
+  color: #57191b;
+  background: #ffd978;
+  border: 0.6cqw solid white;
+  font-size: 7cqw;
+  border-radius: 50%;
+  box-shadow: 0 0 3cqw #ffc86e;
+}
+.fx-wire.broken strong {
+  background: #562131;
+  color: #ffeead;
+}
+
+/* A hanging, leather-bound order slip on the right of the workbench. */
+.fx-order {
+  width: min(100%, 512px);
+  font-size: clamp(15px, min(1.42vw, 2.25vh), 22px);
+  color: #531f18;
+  text-align: center;
+  filter: drop-shadow(0 9px 13px #200515a6);
+}
+.fx-order nav {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  gap: 0.83em;
+  justify-content: center;
+  margin-bottom: -1.6em;
+}
+.fx-order nav button {
+  width: 3.34em;
+  aspect-ratio: 1;
+  position: relative;
+  border-radius: 50%;
+  border: 0.16em solid #ffc96a;
+  box-shadow:
+    0 0 0 3px #661f19,
+    0 0.22em 0.4em #402725;
+}
+.fx-order nav button[aria-pressed='true'] {
+  border-color: #fff9ac;
+  box-shadow:
+    0 0 0 0.12em #ae3920,
+    0 0 0 0.31em #ffcc45,
+    0 0.15em 1.2em 0.25em #ffcf39;
+  transform: translateY(-0.35em);
+}
+.fx-order nav b {
+  position: absolute;
+  right: -10%;
+  bottom: -10%;
+  display: grid;
+  place-items: center;
+  width: 1.6em;
+  height: 1.6em;
+  font-size: 0.8em;
+  border-radius: 50%;
+  color: white;
+  background: #55212a;
+  border: 1px solid #ffe7a5;
+}
+.fx-order nav b:has(svg) {
+  background: #126543;
+}
+.fx-order nav b svg {
+  width: 80%;
+  height: 80%;
+}
+.fx-ticket {
+  display: grid;
+  gap: 0.8em;
+  justify-items: stretch;
+  align-items: center;
+  line-height: 1.24;
+  background:
+    linear-gradient(100deg, #eabb7c55, transparent 21%, transparent 80%, #e0a66154),
+    radial-gradient(ellipse at 42% 42%, #fff9df 21%, #ffe8b6 79%, #e6a14e);
+  border-radius: 1em;
+  outline: 0.1em solid #ffd474;
+  padding: 2.55em 1.2em 1.28em;
+  border: 0.35em solid #882e15;
+  box-shadow:
+    inset 0 0 0.9em #91450d9c,
+    inset 0 0 0 0.12em #ffda7f,
+    0 0 0 0.24em #451413,
+    0 0.4em 0 #411817;
+}
+.fox-shop .fx-ticket h2 {
+  color: #69221c;
+  font: 800 1.77em/1.1 var(--display);
+  text-shadow: 0 0.045em 0 white;
+}
+.fx-ticket p {
+  font-size: 1.12em;
+  line-height: 1.18;
+  font-weight: 900;
+  text-wrap: balance;
+}
+.fx-steps,
+.fx-steps span,
+.fx-ticket button,
+.fx-finish,
+.fx-stamp,
+.fx-spares b,
+.fx-tip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45em;
+}
+.fx-steps {
+  justify-content: space-between;
+  border-top: 1px solid #b578427a;
+  border-bottom: 1px solid #b578427a;
+  padding: 0.6em 0;
+  font-size: 0.85em;
+  color: #995335;
+}
+.fx-steps span {
+  font-weight: 850;
+  gap: 0.36em;
+}
+.fx-steps b {
+  display: grid;
+  place-items: center;
+  width: 1.76em;
+  height: 1.76em;
+  border-radius: 50%;
+  border: 1.5px solid #b37842a6;
+}
+.fx-steps [aria-current] {
+  color: #145246;
+}
+.fx-steps [aria-current] b,
+.fx-steps b:has(svg) {
+  background: #165946;
+  color: white;
+  border: 1.5px solid #165946;
+}
+.fx-ticket button {
+  font-weight: 900;
+}
+.fx-ticket button:focus-visible,
+.fx-ticket input:focus-visible {
+  outline-color: #8843d8;
+}
+.fx-ticket svg {
+  width: 1.19em;
+  height: 1.19em;
+}
+.fx-stamp {
+  color: #10604e;
+  font-weight: 1000;
+  font-size: 1.14em;
+}
+.fx-stamp svg {
+  width: 1.82em;
+  height: 1.82em;
+}
+.fx-spares {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5em;
+}
+.fx-ticket .fx-spares button {
+  display: grid;
+  justify-content: stretch;
+  justify-items: stretch;
+  gap: 0.25em;
+  border: 0.13em solid #cc8741;
+  border-radius: 0.85em;
+  background: linear-gradient(#753325, #42141e);
+  color: #ffdf91;
+  padding: 0.6em 0 0.5em;
+  box-shadow: 0 0.16em #682714;
+}
+.fx-spares button[aria-pressed='true'] {
+  background: linear-gradient(#177974, #0c433d);
+  border-color: #fff9ce;
+  box-shadow:
+    0 0 0 0.15em #087066,
+    0 0.27em #063f3b;
+}
+.fx-spares span {
+  position: relative;
+  height: 2.85em;
+  display: grid;
+  place-items: center;
+}
+.fx-spares i {
+  position: absolute;
+  height: 0.25em;
+  background: linear-gradient(#ffbb24, #fffbba, #ff9427);
+  box-shadow: 0 0 0.5em #ffb050;
+}
+.fx-spares i:after,
+.fx-spares i:before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 50%;
+  translate: 0 -50%;
+  width: 0.72em;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 34% 22%, white, #ffd351 44%, #994b13);
+}
+.fx-spares i:after {
+  left: auto;
+  right: 0;
+}
+.fx-spares b {
+  font-size: 0.95em;
+}
+.fx-tip {
+  font-size: 0.91em;
+  line-height: 1.3;
+  text-wrap: balance;
+  color: #6d351f;
+}
+.fx-tip.wrong {
+  color: #ae2614;
+}
+.fx-tip button,
+.fx-ear,
+.fx-finish button {
+  padding: 0.32em 0.45em;
+  border-radius: 0.72em;
+  color: #3a4651;
+  background: #ffd98b66;
+  border: 1px solid #c78837aa;
+}
+.fx-ticket .fx-action {
+  width: 100%;
+  color: white;
+  border-radius: 1.55em;
+  padding: 0.54em 0.4em;
+  font-size: 1.09em;
+  min-height: 2.38em;
+  border: 2px solid #ffdd90;
+  box-shadow:
+    0 0.18em #3d1714,
+    inset 0 0.09em 0.2em #fffa;
+  background: linear-gradient(#277168, #10443c);
+  text-shadow: 0 0.07em 0.12em #12352e;
+}
+.fx-ticket .fx-action:disabled {
+  opacity: 0.68;
+}
+.fx-ear {
+  justify-self: center;
+  font-size: 0.92em;
+}
+.fx-gauge {
+  display: grid;
+  gap: 0.18em;
+  padding: 0.57em 0.68em;
+  border-radius: 0.85em;
+  background: #512221;
+  color: #fff4bb;
+}
+.fx-gauge div {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.fx-gauge i {
+  position: absolute;
+  background: #fffadb;
+  top: 5%;
+  z-index: 2;
+  translate: -50% 0;
+  width: 0.33em;
+  height: 90%;
+  border-radius: 1em;
+  pointer-events: none;
+}
+.fx-gauge input {
+  z-index: 1;
+  accent-color: #ffe69d;
+}
+.fx-gauge button {
+  font-size: 0.93em;
+  padding: 0.35em 0.43em;
+  background: #ffffff1a;
+  border-radius: 0.5em;
+}
+.fx-finish {
+  justify-content: space-evenly;
+  flex-wrap: wrap;
+}
+.fx-notes {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.34em;
+}
+.fx-notes span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.22em;
+  font-size: 0.85em;
+  border-radius: 0.56em;
+  min-height: 2.42em;
+  border: 0.13em solid #6529198c;
+  background: var(--tint);
+  font-weight: 1000;
+  color: #391634;
+}
+.fx-notes span[data-done='true'] {
+  opacity: 0.47;
+}
+.fx-notes span[data-now='true'] {
+  border-color: #fff9dc;
+  box-shadow: 0 0 0 0.21em #22234c;
+}
+.fx-notes b {
+  padding: 0.12em 0.26em;
+  border-radius: 0.4em;
+  background: #35162cc2;
+  color: white;
+}
+@media (min-width: 1500px) and (min-height: 1000px) {
+  .fox-shop {
+    grid-template-columns: 28% 1fr 1fr;
+  }
+}
+@media (max-width: 980px) {
+  .fox-shop {
+    grid-template-columns: 23% minmax(0, 1fr) minmax(302px, 1fr);
+    gap: 1vw;
+  }
+  .fx-order {
+    font-size: 14px;
+  }
+  .fx-lyre {
+    margin-top: 0;
+  }
+}
+@media (max-width: 800px) and (min-height: 521px) {
+  .fox-shop {
+    grid-template-columns: 6% minmax(0, 1fr) minmax(302px, 1fr);
+  }
+}
+@media (max-width: 680px) and (min-height: 521px), (max-aspect-ratio: 1) and (min-height: 521px) {
+  .pl-stop.pl-workshop {
+    gap: 1.1vh;
+    padding-top: 1.2dvh;
+    background-size: auto 78dvh;
+    background-position: 17% top;
+    background-color: #411c18;
+    background-repeat: no-repeat;
+  }
+  .pl-stop.pl-workshop::before {
+    background: linear-gradient(#1b091dcf, transparent 24dvh, transparent 62dvh, #411c18 78dvh);
+  }
+  .pl-stop.pl-workshop > header {
+    row-gap: 0;
+  }
+  .fox-shop {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+  .fx-lyre {
+    grid-column: 1;
+    width: min(67vw, 34dvh);
+    margin: 0 0 2vh 30%;
+    min-width: 190px;
+  }
+  .fx-order {
+    width: min(100%, 450px);
+    font-size: clamp(13px, min(3.84vw, 1.97dvh), 17px);
+  }
+  .fx-order nav button {
+    width: 3.1em;
+  }
+  .fx-ticket {
+    padding: 2.1em 0.82em 0.82em;
+    gap: 0.61em;
+  }
+  .fox-shop .fx-ticket h2 {
+    font-size: 1.47em;
+  }
+  .fx-spares span {
+    height: 1.68em;
+  }
+  .fx-steps {
+    font-size: 0.9em;
+    padding: 0.32em 0.1em;
+  }
+  .fx-ticket p {
+    font-size: 1.02em;
+  }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1) {
+  .pl-stop.pl-workshop {
+    gap: 1vh;
+    padding: 1.8vh 2vw 3.8vh;
+  }
+  .fox-shop {
+    grid-template-columns: minmax(0, 1fr) minmax(275px, 0.98fr);
+  }
+  .fx-lyre {
+    grid-column: 1;
+    width: min(90%, 67dvh);
+    margin-right: 1%;
+    justify-self: end;
+  }
+  .fx-order {
+    font-size: clamp(12px, min(1.95vw, 3.55vh), 16px);
+  }
+  .fx-ticket {
+    padding: 1.61em 0.85em 0.87em;
+    gap: 0.41em;
+  }
+  .fox-shop .fx-ticket h2 {
+    font-size: 1.38em;
+  }
+  .fx-ticket p {
+    font-size: 1.06em;
+  }
+  .fx-steps {
+    padding: 0.32em 0.1em;
+  }
+  .fx-spares span {
+    height: 1.15em;
+  }
+  .fx-order nav button {
+    width: 2.6em;
+  }
+  .fx-order nav {
+    margin-bottom: -1.16em;
+  }
+  .fx-gauge {
+    padding: 0.36em 0.57em;
+  }
+  .fx-notes span {
+    min-height: 2.05em;
+  }
+}
+
+@media (max-height: 700px) and (max-width: 490px) {
+  .fx-ticket {
+    gap: 0.4em;
+    padding: 1.94em 0.72em 0.7em;
+  }
+  .fx-order nav button {
+    width: 2.8em;
+  }
+  .fx-order nav {
+    margin-bottom: -1.38em;
+  }
+  .fx-lyre {
+    width: min(64vw, 31dvh);
+  }
+}
+@media (max-height: 520px) and (min-aspect-ratio: 1) and (max-width: 720px) {
+  .pl-stop.pl-workshop > header {
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .pl-stop.pl-workshop h1 {
+    grid-area: 1/2;
+    font-size: clamp(16px, 4vw, 23px);
+  }
+}
+@media (max-height: 350px) and (min-aspect-ratio: 1) {
+  .fx-ticket {
+    gap: 0.28em;
+  }
+  .fx-notes span {
+    min-height: 1.82em;
+  }
+  .fx-gauge {
+    padding: 0.15em 0.42em;
+  }
+  .fx-order nav button {
+    width: 2.44em;
+  }
+  .fx-lyre {
+    width: min(87%, 63dvh, 29vw);
+  }
+}

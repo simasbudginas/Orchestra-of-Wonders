@@ -33,7 +33,9 @@ Ritmo režime pasirinkto instrumento partija atskiriama nuo akompanimento. Patai
 
 ## Karaokė ir baletas
 
-`public/karaoke/` saugomi keturi iš šių partijų sukurti stereofoniniai MP3 įrašai. Pritarimo versijose nutildytos abi melodiją atliekančios partijos. Įrašų duomenų srautas yra 192 kb/s. Trijų varpelių pradžia ir abiejų versijų trukmė sutampa. Šokių studijos įrašas `public/fairy.mp3` yra tos pačios „Cukrinių slyvų fėjos šokio“ aranžuotės stereofoninė versija. Spektaklio laikas seka jos atkūrimą, todėl stabdant ir persukant muziką kartu keičiasi ir balerinų bei orkestro judesiai.
+Šešios karaokės dainos turi po du stereofoninius MP3 įrašus aplanke `public/karaoke/`. „Skamba varpeliai“ ir „Linksmų Kalėdų“ naudoja orkestro aranžuotes. Keturios papildomos aranžuotės aprašytos `src/music/christmas.ts`. Tai Franzo Xavero Gruberio „Tyli naktis“, valų melodija „Nos Galan“ („Puoškim salę“), vokiška „O Tannenbaum“ („O eglute“) ir „Antioch“ („Džiaugsmas žemei“). Lietuviški žodžiai pritaikyti šioms aranžuotėms. Abiejų kalbų skiemenų laiką nustato `src/carols.ts`.
+
+Aplanke yra 12 įrašų. Pritarimo versijose nutildytos abi melodiją atliekančios partijos. Įrašų duomenų srautas yra 192 kb/s. Trijų varpelių pradžia ir abiejų versijų trukmė sutampa. Šokių studijos įrašas `public/fairy.mp3` yra tos pačios „Cukrinių slyvų fėjos šokio“ aranžuotės stereofoninė versija. Spektaklio laikas seka jos atkūrimą, todėl stabdant ir persukant muziką kartu keičiasi ir balerinų bei orkestro judesiai.
 
 ## Patikra
 

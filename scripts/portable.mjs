@@ -5,14 +5,19 @@ import { extname } from 'node:path'
 
 const academyOnly = process.argv.includes('--academy')
 const composerOnly = process.argv.includes('--composer')
-if (academyOnly && composerOnly) throw Error('Choose a single portable edition')
-const filename = academyOnly
-  ? 'Natu-akademija'
-  : composerOnly
-    ? 'Kompozitoriaus-studija'
-    : 'Stebuklu-orkestras'
+const karaokeOnly = process.argv.includes('--karaoke')
+if ([academyOnly, composerOnly, karaokeOnly].filter(Boolean).length > 1)
+  throw Error('Choose a single portable edition')
+const filename = karaokeOnly
+  ? 'Kaledine-karaoke'
+  : academyOnly
+    ? 'Natu-akademija'
+    : composerOnly
+      ? 'Kompozitoriaus-studija'
+      : 'Stebuklu-orkestras'
 const { output } = await build({
   define: {
+    'import.meta.env.VITE_KARAOKE_ONLY': JSON.stringify(String(karaokeOnly)),
     'import.meta.env.VITE_ACADEMY_ONLY': JSON.stringify(String(academyOnly)),
     'import.meta.env.VITE_COMPOSER_ONLY': JSON.stringify(String(composerOnly)),
   },
@@ -49,7 +54,7 @@ const styles = String(output.find((part) => part.fileName.endsWith('.css')).sour
   },
 )
 
-// Five ASCII characters per four bytes keeps the standalone HTML under 100 MiB.
+// Five ASCII characters per four bytes reduces overhead for embedded audio.
 // Exclude double quotes, backslashes and '<' for JSON inside an HTML script.
 const alphabet = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz!#%&()*+,-./:;=?@[]^_{}'
 const digits = Buffer.from(alphabet)
@@ -68,7 +73,14 @@ function encode85(bytes) {
 const encoded = {}
 for (const [path, bytes] of Object.entries(files)) {
   if (path.endsWith('.woff2') || path === '/forest.webp' || path === '/rhythm.webp') continue
-  // The smaller edition uses the same samples and artwork as the full game.
+  // Each standalone activity includes only the sound and images it can use.
+  if (
+    karaokeOnly &&
+    !path.startsWith('/karaoke/') &&
+    !/^\/worlds\/(bells|wish|tree|halls|silent|joycarol)\.webp$/.test(path) &&
+    !path.endsWith('.txt')
+  )
+    continue
   if (
     academyOnly &&
     !/^\/(academy\/|worlds\/|music\/(0|2|4|5|7|25|26)\.mp3$)/.test(path) &&

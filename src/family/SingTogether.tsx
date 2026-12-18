@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { MicVocal, Music2, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
 import { carols, lyrics, lineAt, countIn, carolTrack } from '../carols'
+import Songbook from '../Songbook'
 import { asset } from '../assets'
 import { time, useGame } from '../ui'
 import { blankScores, type RoundProps } from './games'
@@ -63,20 +64,9 @@ function Singing({
   return (
     <section className="fm-panel party-panel party-karaoke">
       <audio ref={media} src={source} preload="auto" />
+      {canConfigure && <Songbook song={song} lang={lang} choose={onSong} />}
       <div className="fm-flow party-toggles">
-        <div className="tabs" role="group" aria-label={t('Daina', 'Song')}>
-          {carols.map((c, i) => (
-            <button
-              key={c.id}
-              lang={lang ? 'en' : 'lt'}
-              aria-pressed={c === song}
-              disabled={!canConfigure && c !== song}
-              onClick={() => onSong(i)}
-            >
-              {c.title[lang]}
-            </button>
-          ))}
-        </div>
+        {!canConfigure && <strong lang={lang ? 'en' : 'lt'}>{song.title[lang]}</strong>}
         <div className="tabs" role="group" aria-label={t('Dainavimo būdas', 'Singing mode')}>
           <button aria-pressed={!duet} disabled={!canConfigure && duet} onClick={() => onMode(false)}>
             {t('Paeiliui', 'Take turns')}

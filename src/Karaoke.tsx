@@ -3,27 +3,34 @@ import {
   ArrowLeft,
   ChevronLeft,
   ChevronRight,
+  Languages,
   MicVocal,
   Music2,
   Pause,
   Play,
   RotateCcw,
   Sparkles,
+  Repeat1,
+  Turtle,
 } from 'lucide-react'
 import { useTrack } from './useTrack'
 import { asset } from './assets.ts'
 import { carols, lyrics, lineAt, carolTrack, countIn } from './carols'
 import { Fullscreen, SoundButton } from './Menu'
 import { IconButton, modes, time, useGame } from './ui'
+import Songbook from './Songbook'
 import './karaoke.css'
 
 type Status = 'idle' | 'preparing' | 'playing' | 'paused' | 'finished' | 'error'
 
-export default function Karaoke({ home }: { home: () => void }) {
+export default function Karaoke({ home }: { home?: () => void }) {
   const { s, t, set, reward } = useGame()
   const [song, choose] = useState(carols[0])
   const [lang, setLang] = useState<0 | 1>(s.lang === 1 ? 1 : 0)
   const [guide, setGuide] = useState(true)
+  const [slow, setSlow] = useState(false)
+  const [loop, setLoop] = useState<number>()
+  const speed = slow ? 0.8 : 1
   const [status, setStatus] = useState<Status>('idle')
   const intro = countIn(song)
   const [position, setPosition] = useState(-intro)
@@ -41,8 +48,12 @@ export default function Karaoke({ home }: { home: () => void }) {
   const playing = status === 'playing'
   const preparing = status === 'preparing'
   const finished = status === 'finished'
-  const index = lineAt(lines, now)
+  // The media clock can land just before a boundary after a seek. Keep the
+  // chosen line visible through rewinds, even with display latency enabled.
+  const index = loop ?? lineAt(lines, now)
   const countdown = position < 0 && (playing || status === 'paused') ? Math.ceil((-3 * position) / intro) : 0
+  const loopStart = loop === undefined ? undefined : lines[loop].start
+  const loopEnd = loop === undefined ? undefined : (lines[loop + 1]?.start ?? song.duration)
   const active = lines[index]
   const next = lines[index + 1]
   const label = playing
@@ -63,8 +74,11 @@ export default function Karaoke({ home }: { home: () => void }) {
     for (const element of [guided.current!, backing.current!]) {
       element.muted = s.mute || !volume
       element.volume = volume
+      element.defaultPlaybackRate = speed
+      element.playbackRate = speed
+      element.preservesPitch = true
     }
-  }, [s.mute, volume])
+  }, [s.mute, volume, speed, guidedSource, backingSource])
 
   useEffect(() => {
     const elements = [guided.current!, backing.current!]
@@ -77,6 +91,7 @@ export default function Karaoke({ home }: { home: () => void }) {
   function reset(to = song) {
     version.current++
     track.current!.pause()
+    setLoop(undefined)
     setPosition(-countIn(to))
     setStatus('idle')
     choose(to)
@@ -120,15 +135,21 @@ export default function Karaoke({ home }: { home: () => void }) {
     let last = -Infinity
     function tick() {
       const at = player.currentTime - intro
-      if (player.ended || at >= song.duration) {
+      if (loopEnd !== undefined && loopStart !== undefined && (player.ended || at >= loopEnd)) {
+        // Use the media clock for the boundaries even at practice speed.
+        const ended = player.ended
+        player.currentTime = intro + loopStart
+        setPosition(loopStart)
+        last = loopStart
+        if (ended) void player.play().catch(fail)
+      } else if (player.ended || at >= song.duration) {
         version.current++
         player.pause()
         setPosition(song.duration)
         setStatus('finished')
         reward('karaoke', song.id)
         return
-      }
-      if (Math.abs(at - last) >= 1 / 30) {
+      } else if (Math.abs(at - last) >= 1 / 30) {
         setPosition(at)
         last = at
       }
@@ -158,7 +179,7 @@ export default function Karaoke({ home }: { home: () => void }) {
       player.removeEventListener('error', fail)
       document.removeEventListener('visibilitychange', onVisibilityChange)
     }
-  }, [song, track, playing, preparing])
+  }, [song, track, playing, preparing, loopStart, loopEnd])
 
   function toggle() {
     if (preparing || !sourceReady) return
@@ -177,8 +198,9 @@ export default function Karaoke({ home }: { home: () => void }) {
     setGuide(!guide)
   }
 
-  function seek(value: number) {
+  function seek(value: number, keepLoop = false) {
     if (preparing) return
+    if (!keepLoop) setLoop(undefined)
     const at = Math.max(0, Math.min(value, song.duration - 0.05))
     if (playing) track.current!.currentTime = at + intro
     else if (finished) setStatus('idle')
@@ -191,6 +213,7 @@ export default function Karaoke({ home }: { home: () => void }) {
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       if (e.repeat || e.altKey || e.ctrlKey || e.metaKey) return
+      if (!home && e.code === 'Escape' && playing) pause()
       if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault()
         void toggle()
@@ -211,9 +234,18 @@ export default function Karaoke({ home }: { home: () => void }) {
       {s.effects && !s.reduced && <div className="snowfall" aria-hidden />}
       <header>
         <div className="row">
-          <IconButton title={t('Grįžti į meniu', 'Back to menu')} onClick={home}>
-            <ArrowLeft />
-          </IconButton>
+          {home ? (
+            <IconButton title={t('Grįžti į meniu', 'Back to menu')} onClick={home}>
+              <ArrowLeft />
+            </IconButton>
+          ) : (
+            <IconButton
+              title={t('English interface', 'Lietuviška sąsaja')}
+              onClick={() => set({ lang: s.lang ? 0 : 1 })}
+            >
+              <Languages />
+            </IconButton>
+          )}
           <h1>
             <MicVocal />
             {modes[2][s.lang]}
@@ -225,7 +257,10 @@ export default function Karaoke({ home }: { home: () => void }) {
               <button
                 key={n}
                 aria-pressed={lang === n}
-                onClick={() => setLang(n)}
+                onClick={() => {
+                  setLang(n)
+                  setLoop(undefined)
+                }}
                 lang={n ? 'en' : 'lt'}
                 title={n ? 'English' : 'Lietuvių'}
               >
@@ -306,9 +341,18 @@ export default function Karaoke({ home }: { home: () => void }) {
           <span>{time(song.duration)}</span>
         </div>
         <div className="sing-controls">
-          <IconButton title={t('Į pradžią', 'Restart')} onClick={() => reset()}>
-            <RotateCcw />
-          </IconButton>
+          <div className="sing-training">
+            <IconButton title={t('Į pradžią', 'Restart')} onClick={() => reset()}>
+              <RotateCcw />
+            </IconButton>
+            <IconButton
+              title={t('Lėčiau · 80 %', 'Slow down · 80%')}
+              aria-pressed={slow}
+              onClick={() => setSlow(!slow)}
+            >
+              {slow ? t('0,8×', '0.8×') : <Turtle />}
+            </IconButton>
+          </div>
           <div className="row">
             <IconButton
               title={t('Ankstesnė eilutė', 'Previous line')}
@@ -334,33 +378,35 @@ export default function Karaoke({ home }: { home: () => void }) {
               <ChevronRight />
             </IconButton>
           </div>
-          <button
-            className={'btn guide' + (guide ? ' active' : '')}
-            title={t('Melodijos pagalba', 'Guide melody')}
-            aria-label={t('Melodijos pagalba', 'Guide melody')}
-            aria-pressed={guide}
-            disabled={!guidedSource || !backingSource}
-            onClick={toggleGuide}
-          >
-            <Music2 />
-            <span>{t('Melodija', 'Melody')}</span>
-          </button>
-        </div>
-        <div className="sing-songs" role="group" aria-label={t('Dainos', 'Songs')}>
-          {carols.map((item) => (
-            <button
-              key={item.id}
-              aria-pressed={item === song}
+          <div className="sing-training">
+            <IconButton
+              title={t('Kartoti eilutę', 'Loop line')}
+              aria-pressed={loop !== undefined}
+              disabled={preparing || finished}
               onClick={() => {
-                if (song !== item) reset(item)
+                if (loop !== undefined) setLoop(undefined)
+                else {
+                  setLoop(index)
+                  if (position >= 0) seek(active.start, true)
+                }
               }}
             >
-              <img src={asset('/worlds/' + item.id + '.webp')} alt="" />
-              <span lang={lang ? 'en' : 'lt'}>{item.title[lang]}</span>
-              <small>{time(item.duration)}</small>
+              <Repeat1 />
+            </IconButton>
+            <button
+              className={'btn guide' + (guide ? ' active' : '')}
+              title={t('Melodijos pagalba', 'Guide melody')}
+              aria-label={t('Melodijos pagalba', 'Guide melody')}
+              aria-pressed={guide}
+              disabled={!guidedSource || !backingSource}
+              onClick={toggleGuide}
+            >
+              <Music2 />
+              <span>{t('Melodija', 'Melody')}</span>
             </button>
-          ))}
+          </div>
         </div>
+        <Songbook song={song} lang={lang} choose={(i) => reset(carols[i])} />
       </div>
     </main>
   )

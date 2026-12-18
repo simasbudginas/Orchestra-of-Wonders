@@ -1,285 +1,538 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { Check, ChevronLeft, ChevronRight, Ear, Music, RotateCcw, Wand2 } from 'lucide-react'
-import { useGame, IconButton } from '../ui'
+import {
+  ArrowRight,
+  BadgeCheck,
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Ear,
+  Eye,
+  Hammer,
+  Music2,
+  Play,
+  RotateCcw,
+  Square,
+  Volume2,
+  VolumeX,
+} from 'lucide-react'
+import { useGame } from '../ui'
 import { noteName, noteColor } from '../academy/notes'
 import { AcademySound } from '../academy/sound'
-import { frequency, pitches, stringLength, tuning } from './lyre'
+import { read, save } from '../save'
+import { personal } from '../village/players'
+import Avatar from '../village/Avatar'
+import { commissions, frequency, pitches, repair, scoreFor, stringLength, tuning } from './lyre'
 import type { ActivityProps } from './Places'
+import Lyre from './Lyre'
+import './workshop.css'
 
-function Frame() {
-  return (
-    <svg className="pl-wood" aria-hidden viewBox="0 0 400 410" xmlns="http://www.w3.org/2000/svg">
-      <defs>
-        <linearGradient id="pl-grain" x1="0" x2="1" y1="0" y2=".26">
-          <stop stopColor="#592513" />
-          <stop offset=".18" stopColor="#c97b34" />
-          <stop offset=".42" stopColor="#873616" />
-          <stop offset=".66" stopColor="#d38a39" />
-          <stop offset="1" stopColor="#663514" />
-        </linearGradient>
-        <linearGradient id="pl-brass" x1="0" x2="0" y1="0" y2="1">
-          <stop stopColor="#fff0a5" />
-          <stop offset=".45" stopColor="#ffba38" />
-          <stop offset=".82" stopColor="#b05b13" />
-          <stop offset="1" stopColor="#ffdf73" />
-        </linearGradient>
-        <g id="pl-arm">
-          <path
-            d="M75 354 Q13 316 52 202 Q85 99 40 77 Q1 57 29 24 Q61 -5 94 37 Q142 94 93 214 Q51 336 200 303 L200 376 Q126 396 75 354Z"
-            fill="url(#pl-grain)"
-            stroke="url(#pl-brass)"
-            strokeWidth="5"
-          />
-          <path
-            d="M77 302 Q52 252 89 144 Q113 63 67 34 C32 12 23 62 46 61 C70 60 49 34 48 48"
-            fill="none"
-            stroke="#ffd679"
-            strokeWidth="4"
-          />
-          <path
-            d="M82 170 Q72 150 88 126 Q98 157 82 170M71 207 Q55 186 78 169 Q88 191 71 207M81 93 Q45 87 49 66 Q74 65 81 93"
-            fill="url(#pl-brass)"
-          />
-        </g>
-      </defs>
-      <use href="#pl-arm" />
-      <use href="#pl-arm" transform="translate(400 0) scale(-1 1)" />
-      <rect
-        x="57"
-        y="46"
-        width="286"
-        height="28"
-        rx="14"
-        fill="url(#pl-grain)"
-        stroke="url(#pl-brass)"
-        strokeWidth="4"
-      />
-      <path
-        d="M64 283 Q200 265 336 283 Q363 397 200 397 Q37 397 64 283Z"
-        fill="url(#pl-grain)"
-        stroke="url(#pl-brass)"
-        strokeWidth="6"
-      />
-      <circle cx="200" cy="331" r="44" stroke="#ffc65a" strokeWidth="6" fill="#331529" />
-      <circle cx="200" cy="331" r="37" stroke="#ffeeaf" strokeWidth="2" fill="none" />
-      <path
-        d="M200 301 L207 322 229 322 211 336 219 357 200 344 181 357 189 336 171 322 193 322Z"
-        fill="url(#pl-brass)"
-      />
-      <rect x="89" y="278" width="222" height="12" rx="6" fill="url(#pl-brass)" />
-      {[0, 1, 2, 3].map((i) => (
-        <circle key={i} cx={110 + 60 * i} cy="60" r="9" fill="#56231a" stroke="#ffcb64" strokeWidth={3} />
-      ))}
-    </svg>
-  )
+type Phase = 'repair' | 'tune' | 'play' | 'concert'
+type Sound = {
+  pitch: number
+  at: number
+  string?: number
+  step?: number
+  instrument?: number
+  gain?: number
+  duration?: number
+}
+type Demo = 'tune' | 'concert' | 'compare' | 'test'
+type Board = {
+  phase: Phase
+  notes: number[]
+  focus: number
+  progress: number
+}
+function newBoard(index: number): Board {
+  const notes = repair(index)
+  const { ideal } = tuning(index)
+  return { phase: 'repair', notes, focus: notes.findIndex((n, i) => n !== ideal[i]), progress: 0 }
 }
 
 export default function Workshop({ blocked, onComplete }: ActivityProps) {
-  const { s, t } = useGame()
-  const [round, change] = useState(0)
-  const { ideal, initial } = tuning(round)
-  const [notes, set] = useState(initial)
-  const [focus, select] = useState(0)
-  const [struck, ring] = useState<number>()
-  const [prize, win] = useState(false)
-  const [sound] = useState(() => new AcademySound())
-  const generation = useRef(0)
-  const timers = useRef<number[]>([])
+  const { s, t, musician, set } = useGame()
+  const storage = personal('lyres', musician)
+  const [stamps, stamp] = useState(() => read(storage, { completed: [] as number[] }).completed)
+  const [boards, revise] = useState(() => commissions.map((_, i) => newBoard(i)))
+  const [index, change] = useState(() =>
+    Math.max(
+      0,
+      commissions.findIndex((_, i) => !stamps.includes(i)),
+    ),
+  )
+  const [choice, choose] = useState<number>()
+  const [wrong, retry] = useState(false)
+  const [ear, hide] = useState(false)
+  const [demo, perform] = useState<Demo>()
+  const [flash, ring] = useState<{ string?: number; step?: number }>({})
   const [error, warn] = useState(false)
-  const solved = notes.every((note, i) => note === ideal[i])
-  const index = pitches.indexOf(notes[focus])
-  const target = ideal[focus]
-  const current = notes[focus]
-  const name = (note: number) => noteName(note, false, s.lang) + (note === 72 ? ' ↑' : '')
+  const [sound] = useState(() => new AcademySound())
+  const timers = useRef<number[]>([])
+  const tunerDrag = useRef<number | null>(null)
+  const ticket = useRef(0)
+  const busy = useRef(false)
+  const { ideal } = tuning(index)
+  const { phase, notes, focus, progress } = boards[index]
+  const job = commissions[index]
+  const target = ideal[job.missing]
+  const tuningNow = phase === 'tune'
+  const hidden = ear && (tuningNow || phase === 'play')
+  const muted = s.mute || !s.volume
+  const pitch = notes[focus]
+  const peg = pitches.indexOf(pitch)
+  const goal = ideal[focus]
+  const guide = job.tune[progress]
+  const phases: Phase[] = ['repair', 'tune', 'play']
+  const name = (n: number) => noteName(n, false, s.lang) + (n === 72 ? '↑' : '')
+  const stampCount = stamps.length
+  function update(patch: Partial<Board>) {
+    revise((list) => list.map((board, i) => (index === i ? { ...board, ...patch } : board)))
+  }
   function stop() {
-    generation.current++
+    ticket.current++
     sound.stop()
-    timers.current.forEach((id) => window.clearTimeout(id))
+    busy.current = false
+    perform(undefined)
+    timers.current.forEach(clearTimeout)
     timers.current = []
-    ring(undefined)
+    ring({})
   }
   useEffect(() => {
     sound.options(s)
-  }, [s, sound])
-  useEffect(() => {
-    function hide() {
-      if (document.hidden) stop()
-    }
-    document.addEventListener('visibilitychange', hide)
-    return () => {
-      document.removeEventListener('visibilitychange', hide)
-      generation.current++
-      timers.current.forEach((id) => window.clearTimeout(id))
-      sound.dispose()
-    }
-  }, [sound])
+  }, [sound, s])
   useEffect(() => {
     if (blocked) stop()
   }, [blocked])
   useEffect(() => {
+    function pause() {
+      if (document.hidden) stop()
+    }
+    document.addEventListener('visibilitychange', pause)
+    return () => {
+      document.removeEventListener('visibilitychange', pause)
+      ticket.current++
+      timers.current.forEach(clearTimeout)
+      sound.dispose()
+    }
+  }, [sound])
+  function pulse(string: number) {
+    timers.current.forEach(clearTimeout)
+    ring({ string })
+    timers.current = [window.setTimeout(() => ring({}), 460)]
+  }
+  function tap(pitch: number, string?: number) {
+    if (busy.current) stop()
+    sound.note(pitch, 4, 1)
+    if (string !== undefined) pulse(string)
+  }
+  // Schedule all parts together, only after the instrument samples have loaded.
+  async function listen(kind: Demo, events: Sound[]) {
+    stop()
+    if (demo === kind) return
+    busy.current = true
+    perform(kind)
+    const id = ticket.current
+    try {
+      await Promise.all([sound.unlock(), sound.prepare([...new Set(events.map((e) => e.instrument ?? 4))])])
+    } catch {
+      if (ticket.current === id) {
+        warn(true)
+        stop()
+      }
+      return
+    }
+    if (id !== ticket.current) return
+    warn(false)
+    let end = 0
+    for (const { pitch, at, instrument = 4, string, step, gain = 1, duration = 0.86 } of events) {
+      sound.note(pitch, instrument, duration, at, gain)
+      if (string !== undefined || step !== undefined)
+        timers.current.push(window.setTimeout(() => ring({ string, step }), 1000 * at))
+      end = Math.max(end, at + duration)
+    }
+    timers.current.push(
+      window.setTimeout(() => {
+        ring({})
+        perform(undefined)
+        busy.current = false
+      }, end * 1000),
+    )
+  }
+  function song(concert: boolean) {
+    const events: Sound[] = []
+    for (const [step, n] of scoreFor(index).entries()) {
+      const { string, pitch, time: at, duration, bass, downbeat } = n
+      events.push({ pitch, at, string, step, duration: duration + 0.3 })
+      if (concert) {
+        if (downbeat) events.push({ pitch: bass, at, instrument: 2, duration: 1.55, gain: 0.5 })
+        events.push({
+          pitch: pitch + 12,
+          at: at + 0.03,
+          instrument: 26,
+          duration,
+          gain: downbeat ? 0.53 : 0.29,
+        })
+      }
+    }
+    void listen(concert ? 'concert' : 'tune', events)
+  }
+  function open(next: number) {
+    stop()
+    tunerDrag.current = null
+    change(next)
+    hide(false)
+    choose(undefined)
+    retry(false)
+  }
+  function install() {
+    if (choice === undefined) return
+    if (choice !== target) {
+      retry(true)
+      void listen('test', [
+        { pitch: choice, at: 0 },
+        { pitch: target, at: 0.88 },
+      ])
+      return
+    }
+    stop()
+    tap(choice, job.missing)
+    update({ phase: 'tune' })
+    retry(false)
+  }
+  function tune(string: number, n: number) {
+    if (blocked || !tuningNow || notes[string] === ideal[string] || !pitches.includes(n)) return
+    tap(n, string)
+    const next = notes.map((v, i) => (string === i ? n : v))
+    const remaining = next.findIndex((v, i) => v !== ideal[i])
+    if (remaining < 0) {
+      update({ notes: next, phase: 'play' })
+      hide(false)
+    } else update({ notes: next, focus: n === ideal[string] ? remaining : string })
+  }
+  function hit(string: number) {
+    if (blocked) return
+    if (phase === 'repair' && string === job.missing) {
+      if (choice !== undefined) install()
+      else tap(target)
+      return
+    }
+    tap(notes[string], string)
+    if (tuningNow && notes[string] !== ideal[string]) update({ focus: string })
+    if (phase !== 'play') return
+    if (string !== guide) {
+      retry(true)
+      return
+    }
+    retry(false)
+    if (progress + 1 < job.tune.length) {
+      update({ progress: progress + 1 })
+      return
+    }
+    update({ phase: 'concert', progress: job.tune.length })
+    if (!stamps.includes(index)) {
+      const completed = [...stamps, index]
+      stamp(completed)
+      save(storage, { completed })
+    }
+    onComplete('order-' + (index + 1))
+  }
+  useEffect(() => {
     function key(e: KeyboardEvent) {
-      if (blocked || e.metaKey || e.ctrlKey || e.altKey || e.repeat || e.key.length !== 1) return
-      const i = 'asdf'.indexOf(e.key.toLowerCase())
-      if (i !== -1) pluck(i)
+      if (blocked || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return
+      const i = ['KeyA', 'KeyS', 'KeyD', 'KeyF'].indexOf(e.code)
+      if (i >= 0) hit(i)
+      if (tuningNow && ['ArrowLeft', 'ArrowRight'].includes(e.key)) {
+        e.preventDefault()
+        tune(focus, pitches[peg + (e.key === 'ArrowRight' ? 1 : -1)])
+      }
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   })
-  async function play(sequence: number[], gap = 0.45, lights?: number[]) {
-    if (blocked) return
-    stop()
-    // Load samples before scheduling the melody so a cold cache can't
-    // turn its first notes into a chord. Ignore a superseded request.
-    const ticket = generation.current
-    try {
-      await sound.prepare([4])
-    } catch {
-      if (ticket === generation.current) warn(true)
-      return
-    }
-    if (ticket !== generation.current) return
-    warn(false)
-    sequence.forEach((note, i) => {
-      sound.note(note, 4, 0.9, gap * i)
-      if (lights) timers.current.push(window.setTimeout(() => ring(lights[i]), gap * i * 1000))
-    })
-    timers.current.push(window.setTimeout(() => ring(undefined), gap * (sequence.length - 1) * 1000 + 570))
-  }
-  function pluck(i: number) {
-    select(i)
-    play([notes[i]], 0.45, [i])
-  }
-  function tune(next: number) {
-    const updated = notes.map((v, i) => (i === focus ? next : v))
-    set(updated)
-    play([next], 0.45, [focus])
-    if (!prize && updated.every((n, i) => n === ideal[i])) {
-      win(true)
-      onComplete()
-    }
-  }
-  function reset() {
-    stop()
-    change(round + 1)
-    set(tuning(round + 1).initial)
-    select(0)
-    win(false)
-  }
-  const solutionText =
-    current < target
-      ? t('Patrumpink stygą, kad garsas būtų aukštesnis.', 'Shorten the string to raise the pitch.')
-      : current > target
-        ? t('Pailgink stygą, kad garsas būtų žemesnis.', 'Lengthen the string to lower the pitch.')
-        : t('Ši styga suderinta! Paliesk kitą stygą.', 'This string is in tune! Tap another one.')
-  const melody = [0, 1, 2, 1, 3, 2, 1, 0]
+
+  const repairTask = {
+    high: t('Kuri iš trijų stygų skamba aukščiausiai?', 'Which string sounds the highest?'),
+    low: t('Kuri iš trijų stygų skamba žemiausiai?', 'Which string sounds the lowest?'),
+    middle: t(
+      'Kuri styga skamba tarp žemiausios ir aukščiausios?',
+      'Which string is between the lowest and the highest?',
+    ),
+    ear: t(
+      'Išgirsk pavyzdį ir rask taip pat skambančią stygą.',
+      'Listen to the example and find the matching string.',
+    ),
+  }[job.find]
+  const practice = tuningNow || phase === 'play'
+  const candidate = phase === 'repair' ? job.missing : undefined
+  const togglePractice = (
+    <button className="fx-ear" aria-pressed={ear} onClick={() => hide(!ear)}>
+      {ear ? <Eye /> : <Ear />}
+      {ear ? t('Rodyti užuominas', 'Show hints') : t('Iš klausos', 'By ear')}
+    </button>
+  )
+  const guideColor = phase === 'play' && !hidden && !demo ? guide : undefined
+  const next = commissions.findIndex((_, i) => !stamps.includes(i))
+  const playing = demo === 'concert' || demo === 'tune'
+
   return (
-    <section className="pl-frame pl-workshop">
-      <div className="pl-lyre">
-        <Frame />
-        {notes.map((note, i) => {
-          const color = noteColor(note)
-          return (
+    <section className="fox-shop" style={{ '--enamel': job.enamel } as CSSProperties}>
+      <Lyre
+        notes={notes}
+        ideal={ideal}
+        tuningNow={tuningNow}
+        focus={tuningNow ? focus : guideColor}
+        ear={hidden}
+        active={flash.string}
+        missing={candidate}
+        hit={hit}
+        move={tune}
+        name={name}
+        blocked={blocked}
+      />
+      <div className="fx-order">
+        <nav aria-label={t('Užsakymai', 'Orders')}>
+          {commissions.map((request, i) => (
             <button
               key={i}
-              disabled={blocked}
-              className={'pl-string' + (struck === i ? ' ring' : '')}
-              aria-pressed={i === focus}
-              aria-label={t('Styga ', 'String ') + (i + 1) + ' · ' + name(note)}
-              onClick={() => pluck(i)}
-              style={{ left: 20 + i * 15 + '%', '--tone': color } as CSSProperties}
+              data-order={i}
+              aria-pressed={index === i}
+              aria-label={request.title[s.lang] + (stamps.includes(i) ? t(' · atlikta', ' · done') : '')}
+              title={request.title[s.lang]}
+              onClick={() => {
+                if (index !== i) open(i)
+              }}
             >
-              <strong>{note === ideal[i] ? <Check size={18} /> : i + 1}</strong>
-              <i style={{ height: stringLength(note) * 100 + '%' }} />
-              <span>{name(note)}</span>
-              <small>{'ASDF'[i]}</small>
-            </button>
-          )
-        })}
-      </div>
-      <div className="pl-tune">
-        <span className="pl-small">
-          <Wand2 size={18} />
-          {t('Keturių stygų lyra', 'Four-string lyre')} · {notes.filter((n, i) => n === ideal[i]).length} /
-          4{' '}
-        </span>
-        <h2>
-          {solved
-            ? t('Lyra suderinta!', 'The lyre is in tune!')
-            : t('Suderink visas stygas', 'Tune all four strings')}
-        </h2>
-        <div className="pl-targets">
-          {ideal.map((pitch, i) => (
-            <button key={i} aria-pressed={focus === i} disabled={blocked} onClick={() => pluck(i)}>
-              <b>{i + 1}</b>
-              {name(pitch)}
-              {pitch === notes[i] && <Check size={16} />}
+              <Avatar avatar={i + 1} />
+              <b>{stamps.includes(i) ? <Check /> : i + 1}</b>
             </button>
           ))}
-        </div>
-        <label htmlFor="pl-peg">
-          {t('Styga', 'String')} {focus + 1} · {name(current)} · {Math.round(frequency(current))} Hz ·{' '}
-          {Math.round(100 * stringLength(current))}%
-        </label>
-        <div className="pl-adjust">
-          <IconButton
-            title={t('Pailginti stygą', 'Lengthen string')}
-            disabled={blocked || index === 0}
-            onClick={() => tune(pitches[index - 1])}
-          >
-            <ChevronLeft />
-          </IconButton>
-          <input
-            id="pl-peg"
-            type="range"
-            min="0"
-            max={pitches.length - 1}
-            value={index}
-            aria-valuetext={name(current)}
-            disabled={blocked}
-            onChange={(e) => tune(pitches[+e.currentTarget.value])}
-          />
-          <IconButton
-            title={t('Patrumpinti stygą', 'Shorten string')}
-            disabled={blocked || index === pitches.length - 1}
-            onClick={() => tune(pitches[index + 1])}
-          >
-            <ChevronRight />
-          </IconButton>
-        </div>
-        <p role="status">
-          {error
-            ? t('Pabandyk dar kartą paleisti garsą.', 'Try playing the sound again.')
-            : solved
-              ? t(
-                  'Spustelėk stygas arba grok klavišais A, S, D, F.',
-                  'Tap the strings or play with A, S, D, F.',
-                )
-              : solutionText}
-        </p>
-        <div className="row-center">
-          <button className="btn" disabled={blocked} onClick={() => play([current, target], 0.88)}>
-            <Ear />
-            {t('Palyginti su ', 'Compare to ') + name(target)}
-          </button>
-          <button
-            className={'btn' + (solved ? ' primary' : '')}
-            disabled={blocked}
-            onClick={() =>
-              play(
-                melody.map((i) => notes[i]),
-                0.42,
-                melody,
-              )
-            }
-          >
-            <Music />
-            {t('Melodija', 'Melody')}
-          </button>
-          {prize && (
-            <button className="btn" disabled={blocked} onClick={reset}>
-              <RotateCcw />
-              {t('Kitas derinys', 'New tuning')}
+        </nav>
+        <div className="fx-ticket">
+          <h2>{job.title[s.lang]}</h2>
+          <div className="fx-steps">
+            {[t('Įverk', 'Fit'), t('Suderink', 'Tune'), t('Pagrok', 'Play')].map((step, i) => (
+              <span key={step} aria-current={phases[i] === phase ? 'step' : undefined}>
+                <b>{i < phases.indexOf(phase) || phase === 'concert' ? <Check /> : i + 1}</b>
+                {step}
+              </span>
+            ))}
+          </div>
+          {phase === 'repair' && (
+            <>
+              <p>{repairTask}</p>
+              <div className="fx-spares">
+                {job.choices.map((n, i) => (
+                  <button
+                    key={n}
+                    aria-pressed={choice === n}
+                    onClick={() => {
+                      choose(n)
+                      retry(false)
+                      tap(n)
+                    }}
+                    aria-label={t('Bandyti stygą ', 'Try string ') + (i + 1)}
+                  >
+                    <span>
+                      <i style={{ width: (job.find === 'ear' ? 80 : stringLength(n) * 90) + '%' }} />
+                    </span>
+                    <b>
+                      <Volume2 />
+                      {i + 1}
+                    </b>
+                  </button>
+                ))}
+              </div>
+              <div className="fx-tip" role="status">
+                {wrong && choice !== undefined ? (
+                  job.find === 'ear' ? (
+                    choice < target ? (
+                      t('Per žemai. Rask aukštesnį garsą.', 'Too low. Find a higher pitch.')
+                    ) : (
+                      t('Per aukštai. Rask žemesnį garsą.', 'Too high. Find a lower pitch.')
+                    )
+                  ) : choice < target ? (
+                    t('Per žemai. Pabandyk trumpesnę stygą.', 'Too low. Try a shorter string.')
+                  ) : (
+                    t('Per aukštai. Pabandyk ilgesnę stygą.', 'Too high. Try a longer string.')
+                  )
+                ) : job.find === 'ear' ? (
+                  <button onClick={() => tap(target)}>
+                    <Volume2 />
+                    {t('Pavyzdys', 'Example')}
+                  </button>
+                ) : (
+                  t(
+                    'Paliesk stygas ir palygink. Trumpesnė styga skamba aukščiau.',
+                    'Tap to compare. Shorter strings sound higher.',
+                  )
+                )}
+              </div>
+              <button className="fx-action" disabled={choice === undefined} onClick={install}>
+                <Hammer />
+                {t('Įverti stygą', 'Fit string')}
+              </button>
+            </>
+          )}
+          {tuningNow && (
+            <>
+              <p>
+                {t('Suderink stygą', 'Tune string')} <b>{'ASDF'[focus]}</b>
+                {!ear && ' → ' + name(goal)} · {notes.filter((n, i) => n === ideal[i]).length}/4
+              </p>
+              <div className="fx-gauge">
+                <label htmlFor="fx-tuner">
+                  {ear ? 'ASDF'[focus] : name(pitch)} · {Math.round(frequency(pitch))} Hz ·{' '}
+                  {Math.round(stringLength(pitch) * 100)}%
+                </label>
+                <div>
+                  {!ear && (
+                    <i
+                      style={{
+                        left: `calc(8.5px + (100% - 17px) * ${pitches.indexOf(goal) / (pitches.length - 1)})`,
+                      }}
+                    />
+                  )}
+                  <input
+                    id="fx-tuner"
+                    type="range"
+                    min={0}
+                    max={pitches.length - 1}
+                    value={peg}
+                    aria-valuetext={name(pitch)}
+                    onPointerDown={() => (tunerDrag.current = focus)}
+                    onPointerUp={() => (tunerDrag.current = null)}
+                    onPointerCancel={() => (tunerDrag.current = null)}
+                    onBlur={() => (tunerDrag.current = null)}
+                    onChange={(event) =>
+                      tune(tunerDrag.current ?? focus, pitches[+event.currentTarget.value])
+                    }
+                  />
+                </div>
+                <div>
+                  <button disabled={peg === 0} onClick={() => tune(focus, pitches[peg - 1])}>
+                    <ChevronLeft />
+                    {t('Ilginti', 'Longer')}
+                  </button>
+                  <button disabled={peg === pitches.length - 1} onClick={() => tune(focus, pitches[peg + 1])}>
+                    {t('Trumpinti', 'Shorter')}
+                    <ChevronRight />
+                  </button>
+                </div>
+              </div>
+              <div role="status" className={'fx-tip' + (demo === 'compare' ? ' comparing' : '')}>
+                {demo === 'compare'
+                  ? flash.step === 1
+                    ? t('Pavyzdys', 'Example')
+                    : t('Tavo styga', 'Your string')
+                  : ear
+                    ? t(
+                        'Klausykis abiejų garsų ir juos suvienodink.',
+                        'Compare both sounds and match the pitch.',
+                      )
+                    : pitch < goal
+                      ? t('Garsas per žemas. Patrumpink stygą.', 'Too low. Shorten this string.')
+                      : t('Garsas per aukštas. Pailgink stygą.', 'Too high. Lengthen this string.')}
+              </div>
+              <button
+                className="fx-action"
+                onClick={() =>
+                  void listen('compare', [
+                    { pitch, at: 0, string: focus, step: 0 },
+                    { pitch: goal, at: 0.94, step: 1 },
+                  ])
+                }
+              >
+                {demo === 'compare' ? <Square /> : <Volume2 />}
+                {t('Palyginti garsus', 'Compare pitches')}
+              </button>
+            </>
+          )}
+          {phase === 'play' && (
+            <>
+              <p>
+                {t('Pagrok melodiją', 'Play the tune')} · {progress}/{job.tune.length}
+              </p>
+              <div className="fx-notes">
+                {job.tune.map((n, i) => {
+                  const show = !ear || i < progress || flash.step === i
+                  return (
+                    <span
+                      key={i}
+                      data-now={playing ? flash.step === i : progress === i}
+                      data-done={!playing && i < progress}
+                      style={{ '--tint': show ? noteColor(ideal[n]) : '#dac594' } as CSSProperties}
+                    >
+                      {show ? name(ideal[n]) : '?'}
+                      <b>{show ? 'ASDF'[n] : '·'}</b>
+                    </span>
+                  )
+                })}
+              </div>
+              <div className={'fx-tip' + (wrong ? ' wrong' : '')} role="status">
+                {wrong
+                  ? t('Dar kartą! Tęsk nuo tos pačios natos.', 'Try again from the same note.')
+                  : hidden
+                    ? t('Paklausyk ir atkartok iš atminties.', 'Listen and play from memory.')
+                    : t(
+                        'Liesk stygas arba grok klavišais A, S, D ir F.',
+                        'Tap the strings or play with A, S, D and F.',
+                      )}
+              </div>
+              <button className="fx-action" onClick={() => song(false)}>
+                {playing ? <Square /> : <Play />}
+                {playing ? t('Stabdyti', 'Stop') : t('Paklausyti', 'Listen')}
+              </button>
+            </>
+          )}
+          {practice && togglePractice}
+          {phase === 'concert' && (
+            <>
+              <div className="fx-stamp" role="status">
+                <BadgeCheck />
+                {stampCount === commissions.length
+                  ? t('Visos lyros sutaisytos!', 'All lyres repaired!')
+                  : t('Užsakymas atliktas!', 'Order complete!')}{' '}
+                · {stampCount}/4
+              </div>
+              <div className="fx-tip">
+                {t(
+                  'Perbrauk stygas ir improvizuok arba išgirsk savo melodiją su čelesta ir violončele.',
+                  'Strum freely or hear your melody with celesta and cello.',
+                )}
+              </div>
+              <button className="fx-action" onClick={() => song(true)}>
+                {playing ? <Square /> : <Music2 />}
+                {playing ? t('Stabdyti', 'Stop') : t('Koncertas', 'Concert')}
+              </button>
+              <div className="fx-finish">
+                <button
+                  onClick={() => {
+                    open(index)
+                    update(newBoard(index))
+                  }}
+                >
+                  <RotateCcw />
+                  {t('Iš naujo', 'Restart')}
+                </button>
+                {next >= 0 && (
+                  <button onClick={() => open(next)}>
+                    {t('Kitas užsakymas', 'Next order')}
+                    <ArrowRight />
+                  </button>
+                )}
+              </div>
+            </>
+          )}
+          {muted && (
+            <button className="fx-ear" onClick={() => set({ mute: false, volume: s.volume || 0.7 })}>
+              <VolumeX />
+              {t('Įjungti garsą', 'Enable sound')}
             </button>
+          )}
+          {error && (
+            <small role="alert">
+              {t('Nepavyko paleisti garso. Pabandyk dar kartą.', 'Could not play audio. Please try again.')}
+            </small>
           )}
         </div>
       </div>

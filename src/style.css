@@ -1,12 +1,22 @@
 @import '@fontsource-variable/nunito';
 @import '@fontsource-variable/baloo-2';
 
+/* Baloo 2's macrons over Ū and ū are offset by one glyph. Use the
+   corresponding letters from the bundled Nunito face at display weight. */
+@font-face {
+  font-family: 'Orchestra macrons';
+  font-weight: 400 1000;
+  font-display: swap;
+  src: url('@fontsource-variable/nunito/files/nunito-latin-ext-wght-normal.woff2') format('woff2');
+  unicode-range: U+016A-016B;
+}
+
 :root {
   color: #fff;
   font-family: 'Nunito Variable', sans-serif;
   font-weight: 750;
   color-scheme: dark;
-  --display: 'Baloo 2 Variable', 'Nunito Variable', sans-serif;
+  --display: 'Orchestra macrons', 'Baloo 2 Variable', 'Nunito Variable', sans-serif;
   --gold: #ffdf89;
   --edge: #9285d082;
   --dark: #151339;

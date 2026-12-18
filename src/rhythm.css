@@ -11,7 +11,7 @@
     #171337 url('/rhythm.webp') center / cover no-repeat;
   font-family: 'Nunito Variable', 'Nunito', sans-serif;
   font-weight: 800;
-  --rg-display: 'Baloo 2 Variable', 'Baloo 2', 'Nunito Variable', sans-serif;
+  --rg-display: var(--display);
   --gold: #ffda81;
   --deep: #191137;
 }

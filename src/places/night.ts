@@ -114,8 +114,7 @@ export class NightPlayer {
       this.pending ??= this.prepare()
       await Promise.all([running, this.pending])
     }
-    // Begin the sleep timer after buffering. Loading time and pauses
-    // should never count towards a listening reward.
+    // Begin the sleep timer only when playback is ready.
     if (!this.closed && ticket === this.generation) this.started = this.ctx.currentTime
   }
   pause() {

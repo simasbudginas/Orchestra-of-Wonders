@@ -10,6 +10,8 @@ import {
   Map,
   House,
   GraduationCap,
+  Hammer,
+  MoonStar,
   Keyboard,
   Music,
   Sparkles,
@@ -204,9 +206,22 @@ export function Achievements({ player }: { player: Player & { stars: number } })
     [
       BookOpen,
       t('Smalsus tyrinėtojas', 'Curious explorer'),
-      count('library') + count('workshop') + count('lake'),
+      ['library', 'workshop', 'lake'].filter((key) => count(key) > 0).length,
       3,
     ],
+    [
+      Hammer,
+      t('Lyros meistras', 'Master luthier'),
+      keys.filter((key) => key.startsWith('workshop:order-')).length,
+      4,
+    ],
+    [
+      MoonStar,
+      t('Ežero vedlys', 'Lake navigator'),
+      keys.filter((key) => key.startsWith('lake:crossing-')).length,
+      3,
+    ],
+    [Mic, t('Kalėdų solistas', 'Christmas soloist'), count('karaoke'), 6],
     [Tent, t('Šeimos čempionas', 'Family champion'), count('family'), 7],
     [House, t('Namų taurė', 'Cottage trophy'), player.stars, 30],
     [Music, t('Pirmas koncertas', 'First concert'), p.concerts.length, 1],
@@ -339,6 +354,32 @@ export function Help({ academy = false }: { academy?: boolean }) {
             'Two to four people can play on one device. Choose a profile or guest slot and a level for each player. Play together in the duet or take turns in the melody duel. Only profiles keep stars.',
           )}
         </p>
+        <p>
+          {t(
+            '„Ritmo mūšyje“ sukurk ritmą langeliuose arba mušk jį klavišais A ir D. Kitas žaidėjas jį atkartoja, pakeičia ir perduoda toliau. Pasirink ∞, jei norite žaisti be ratų limito.',
+            'In Rhythm Battle, build a beat on the grid or tap it with A and D. The next player echoes it, changes it and passes it on. Choose ∞ to play as many rounds as you like.',
+          )}
+        </p>
+        <p>
+          {t(
+            '„Šeimos duete“ pradėkite neskubėdami. Kai visi pagrosite paryškintas natas, pamatysite kitas. Vėliau įjunkite „Pagal tempą“, keiskitės partijomis ir pasiklausykite savo atlikimo.',
+            'Start Family Duet at your own pace. Play the highlighted notes together to advance. Then try playing in time, switch parts and listen to your performance.',
+          )}
+        </p>
+        <h3>{t('Lapino dirbtuvės', 'Fox’s Workshop')}</h3>
+        <p>
+          {t(
+            'Pasirink užsakymą. Paklausyk trijų stygų ir įverk tinkamą. Stumdydamas atramą keisk skambančios stygos ilgį. Kuo ji trumpesnė, tuo garsas aukštesnis. Suderinęs lyrą pagrok melodiją liesdamas stygas arba klavišais A, S, D ir F.',
+            'Choose an order. Listen to three strings and fit the right one. Move the bridge to change the vibrating length. A shorter string gives a higher note. Tune the lyre, then play the tune by touching the strings or pressing A, S, D and F.',
+          )}
+        </p>
+        <h3>{t('Mėnulio ežeras', 'Moon Lake')}</h3>
+        <p>
+          {t(
+            'Padėk kiškiui nuplaukti iki mėnulio. Spausk „Klausytis“ ir pasirink, kaip kinta garsų aukštis. Kiekvienas teisingas atsakymas įžiebia vieną iš keturių žvaigždžių. Pradėk nuo „Srovės“. Jei nori ramiai klausytis muzikos, pasirink „Poilsis“.',
+            'Help the rabbit reach the moon. Tap Listen and choose how the pitch changes. Each correct answer lights one of four stars. Start with Current. Choose Relax to unwind with music and waves.',
+          )}
+        </p>
         <h3>{t('Magiškasis orkestras', 'Magical Orchestra')}</h3>
         <p>
           {t(
@@ -388,8 +429,8 @@ export function Help({ academy = false }: { academy?: boolean }) {
         <h3>{t('Kalėdinė karaokė', 'Christmas Karaoke')}</h3>
         <p>
           {t(
-            'Pasirink dainą ir žodžių kalbą. Dainuok, kai skiemenys nusidažo auksu. Jei melodiją jau moki, išjunk ją ir palik tik pritarimą. Mikrofono nereikia.',
-            'Choose a song and a lyrics language. Sing as the syllables turn gold. When you know the tune, switch the melody off to sing with the backing alone. No microphone needed.',
+            'Pasirink dainą ir žodžių kalbą. Dainuok, kai skiemenys nusidažo auksu. Vėžliuko mygtukas sulėtina dainą, o rodyklės su vienetu kartoja eilutę. Jei melodiją jau moki, išjunk ją ir palik tik pritarimą. Mikrofono nereikia.',
+            'Choose a song and a lyrics language. Sing as the syllables turn gold. Tap the turtle to slow down or the arrows marked 1 to repeat a line. When you know the tune, switch the melody off to sing with the backing alone. No microphone needed.',
           )}
         </p>
         <button className="btn" onClick={() => open('quiz')}>

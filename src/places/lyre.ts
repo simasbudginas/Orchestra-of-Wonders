@@ -24,3 +24,101 @@ export function tuning(index: number) {
     }),
   }
 }
+
+// A commission starts with one missing string; progressively more of the
+// remaining strings need work. Tune and play use the same physical strings.
+type Commission = {
+  title: [string, string]
+  missing: number
+  find: 'high' | 'low' | 'middle' | 'ear'
+  choices: number[]
+  detuned: number[]
+  tune: number[]
+  beats: number[]
+  meter: number
+  bpm: number
+  bass: number
+  enamel: string
+}
+export const commissions: Commission[] = [
+  {
+    title: ['Kiškio polka', 'Rabbit’s polka'],
+    missing: 3,
+    find: 'high',
+    choices: [60, 72, 65],
+    detuned: [1],
+    tune: [0, 1, 2, 3, 2, 1, 2, 0],
+    beats: [1, 1, 1, 1, 0.5, 0.5, 1, 2],
+    meter: 2,
+    bpm: 114,
+    bass: 48,
+    enamel: '#137974',
+  },
+  {
+    title: ['Meškiuko maršas', 'Bear’s march'],
+    missing: 0,
+    find: 'low',
+    choices: [69, 65, 62],
+    detuned: [2, 3],
+    tune: [0, 0, 1, 2, 3, 2, 1, 0],
+    beats: [0.5, 0.5, 1, 2, 1, 1, 1, 1],
+    meter: 4,
+    bpm: 98,
+    bass: 50,
+    enamel: '#274c91',
+  },
+  {
+    title: ['Pelytės valsas', 'Mouse’s waltz'],
+    missing: 1,
+    find: 'middle',
+    choices: [65, 72, 60],
+    detuned: [0, 2, 3],
+    tune: [1, 2, 3, 2, 1, 0, 1, 0, 2, 3, 2, 1],
+    beats: Array(12).fill(1),
+    meter: 3,
+    bpm: 128,
+    bass: 41,
+    enamel: '#a13459',
+  },
+  {
+    title: ['Pelėdos lopšinė', 'Owl’s lullaby'],
+    missing: 2,
+    find: 'ear',
+    choices: [65, 67, 69],
+    detuned: [0, 1, 3],
+    tune: [3, 2, 1, 2, 3, 0, 1, 2, 1, 0, 3, 1],
+    beats: [1.5, 0.5, 1, 1, 2, 1, 1, 1.5, 0.5, 1, 1, 4],
+    meter: 4,
+    bpm: 94,
+    bass: 40,
+    enamel: '#773a8b',
+  },
+]
+export function repair(index: number) {
+  const { ideal, initial } = tuning(index)
+  const { detuned } = commissions[index]
+  return ideal.map((pitch, i) => (detuned.includes(i) ? initial[i] : pitch))
+}
+export function pitchAtLength(fraction: number) {
+  return pitches.reduce((nearest, note) =>
+    Math.abs(stringLength(note) - fraction) < Math.abs(stringLength(nearest) - fraction) ? note : nearest,
+  )
+}
+export function scoreFor(index: number) {
+  const { tune, bpm, beats, bass, meter } = commissions[index]
+  const { ideal } = tuning(index)
+  let beat = 0
+  return tune.map((string, i) => {
+    const duration = (beats[i] * 60) / bpm
+    const event = {
+      string,
+      pitch: ideal[string],
+      time: (beat * 60) / bpm,
+      duration,
+      bass,
+      downbeat: beat % meter === 0,
+    }
+    beat += beats[i]
+    return event
+  })
+}

@@ -1,0 +1,393 @@
+.rb-game {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: clamp(12px, 2.4vh, 24px);
+  width: min(100%, 974px);
+  margin: auto;
+  padding: 0 clamp(16px, 2.2vw, 28px) clamp(18px, 2.8vh, 30px);
+  background:
+    radial-gradient(ellipse at 50% 25%, #6034628a, transparent 65%),
+    linear-gradient(145deg, #322762fa, #19143af5);
+  overflow: hidden;
+}
+.rb-top,
+.rb-route,
+.rb-limits,
+.rb-limits button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.rb-top {
+  justify-content: space-between;
+  gap: 8px;
+  min-height: clamp(54px, 7.6vh, 68px);
+  border-bottom: 1px solid #efd6ff38;
+}
+.rb-route {
+  gap: 12px;
+  font: 800 clamp(16px, 2vw, 22px) / 1.2 var(--display);
+  min-width: 0;
+}
+.rb-route svg {
+  width: 21px;
+  color: #ffdd91;
+}
+.rb-route strong {
+  color: var(--seat);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rb-progress,
+.rb-limits {
+  color: #fff1d2;
+  flex: none;
+  font-size: clamp(14px, 1.4vw, 17px);
+  font-weight: 900;
+}
+.rb-limits {
+  gap: 5px;
+}
+.rb-limits span {
+  margin-right: 5px;
+}
+.rb-limits button {
+  border-radius: 11px;
+  min-width: 42px;
+  height: 36px;
+  border: 1px solid #e6deff36;
+  background: #e9ddff13;
+}
+.rb-limits button[aria-pressed='true'] {
+  background: linear-gradient(#ffeb92, #ffb634);
+  border-color: #fff1b1;
+  box-shadow:
+    inset 0 2px 3px #fff9,
+    0 2px #b65b13;
+  color: #54280f;
+}
+.rb-guide p {
+  margin-top: 0.3em;
+  font-size: clamp(15px, 1.65vw, 18px);
+  line-height: 1.35;
+  text-wrap: balance;
+}
+.rb-kit {
+  --offset: clamp(70px, 9vw, 108px);
+  --gap: clamp(4px, 0.9vw, 11px);
+  display: grid;
+  gap: var(--gap);
+  background: linear-gradient(172deg, #0b0b2bd9, #211539ba);
+  padding: 12px clamp(8px, 1.8vw, 22px) 20px;
+  border-radius: 20px;
+  border: 1px solid #cfbaff42;
+  box-shadow:
+    inset 0 4px 12px #08072190,
+    0 2px 4px #f7caff19;
+}
+.rb-measure,
+.rb-lane {
+  display: grid;
+  grid-template-columns: var(--offset) repeat(8, minmax(0, 1fr));
+  gap: var(--gap);
+  align-items: center;
+}
+.rb-measure small {
+  color: var(--gold);
+  font-size: clamp(12px, 1.3vw, 16px);
+  white-space: nowrap;
+}
+.rb-measure span {
+  color: #eeeaff;
+  font: 900 clamp(16px, 1.9vw, 21px) / 1.15 var(--display);
+}
+.rb-measure span:nth-of-type(even) {
+  color: #c1b6e2;
+  font-size: clamp(13px, 1.4vw, 16px);
+}
+.rb-measure span.now {
+  color: #fff1a7;
+  text-shadow: 0 0 6px #ffae00;
+  scale: 1.2;
+}
+.rb-38 {
+  --tone: #ff828e;
+  --dark-tone: #c3345e;
+  --icon: #621930;
+}
+.rb-36 {
+  --tone: #82efff;
+  --dark-tone: #207fce;
+  --icon: #143a69;
+}
+.rb-game .rb-drum {
+  display: grid;
+  place-items: center;
+  border-radius: 15px;
+  position: relative;
+  height: 100%;
+  touch-action: none;
+}
+.rb-game .rb-drum svg {
+  width: 94%;
+  max-height: clamp(66px, 10vh, 90px);
+  filter: drop-shadow(0 4px 2px #040319bc);
+}
+.rb-game .rb-drum:disabled,
+.rb-game .rb-pad:disabled {
+  opacity: 1;
+}
+.rb-game .rb-drum.pulse svg {
+  filter: drop-shadow(0 0 7px var(--tone)) brightness(1.35);
+  animation: rb-sound 0.16s ease-out;
+}
+.rb-drum kbd {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  background: var(--tone);
+  color: var(--icon);
+  padding: 2px 6px;
+  border-radius: 6px;
+  box-shadow: 0 3px var(--dark-tone);
+  font:
+    1000 13px/1.2 'Nunito Variable',
+    sans-serif;
+}
+@keyframes rb-sound {
+  from {
+    transform: scale(0.88);
+  }
+  60% {
+    transform: scale(1.07);
+  }
+}
+.rb-game .rb-pad {
+  display: grid;
+  place-items: center;
+  border-radius: clamp(8px, 1.4vw, 16px);
+  position: relative;
+  width: 100%;
+  height: clamp(60px, 9vh, 84px);
+  color: var(--tone);
+  background: linear-gradient(155deg, #493e70, #2b2450);
+  border: 2px solid #9188cc61;
+  box-shadow:
+    0 4px #06041f,
+    inset 0 2px 1px #ffffff1f;
+}
+.rb-game .rb-pad:nth-child(odd):not(.hit):not(.hint):not(.missing) {
+  background: linear-gradient(155deg, #312956, #211e46);
+}
+.rb-game .rb-pad i {
+  width: 7px;
+  height: 7px;
+  background: currentColor;
+  opacity: 0.64;
+  border-radius: 50%;
+}
+.rb-game .rb-pad svg {
+  stroke-width: 3;
+  width: min(60%, 34px);
+  height: auto;
+}
+.rb-game .rb-pad.hit {
+  background: linear-gradient(#ffffff73, transparent 55%, #0000001a), var(--tone);
+  color: var(--icon);
+  border-color: #fff9debd;
+  box-shadow:
+    0 4px var(--dark-tone),
+    0 4px 9px #08031f;
+}
+.rb-game .rb-pad.now {
+  outline: 3px solid #ffe57d;
+  outline-offset: 1px;
+  box-shadow: 0 0 14px #ffe935;
+}
+.rb-game .rb-pad.hit.correct {
+  color: #124d42;
+  background: linear-gradient(#b3ffd6, #53daae);
+  border-color: #cdffdc;
+  box-shadow: 0 4px #137e68;
+}
+.rb-game .rb-pad.hit.wrong {
+  color: #611b2b;
+  background: #ff8c90;
+  border-color: #ffb4a1;
+  box-shadow: 0 4px #ae334b;
+}
+.rb-game .rb-pad.hint,
+.rb-game .rb-pad.missing {
+  background: #241e4c;
+  border: 2px dashed var(--tone);
+}
+.rb-game .rb-pad.hint svg {
+  opacity: 0.68;
+}
+.rb-game .rb-pad.missing {
+  color: #ffe27d;
+  border-color: #ffe27d;
+}
+.rb-game .rb-pad.cursor:after {
+  content: '';
+  width: 34%;
+  height: 3px;
+  border-radius: 3px;
+  background: currentColor;
+  position: absolute;
+  bottom: 5px;
+}
+.rb-game .rb-actions {
+  min-height: 48px;
+  gap: clamp(7px, 0.92vw, 12px);
+}
+.rb-actions .btn {
+  padding: 0.58em 0.93em;
+  font-size: clamp(14px, 1.5vw, 17px);
+}
+.rb-actions .round {
+  width: 44px;
+}
+@media (max-width: 740px) {
+  .rb-game {
+    padding: 0 9px 14px;
+    gap: 12px;
+  }
+  .rb-guide p {
+    font-size: 14px;
+  }
+  .rb-kit {
+    --offset: clamp(49px, 13vw, 78px);
+    --gap: clamp(3px, 0.94vw, 7px);
+    padding: 10px 6px 13px;
+    gap: 9px;
+  }
+  .rb-game .rb-pad {
+    height: clamp(50px, 10vw, 64px);
+    border-width: 1px;
+  }
+  .rb-game .rb-limits button {
+    min-width: 36px;
+    height: 32px;
+  }
+  .rb-actions .round {
+    width: 39px;
+  }
+  .rb-drum kbd {
+    font-size: 11px;
+    padding: 1px 5px;
+  }
+  .rb-measure small {
+    font-size: 11px;
+  }
+  .rb-game .rb-drum svg {
+    width: 100%;
+  }
+}
+@media (max-width: 600px) {
+  .rb-top {
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 0;
+  }
+  .rb-route {
+    max-width: 100%;
+  }
+  .rb-game .rb-drum kbd {
+    right: 1px;
+    bottom: -4px;
+  }
+  .rb-game .rb-actions .btn {
+    font-size: 14px;
+    padding: 6px 10px;
+  }
+  .rb-progress {
+    font-size: 13px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .rb-game {
+    padding: 0 12px 9px;
+    gap: 6px;
+  }
+  .rb-top {
+    min-height: 36px;
+    padding: 0 0 3px;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+  .rb-limits button {
+    min-width: 31px;
+    height: 27px;
+  }
+  .rb-limits button svg {
+    width: 19px;
+  }
+  .rb-guide p {
+    margin: 0;
+    font-size: 13px;
+  }
+  .rb-kit {
+    --offset: 65px;
+    --gap: 6px;
+    padding: 3px 6px 7px;
+    gap: 5px;
+  }
+  .rb-game .rb-drum svg {
+    max-height: 42px;
+  }
+  .rb-drum kbd {
+    font-size: 10px;
+    padding: 1px 4px;
+  }
+  .rb-game .rb-pad {
+    height: 37px;
+    border-radius: 8px;
+  }
+  .rb-game .rb-pad svg {
+    max-width: 21px;
+  }
+  .rb-measure span {
+    font-size: 14px;
+  }
+  .rb-measure small {
+    font-size: 12px;
+  }
+  .rb-actions .round {
+    width: 32px;
+  }
+  .rb-game .rb-actions {
+    min-height: 34px;
+  }
+}
+@media (max-width: 366px) {
+  .rb-game {
+    gap: 8px;
+    padding: 0 6px 12px;
+  }
+  .rb-game .rb-actions {
+    gap: 6px;
+  }
+  .rb-game .rb-actions .btn {
+    padding: 5px 8px;
+    min-height: 39px;
+    font-size: 13px;
+  }
+  .rb-game .rb-actions .btn svg {
+    width: 15px;
+  }
+  .rb-game .rb-actions .round {
+    width: 35px;
+  }
+  .rb-top {
+    padding: 7px 0;
+  }
+  .rb-guide .fm-title {
+    font-size: 20px;
+  }
+  .rb-kit {
+    padding-inline: 3px;
+  }
+}

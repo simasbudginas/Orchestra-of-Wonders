@@ -1,18 +1,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { Check, Clock3, Headphones, LoaderCircle, Moon, Music2, Pause, Play, Waves } from 'lucide-react'
+import Crossing from './Crossing'
+import { LakeWater } from './LakeScene'
 import { time, useGame } from '../ui'
 import { NightPlayer, type Track } from './night'
 import type { ActivityProps } from './Places'
 
 function Player({
   blocked,
-  onComplete,
   track,
   waves,
   setWaves,
   limit,
   setLimit,
-}: ActivityProps & {
+}: {
+  blocked: boolean
   track: Track
   waves: number
   setWaves: (v: number) => void
@@ -27,12 +29,9 @@ function Player({
   const active = state === 'playing'
   const starting = state === 'loading'
   const [start, setStart] = useState(0)
-  const earned = useRef(false)
   const left = Math.max(0, limit * 60 + start - elapsed)
   const level = limit && left < 4 ? left / 4 : 1
   const volume = s.mute ? 0 : s.volume * level
-  const latest = useRef(onComplete)
-  latest.current = onComplete
   function dispose() {
     generation.current++
     player.current?.dispose()
@@ -62,10 +61,6 @@ function Player({
     const timer = window.setInterval(() => {
       const now = player.current?.position ?? 0
       seek(now)
-      if (!earned.current && now >= 30) {
-        earned.current = true
-        latest.current()
-      }
       if (limit && now >= start + limit * 60) {
         dispose()
         show('ended')
@@ -164,6 +159,7 @@ function Player({
 
 export default function Lake({ blocked, onComplete }: ActivityProps) {
   const { s, t } = useGame()
+  const [rest, setRest] = useState(false)
   const [track, choose] = useState<Track>('lullaby')
   const [waves, setWaves] = useState(0.27)
   const [limit, setLimit] = useState(0)
@@ -189,6 +185,7 @@ export default function Lake({ blocked, onComplete }: ActivityProps) {
   ] as const
   return (
     <>
+      <LakeWater />
       {s.effects && (
         <div className="pl-shimmer" aria-hidden>
           {Array.from({ length: 36 }, (_, i) => (
@@ -203,20 +200,23 @@ export default function Lake({ blocked, onComplete }: ActivityProps) {
           ))}
         </div>
       )}
-      <section className="pl-frame pl-moon">
-        <div className="pl-tracks">
-          {tracks.map(({ id, title, artist, icon: Icon }) => (
-            <button key={id} disabled={blocked} aria-pressed={track === id} onClick={() => choose(id)}>
-              {track === id ? <Check /> : <Icon />}
-              <span>
-                {title}
-                <small>{artist}</small>
-              </span>
-            </button>
-          ))}
-        </div>
-        <Player key={track} {...{ track, blocked, onComplete, waves, setWaves, limit, setLimit }} />
-      </section>
+      <Crossing blocked={blocked} onComplete={onComplete} rest={rest} setRest={setRest} />
+      {rest && (
+        <section className="pl-frame pl-moon">
+          <div className="pl-tracks">
+            {tracks.map(({ id, title, artist, icon: Icon }) => (
+              <button key={id} disabled={blocked} aria-pressed={track === id} onClick={() => choose(id)}>
+                {track === id ? <Check /> : <Icon />}
+                <span>
+                  {title}
+                  <small>{artist}</small>
+                </span>
+              </button>
+            ))}
+          </div>
+          <Player key={track} {...{ track, blocked, waves, setWaves, limit, setLimit }} />
+        </section>
+      )}
     </>
   )
 }

@@ -32,12 +32,6 @@ export function melodyScore(target: number[], answer: number[]) {
   const hits = target.filter((n, i) => n === answer[i]).length
   return Math.round((100 * hits) / target.length)
 }
-// Ignore shared empty steps, so an almost blank answer doesn't beat a thoughtful one.
-export function rhythmScore(target: boolean[], answer: boolean[]) {
-  const hits = target.filter((n, i) => n && answer[i]).length
-  const attempted = target.filter((n, i) => n || answer[i]).length
-  return attempted ? Math.round((100 * hits) / attempted) : 0
-}
 
 export const padKeys = ['ASDF', 'JKL;', 'ZXCV', 'BNM,']
 export const parts = [
@@ -46,23 +40,3 @@ export const parts = [
   { instrument: 4, title: ['Arfa', 'Harp'] },
   { instrument: 26, title: ['Čelesta', 'Celesta'] },
 ]
-// Twinkle, Twinkle, Little Star, with an original bass and counterlines.
-// A row of adjacent pads per phrase. Each player needs at most four keys.
-const harmonies = [
-  [60, 60, 67, 67, 69, 69, 67, null, 65, 65, 64, 64, 62, 62, 60, null],
-  [48, null, 52, null, 53, null, 52, null, 53, null, 48, null, 43, null, 48, null],
-  [null, 64, null, 64, null, 65, null, 64, null, 69, null, 67, null, 67, null, 64],
-  [72, null, null, 76, 77, null, 76, null, 81, null, 79, null, 74, null, 72, null],
-]
-export const beats = harmonies[0].length
-export function chordAt(index: number, beat: number) {
-  const row = harmonies[index]
-  const pitch = row[beat]
-  const pads = Array.from(
-    new Set(row.slice(beat < 8 ? 0 : 8, beat < 8 ? 8 : 16).filter((n): n is number => n !== null)),
-  ).sort((a, b) => a - b)
-  return { pitch, pads }
-}
-export function ensembleScore(player: number, hits: number) {
-  return Math.round((200 * hits) / harmonies[player].filter((n) => n !== null).length)
-}

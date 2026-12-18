@@ -1,10 +1,36 @@
-import { readFileSync } from 'node:fs'
+import { readFileSync, statSync } from 'node:fs'
 import { it, expect, describe } from 'vitest'
 import { carols, lyrics, lineAt, carolTrack, countIn } from '../src/carols'
 
+// Score attacks per line, including notes that extend an earlier syllable.
+const repeat = (times: number, lines: number[]) => Array.from({ length: times }, () => lines).flat()
+const phrases: Record<string, number[]> = {
+  bells: repeat(2, [6, 5, 7, 8, 6, 5, 7, 7]),
+  wish: repeat(3, [8, 8, 8, 6, 5, 5, 6, 6]),
+  silent: [4, 4, 3, 3, 9, 9, 7, 7],
+  halls: repeat(8, [8, 9]),
+  tree: repeat(2, [8, 7, 8, 7, 8, 8, 8, 7]),
+  joycarol: repeat(3, [8, 6, 8, 8, 8, 10]),
+}
+
+// Zero-based melody indices that continue a syllable rather than start one.
+// The two translations can sing a line differently but must enter together.
+const holds: Record<string, number[][]> = {
+  silent: [
+    [38, 45],
+    [1, 5, 17, 38, 45],
+  ],
+  joycarol: [
+    [28, 29, 36, 37, 47, 76, 77, 84, 85, 124, 125, 132, 133],
+    [28, 29, 36, 37, 76, 77, 84, 85, 90, 95, 124, 125, 132, 133, 143],
+  ],
+}
+
 describe('sing-along scores', () => {
-  it('includes both Christmas songs', () => {
-    expect(carols.map((s) => s.id)).toEqual(['bells', 'wish'])
+  it('offers six Christmas songs with their own illustrations', () => {
+    expect(carols.map((s) => s.id)).toEqual(Object.keys(phrases))
+    for (const song of carols)
+      expect(statSync('public/worlds/' + song.id + '.webp').size).toBeGreaterThan(5000)
   })
   it.each(carols)('includes synchronized guided and backing mixes of $id', (song) => {
     const mixes = [true, false].map((guide) => readFileSync('public' + carolTrack(song, guide)))
@@ -31,20 +57,23 @@ describe('sing-along scores', () => {
         'synchronizes every ' + ['Lithuanian', 'English'][lang] + ' syllable of ' + song.id + ' to the lead',
         () => {
           const lines = lyrics(song, lang)
+          const melody = song.melody!
+          const held = new Set(holds[song.id]?.[lang])
           expect(lines.flatMap((l) => l.syllables.map((s) => s.start))).toEqual(
-            song.melody?.map((m) => m.time),
+            melody.filter((_, i) => !held.has(i)).map((m) => m.time),
           )
-          expect(lines.length).toBe(song.id === 'bells' ? 16 : 24)
-          expect(lines.map((l) => l.syllables.length)).toEqual(
-            Array.from({ length: song.id === 'bells' ? 2 : 3 }, () =>
-              song.id === 'bells' ? [6, 5, 7, 8, 6, 5, 7, 7] : [8, 8, 8, 6, 5, 5, 6, 6],
-            ).flat(),
-          )
+          expect(lines.length).toBe(phrases[song.id].length)
           expect(lineAt(lines, -3)).toBe(0)
+          let note = 0
           for (const [i, line] of lines.entries()) {
+            expect(line.start).toBe(melody[note].time)
+            expect(line.text).not.toMatch(/[~-]|^ | $|  /)
+            expect(line.syllables.every((s) => s.text.trim().length > 0)).toBe(true)
             expect(lineAt(lines, line.start)).toBe(i)
             expect(lineAt(lines, line.start - 0.01)).toBe(Math.max(0, i - 1))
+            note += phrases[song.id][i]
           }
+          expect(note).toBe(melody.length)
           expect(lineAt(lines, song.duration)).toBe(lines.length - 1)
         },
       )

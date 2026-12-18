@@ -50,8 +50,8 @@ const catalog = {
   rhythm: {
     title: ['Ritmo mūšis', 'Rhythm battle'],
     intro: [
-      'Sukurk ritmą ir perduok jį kitam žaidėjui. Tada apsikeiskite vaidmenimis.',
-      'Make a beat for the next player to copy. Take turns at the drums.',
+      'Atkartok ritmą, pakeisk jį ir perduok kitam. Žaiskite kelis ratus arba be pabaigos.',
+      'Copy, remix and pass the beat. Pick a number of rounds or keep playing.',
     ],
     icon: Drum,
     art: 'rabbit',
@@ -59,8 +59,8 @@ const catalog = {
   duet: {
     title: ['Šeimos duetas', 'Family duet'],
     intro: [
-      'Vienas groja melodiją, kiti pritaria. Visi vienu metu grokite skirtingais klavišais.',
-      'Play the melody and its accompaniment together using separate keys.',
+      'Pasirinkite kūrinį, pasipraktikuokite ir surenkite koncertą. Gaukite papildomų taškų už darnų grojimą kartu.',
+      'Pick a tune, rehearse and give a concert. Earn a bonus for playing in sync.',
     ],
     icon: HeartHandshake,
     art: 'fox',
@@ -401,8 +401,8 @@ export default function Family({ home, blocked, players: profiles, playerId, onC
                   : t('Rezultatai', 'Results')}
             </h2>
             <p>
-              {t('Visos šeimos taškai', 'Family total')} · {totals.reduce((a, b) => a + b, 0)} /{' '}
-              {players.length * 200}
+              {t('Visos šeimos taškai', 'Family total')} · {totals.reduce((a, b) => a + b, 0)}
+              {selected !== 'rhythm' && ' / ' + players.length * 200}
             </p>
             {players.map((player, i) => (
               <div key={i} className={'fm-result seat-' + i}>

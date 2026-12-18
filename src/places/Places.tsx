@@ -8,10 +8,10 @@ import Workshop from './Workshop'
 import Lake from './Lake'
 import './places.css'
 
-export type ActivityProps = { blocked: boolean; onComplete: () => void }
+export type ActivityProps = { blocked: boolean; onComplete: (task?: string) => void }
 const stops = {
   lake: { title: ['Mėnulio ežeras', 'Moon Lake'], image: 'night', Activity: Lake },
-  workshop: { title: ['Lapino dirbtuvės', 'Fox’s Workshop'], image: 'spring', Activity: Workshop },
+  workshop: { title: ['Lapino dirbtuvės', 'Fox’s Workshop'], image: 'workshop', Activity: Workshop },
   library: { title: ['Pelėdos biblioteka', 'Owl’s Library'], image: 'joy', Activity: Library },
 }
 type Props = ActivityProps & { place: keyof typeof stops; home: () => void }
@@ -20,7 +20,7 @@ export default function Places({ place, home, blocked, onComplete }: Props) {
   const { s, t } = useGame()
   const { title, image, Activity } = stops[place]
   const [prize, mark] = useState(false)
-  const awarded = useRef(false)
+  const timer = useRef<number>(undefined)
   useEffect(() => {
     function escape(event: KeyboardEvent) {
       if (event.key === 'Escape' && !blocked) home()
@@ -28,20 +28,20 @@ export default function Places({ place, home, blocked, onComplete }: Props) {
     window.addEventListener('keydown', escape)
     return () => window.removeEventListener('keydown', escape)
   }, [home, blocked])
-  useEffect(() => {
-    awarded.current = false
-    mark(false)
-  }, [place])
-  function done() {
-    if (awarded.current) return
-    awarded.current = true
+  useEffect(() => () => clearTimeout(timer.current), [])
+  function done(task?: string) {
+    clearTimeout(timer.current)
     mark(true)
-    onComplete()
+    timer.current = window.setTimeout(() => mark(false), 3200)
+    onComplete(task)
   }
   return (
     <main
       className={'pl-stop pl-' + place}
-      style={{ backgroundImage: 'url(' + asset('/worlds/' + image + '.webp') + ')' }}
+      style={{
+        backgroundImage:
+          'url(' + asset((place === 'workshop' ? '/village/' : '/worlds/') + image + '.webp') + ')',
+      }}
     >
       <header>
         <div className="row">

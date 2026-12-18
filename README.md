@@ -1,8 +1,14 @@
 # Stebuklų orkestras · Orchestra of Wonders
 
-Lietuviškas ir angliškas naršyklinis muzikos žaidimas. Šeštoje versijoje vienuolika vietų jungia interaktyvus žemėlapis. Žaidimą galima tyrinėti pele ar lietimu. Ritmo užduotims ir šeimos duetui patogiausia naudoti klaviatūrą. Žaidime yra 10 orkestrinių aranžuočių, po šešias atskirai valdomas partijas, 27 instrumentai ir 180 ritmo sekų. Dvi kalėdines dainas galima dainuoti abiem kalbomis. Šokių studijoje trys pelytės atlieka baletą ir kviečia susipažinti su devyniais judesiais. Natų akademijoje šešios veiklos padeda susieti garsus, klavišus ir natų rašybą. Visas pamokas galima rinktis iš karto.
+Lietuviškas ir angliškas naršyklinis muzikos žaidimas. Vienuolika vietų jungia interaktyvus žemėlapis. Žaidimą galima tyrinėti pele ar lietimu. Ritmo užduotims ir šeimos duetui patogiausia naudoti klaviatūrą. Žaidime yra 10 orkestrinių aranžuočių, po šešias atskirai valdomas partijas, 27 instrumentai ir 180 ritmo sekų. Šešias kalėdines dainas galima dainuoti abiem kalbomis. Šokių studijoje trys pelytės atlieka baletą ir kviečia susipažinti su devyniais judesiais. Natų akademijoje šešios veiklos padeda susieti garsus, klavišus ir natų rašybą. Visas pamokas galima rinktis iš karto.
 
-## Šeštoji versija
+## Septintoji versija
+
+Padėk kiškiui perplaukti Mėnulio ežerą, sutaisyk keturias lyras naujose Lapino dirbtuvėse ir surenk šeimos koncertą. „Ritmo mūšyje“ galima perduoti ritmą be ratų limito. „Šeimos duete“ dabar yra šeši kūriniai, o abiejuose karaokės režimuose – šešios dainos. Atnaujintos antraštės taisyklingai rodo lietuviškas raides Ū ir ū.
+
+Visą žaidimą viename HTML faile paruošia `npm run portable`. Jei nori tik kalėdinių dainų, vykdyk `npm run portable -- --karaoke`. Žemiau rasi [paleidimo instrukcijas](#kaip-žaisti).
+
+### Ankstesnė šeštoji versija
 
 - [Visas žaidimas (ZIP, 82 MB)](https://github.com/simasbudginas/Orchestra-of-Wonders/archive/refs/tags/zaidimas-6.zip)
 - [Tik Kompozitoriaus studija (ZIP, 15 MB)](https://github.com/simasbudginas/Orchestra-of-Wonders/archive/refs/tags/kompozitoriaus-studija-6.zip)
@@ -17,7 +23,7 @@ Prisijunk prie „GitHub“ paskyros, turinčios prieigą prie šios privačios 
 
 ## Kaip žaisti
 
-Jei turi vieno failo leidimą **Stebuklu-orkestras-6.html**, išsaugok jį kompiuteryje ir atidaryk šiuolaikinėje naršyklėje. Visi vaizdai, garsai, balsai ir programos kodas įtraukti į šį failą. Jei organizacijos naršyklė draudžia vietinius HTML failus, žaidimą galima paleisti iš projekto per HTTP.
+Jei turi vieno failo leidimą **Stebuklu-orkestras-7.html**, išsaugok jį kompiuteryje ir atidaryk šiuolaikinėje naršyklėje. Visi vaizdai, garsai, balsai ir programos kodas įtraukti į šį failą. Jei organizacijos naršyklė draudžia vietinius HTML failus, žaidimą galima paleisti iš projekto per HTTP.
 
 ### Muzikos pasaulis
 
@@ -30,8 +36,14 @@ Pasirink pastatą žemėlapyje. Telefone brauk į šonus arba spausk „Visos vi
 - **Kompozitoriaus studija.** Grok ekrane arba klavišais A, S, D, F, G, H, J, K. Gali išbandyti „Pavyzdį“. Sukurk iki trijų partijų po 16 taktų, rinkis iš devynių instrumentų ir keturių nuotaikų. Redaguok natas penklinėje, tempą, dinamiką, tonaciją ir akordus. Automatiškai sukurti pritarimą gali arfa ir violončelė. Išsaugok kūrinį bibliotekoje arba atsisiųsk WAV įrašą, MIDI failą ar PDF natas.
 - **Šeimos žaidimai.** Prie vieno įrenginio gali žaisti 2–4 žmonės. Kiekvienam parink profilį arba svečio vietą ir sunkumą. Tik profiliai išsaugo žvaigždutes. Rinkis „Melodijų dvikovą“, „Ritmo mūšį“, „Šeimos duetą“, „Atspėk kūrinį“, „Šeimos karaokę“, „Muzikinį telefoną“ arba „Surask klaidą“.
 - **Pelėdos biblioteka.** Šešiuose puslapiuose rasi pasakojimus apie kompozitorius, klausymo užduotis ir muzikos įrašus. Pasitikrink žinias viktorinoje.
-- **Lapino dirbtuvės.** Palygink stygos garsą su pavyzdžiu. Trumpindamas stygą garsą aukštini, ilgindamas žemini. Suderink keturias stygas, išbandyk melodiją ar pagrok A, S, D, F klavišais.
-- **Mėnulio ežeras.** Pasirink vieną iš trijų kūrinių, reguliuok bangų garsą ir, jei nori, nustatyk miego laikmatį.
+- **Lapino dirbtuvės.** Pasirink vieną iš keturių užsakymų. Palygink trijų stygų skambesį, įverk tinkamą ir sureguliuok išsiderinusias stygas. Trumpindamas stygą garsą aukštini, ilgindamas žemini. Pagrok melodiją liesdamas stygas arba klavišais A, S, D ir F. Baigęs išgirsi visą kūrinį su pritarimu.
+- **Mėnulio ežeras.** Nuplukdyk kiškį iki mėnulio. „Srovėje“ atpažink, ar antras garsas aukštesnis, ar žemesnis už pirmąjį. „Aide“ jie gali būti ir vienodi. „Bangose“ pasirink trijų natų melodijos kryptį. Keturi teisingi atsakymai įžiebia keturias žvaigždes. Rekordui skaičiuojami atsakymai iš pirmo karto be pagalbos. „Poilsio“ skiltyje rasi tris kūrinius, bangų garsą ir miego laikmatį.
+
+### Šeimos koncertas
+
+- **Ritmo mūšis.** Pasirinkite 1, 3, 5 ar 10 ratų arba ∞. Pirmas žaidėjas sukuria ritmą langeliuose arba po įskaičiavimo muša jį klavišais A ir D. Kitas atidžiai klausosi, atkartoja ir tuomet gali pakeisti ritmą bei perduoti jį toliau. Už tikslų dūžį kitu būgnu skiriama pusė taškų. Ratui pasibaigus galima perklausyti visų sukurtus ritmus. Kiekvieną ratą visi po kartą kuria ir atkartoja.
+- **Šeimos duetas.** Pasirinkite vieną iš šešių melodijų. Režimas „Neskubant“ palaukia, kol visi pagros savo natas. Režime „Pagal tempą“ pasirinkite greitį ir žaiskite su metronomu. Keiskitės partijomis ir perklausykite savo atlikimą. Galite groti liečiamaisiais klavišais arba atskiromis klaviatūros eilėmis.
+- **Šeimos karaokė.** Pasirinkite dainą ir dainuokite paeiliui arba poromis. Virš eilutės matysite, kieno eilė dainuoti, o apačioje – kas dainuos toliau. Užbaigus dainą kiekvienas gauna 200 taškų.
 
 ### Koncertai, ritmas, dainos ir šokiai
 
@@ -39,7 +51,7 @@ Pasirink pastatą žemėlapyje. Telefone brauk į šonus arba spausk „Visos vi
 - **Magiškasis orkestras.** Pasirink kūrinį ir spausk „Į sceną“. Prieš koncertą spustelėk muzikantą, kad išgirstum jo pasakojimą. Spausk „Pradėti koncertą“. Grojant spustelėk muzikantą arba rask jo instrumentą garso pulte apačioje. Išbandyk nutildymą ir „Solo“. Informacijos mygtukas sustabdo koncertą, kol vyksta pristatymas.
 - **Kamera.** Viršuje pasirink sceną, dirigento žvilgsnį, vaizdą iš viršaus, laisvą kamerą arba kino režimą. Vilk pele, ratuku keisk atstumą. Jei „WebGL 2“ neveikia, muzikantus galima valdyti per 2D schemą.
 - **Ritmo nuotykis.** Pasirink kūrinį, instrumentą ir sunkumą. Paspausk klavišą, kai nata pasieks liniją. Tik pataikęs išgirsi savo partiją. Praleidus natą orkestras groja toliau, o tavo instrumentas tyli iki kito pataikymo. Natos artėja vis greičiau, į užduotį įtraukiama daugiau kūrinio natų, bet muzikos tempas nekinta. Sujungtas natas grok kartu, ilgas laikyk iki galo. Treniruočių bandymas trunka 20 sekundžių ir neįrašomas į rekordus. Tarpas arba Esc pristabdo. Nustatymuose galima keisti klavišus ir kompensuoti garso vėlavimą.
-- **Kalėdinė karaokė.** Pasirink „Skamba varpeliai“ arba „Linksmų Kalėdų“. LT ir EN mygtukais gali pakeisti dainos kalbą net viduryje posmo. Spausk „Dainuoti“ ir sek auksu paryškintus skiemenis. Išjungęs „Melodiją“ girdėsi tik pritarimą. Rodyklės leidžia kartoti eilutes. Mikrofono nereikia, balsas neįrašomas ir nevertinamas.
+- **Kalėdinė karaokė.** Rinkis „Skamba varpeliai“, „Linksmų Kalėdų“, „Tyli naktis“, „Puoškim salę“, „O eglute“ arba „Džiaugsmas žemei“. LT ir EN mygtukais gali pakeisti dainos kalbą net viduryje posmo. Spausk „Dainuoti“ ir sek auksu paryškintus skiemenis. Išjungęs „Melodiją“ girdėsi tik pritarimą. Rodyklėmis pereik prie kitos ar ankstesnės eilutės. Vėžliuko mygtukas sulėtina dainą iki 80 % pradinio tempo nepakeisdamas garso aukščio. Rodyklės su vienetu kartoja esamą eilutę. Mikrofono nereikia, balsas neįrašomas ir nevertinamas.
 - **Šokių studija.** Spausk „Pradėti baletą“. Trijų pelyčių šokį lydi šešių instrumentų orkestras, grojantis Piotro Čaikovskio „Cukrinių slyvų fėjos šokį“. Rodyklėmis pereik prie kito judesio. Spausk „Mokytis judesio“, kad iš arčiau pamatytum, kaip jį atlieka pagrindinė balerina. Grįžus į „Spektaklį“ muzika tęsis nuo tos pačios vietos.
 - **Judesiai ir spėlionė.** Pasirink vieną iš devynių judesių. Pelytė jį kartos be muzikos. Šalia prancūziško pavadinimo perskaitysi paaiškinimą lietuviškai arba angliškai. Gali sulėtinti judesį perpus, stebėti iš šono ir slankikliu pasirinkti konkrečią pozą. Spėlionėje rinkis vieną iš trijų pavadinimų. Pabaigoje matysi, kiek judesių atpažinai iš pirmo karto.
 - **Instrumentai.** Pasuk modelį pele arba rodyklėmis. Klausydamasis pristatymo sek paryškintą sakinį, kartok jį arba keisk balso greitį. Gali pereiti prie solo arba išbandyti tembro, šeimos ir registro klausos užduotis.
@@ -88,6 +100,7 @@ Atverk terminale nurodytą vietinį adresą. Nereikia prisijungimo, API raktų a
 | `npm run build` | „TypeScript“ patikra ir statinis leidimas kataloge `dist/` |
 | `npm run preview` | Vietinė `dist/` leidimo peržiūra |
 | `npm run portable` | Vienas savarankiškas failas `release/Stebuklu-orkestras.html` |
+| `npm run portable -- --karaoke` | Šešios dainos, žodžiai ir pritarimai faile `release/Kaledine-karaoke.html` |
 | `npm run portable -- --composer` | Tik studija su instrumentais faile `release/Kompozitoriaus-studija.html` |
 | `npm run portable -- --academy` | Tik akademija su įrašais ir vaizdais faile `release/Natu-akademija.html` |
 
@@ -104,7 +117,7 @@ Atverk terminale nurodytą vietinį adresą. Nereikia prisijungimo, API raktų a
 - `src/instruments.ts`, `Learning.tsx` ir `Viewer.tsx` aprašo instrumentų šeimas, tekstus, apžiūrą ir klausos iššūkius. Skaičiai nuo 0 iki 26 sieja modelius, garso banką, pristatymus ir partijas.
 - `src/music/scores.ts` saugo kūrinių, aranžuočių, tempų, pasaulių ir partijų aprašus. `src/music/bank.ts` ir `sampler.ts` aprašo įrašytus instrumentų garsus, artikuliaciją ir partijų generavimą. `src/music.ts` parengia vienodo ilgio 48 kHz garso buferius ir išlaiko stereo įrašų kanalus. Atskiras partijas valdo stiprintuvai, panoramos mazgai ir bendras „Web Audio“ laikrodis. Ritmo režime paleidžiamos penkios pritarimo partijos. Pataikymas paleidžia pasirinktos partijos atkarpą iki kitos užduoties.
 - `src/rhythm.ts` kuria ritmo sekas iš tikslių partijų natų pradžių, vertina pataikymus ir medalius. `RhythmGame.tsx` piešia perspektyvinę trasą per „Canvas 2D“. Pakeitus natų išdėstymo logiką padidink `chartVersion`, kad rekordai liktų atskirti.
-- `src/carols.ts` susieja skiemenis su melodijos natų pradžiomis. `src/Karaoke.tsx` sinchronizuoja tekstą su MP3 atkūrimo laiku. Aplanke `public/karaoke/` kiekvienai dainai yra įrašai su melodija ir vien su pritarimu. Abu prasideda trimis varpelių dūžiais. Jei pakeisi aranžuotę, įrašus atnaujinsi su `node scripts/render-carols.mjs`. Ši komanda taip pat atkuria baleto garso takelį. Šiam kūrimo žingsniui reikia „Playwright“, „Chromium“ ir „FFmpeg“ su „libmp3lame“.
+- `src/carols.ts` susieja skiemenis su melodijos natų pradžiomis. `src/Karaoke.tsx` sinchronizuoja tekstą su MP3 atkūrimo laiku. Aplanke `public/karaoke/` kiekvienai dainai yra įrašai su melodija ir vien su pritarimu. Abu prasideda trimis varpelių dūžiais. Keturių papildomų dainų aranžuotės saugomos `src/music/christmas.ts`. Jei pakeisi aranžuotę, įrašus atnaujinsi su `node scripts/render-carols.mjs`. Ši komanda taip pat atkuria baleto garso takelį. Šiam kūrimo žingsniui reikia „Playwright“, „Chromium“ ir „FFmpeg“ su „libmp3lame“.
 - `src/Studio.tsx` valdo spektaklį, pamokas ir spėlionę. `src/ballet/score.ts` priskiria judesius 16 muzikos frazių po aštuonis skaičius. `src/ballet/motion.ts` apskaičiuoja pozas, o `mouse.ts` ir `render.ts` piešia sceną. Kai įrenginyje neveikia „WebGL 2“, `canvas.ts` naudoja tas pačias pozas 2D vaizdui.
 - `src/Recording.tsx` rodo atskiro atlikimo įrašą ir jo garsumo grafiką pagal `src/music/waves.json`. Garso failai ir licencijos yra `public/recordings/`. Žaidimo aranžuotes ir jų garso šaltinius aprašo [MUSIC.md](MUSIC.md).
 - `src/useTrack.ts` pasirūpina garso takelio persukimu ir tuomet, kai žiniatinklio serveris nepalaiko dalinių užklausų.
