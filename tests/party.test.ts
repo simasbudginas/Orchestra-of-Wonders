@@ -1,21 +1,49 @@
+import { statSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
-import { guessDeck, mistakeDeck, singers } from '../src/family/partyRounds'
-import { lyrics, carols } from '../src/carols'
+import { guessDeck, guessSongs, mistakeDeck, singers } from '../src/family/partyRounds'
+import { lyrics, carols, countIn } from '../src/carols'
 import waves from '../src/music/waves.json'
 
 const levels = [0, 1, 2, 1] as const
 describe('Family Festival rounds', () => {
-  it('uses two distinct excerpts per player, unique answer choices and playable clip bounds', () => {
-    for (const n of [2, 3, 4]) {
-      const deck = guessDeck(levels.slice(0, n), () => 0.42)
-      expect(deck).toHaveLength(n * 2)
-      expect(new Set(deck.map((r) => r.song.id)).size).toBe(deck.length)
-      deck.forEach((r, i) => {
-        expect(new Set(r.choices).size).toBe(levels[i % n] + 2)
-        expect(r.choices[r.answer]).toBe(r.song)
-        expect(r.start + r.seconds).toBeLessThan(waves[r.song.id as keyof typeof waves].duration)
-      })
+  it('uses 25 individual tunes in both languages and keeps every picture and recording playable', () => {
+    expect(guessSongs).toHaveLength(25)
+    for (const lang of [0, 1] as const) {
+      expect(new Set(guessSongs.map((song) => song.title[lang])).size).toBe(guessSongs.length)
     }
+    for (const song of guessSongs) {
+      expect(statSync('public/worlds/' + song.art + '.webp').size).toBeGreaterThan(5000)
+      if (song.kind === 'melody') {
+        expect((song.score.total * 60) / song.score.bpm).toBeGreaterThan(7)
+        continue
+      }
+      expect(statSync('public' + song.file).size).toBeGreaterThan(100000)
+      const carol = carols.find((c) => c.id === song.id)
+      const length =
+        song.id in waves ? waves[song.id as keyof typeof waves].duration : carol!.duration + countIn(carol!)
+      expect(song.start).toBeGreaterThanOrEqual(0)
+      expect(song.start + 7).toBeLessThan(length)
+    }
+  })
+  it('uses two distinct excerpts per player or four in solo, with unique choices at each difficulty', () => {
+    for (const collection of [0, 1, 2])
+      for (const n of [1, 2, 3, 4]) {
+        const deck = guessDeck(levels.slice(0, n), () => 0.42, collection)
+        const rounds = n === 1 ? 4 : 2
+        expect(deck).toHaveLength(n * rounds)
+        expect(new Set(deck.map((r) => r.song.id)).size).toBe(deck.length)
+        deck.forEach((r, i) => {
+          expect(new Set(r.choices).size).toBe(levels[i % n] + 2)
+          expect(r.choices[r.answer]).toBe(r.song)
+          expect(r.seconds).toBe([7, 5, 3][levels[i % n]])
+          expect(r.choices.every((c) => c.kind === r.song.kind)).toBe(true)
+          expect([25, 4, 26, 5]).toContain(r.instrument)
+        })
+        for (let player = 0; player < n; player++) {
+          const recordings = deck.filter((r, i) => i % n === player && r.song.kind === 'recording')
+          expect(recordings.length).toBe([rounds / 2, rounds, 0][collection])
+        }
+      }
   })
   it('changes precisely one note in one answer and keeps the reference intact', () => {
     for (const rand of [0, 0.5, 0.999]) {

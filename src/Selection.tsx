@@ -3,6 +3,7 @@ import { asset } from './assets.ts'
 import { useEffect, useRef } from 'react'
 import {
   ArrowLeft,
+  ChevronLeft,
   ChevronRight,
   Clock,
   Drum,
@@ -16,6 +17,8 @@ import {
   Wand2,
 } from 'lucide-react'
 import { songs } from './music'
+import { AcademySound } from './academy/sound'
+import './selection.css'
 import { instruments } from './instruments'
 import { type Result, type Difficulty } from './rhythm'
 import { scoreKey } from './save'
@@ -41,9 +44,38 @@ export function Selection({
   const { lang: l } = s
   const { index, id, difficulty, rhythm } = choice
   const song = songs[index]
+  const preview = useRef<AcademySound>(undefined)
+  useEffect(
+    () => () => {
+      preview.current?.dispose()
+      preview.current = undefined
+    },
+    [],
+  )
+  useEffect(() => {
+    preview.current?.options(s)
+    if (overlay) preview.current?.stop()
+  }, [s, overlay])
+  function chooseSong(index: number) {
+    preview.current?.stop()
+    setChoice({ ...choice, index, id: songs[index].parts[0].id })
+  }
+  function chooseInstrument(part: (typeof song.parts)[number]) {
+    if (!rhythm) return open(part.id)
+    setChoice({ ...choice, id: part.id })
+    if (!s.volume || s.mute) return
+    const sound = (preview.current ??= new AcademySound())
+    sound.options(s)
+    sound.stop()
+    sound.note(part.notes[0].pitch, part.id, 0.72)
+  }
+  const swipe = useRef<number>(undefined)
+  function step(direction: number) {
+    chooseSong((index + direction + songs.length) % songs.length)
+  }
   const current = useRef<HTMLButtonElement>(null)
   useEffect(() => {
-    current.current?.scrollIntoView({ block: 'nearest' })
+    current.current?.scrollIntoView({ block: 'nearest', inline: 'nearest' })
   }, [index])
   const best = p.scores[scoreKey(song.id, id, difficulty)]
   return (
@@ -64,13 +96,40 @@ export function Selection({
             <ListMusic />
             {t('Pasirink kūrinį', 'Choose a song')}
           </h2>
-          <div className="songlist">
+          <IconButton
+            className="pick-step"
+            title={t('Ankstesnis kūrinys', 'Previous song')}
+            onClick={() => step(-1)}
+          >
+            <ChevronLeft />
+          </IconButton>
+          <div
+            className="songlist"
+            role="group"
+            aria-label={t('Pasirink kūrinį', 'Choose a song')}
+            onPointerDown={(e) => {
+              swipe.current =
+                e.isPrimary && matchMedia('(max-width:680px) and (orientation:portrait)').matches
+                  ? e.clientX
+                  : undefined
+            }}
+            onPointerCancel={() => {
+              swipe.current = undefined
+            }}
+            onPointerUp={(e) => {
+              const start = swipe.current
+              swipe.current = undefined
+              if (start !== undefined && Math.abs(e.clientX - start) > 34) step(e.clientX < start ? 1 : -1)
+            }}
+          >
             {songs.map((item, i) => (
               <button
                 key={item.id}
                 aria-pressed={i === index}
                 ref={i === index ? current : null}
-                onClick={() => setChoice({ ...choice, index: i, id: item.parts[0].id })}
+                onClick={() => {
+                  if (i !== index) chooseSong(i)
+                }}
               >
                 <img src={picture(item.id)} alt="" />
                 <span>
@@ -84,6 +143,9 @@ export function Selection({
               </button>
             ))}
           </div>
+          <IconButton className="pick-step" title={t('Kitas kūrinys', 'Next song')} onClick={() => step(1)}>
+            <ChevronRight />
+          </IconButton>
         </section>
         <section className="sheet detail">
           <div
@@ -117,12 +179,10 @@ export function Selection({
                 <button
                   key={part.id}
                   aria-pressed={rhythm && id === part.id}
-                  onClick={() => {
-                    if (rhythm) setChoice({ ...choice, id: part.id })
-                    else open(part.id)
-                  }}
+                  onClick={() => chooseInstrument(part)}
                 >
-                  {instruments[part.id].name[l]}
+                  <img src={asset('/thumbs/' + part.id + '.webp')} alt="" />
+                  <span>{instruments[part.id].name[l]}</span>
                 </button>
               ))}
             </div>
@@ -135,6 +195,9 @@ export function Selection({
                   select={(difficulty) => setChoice({ ...choice, difficulty })}
                 />
                 <div className="info-line">
+                  <div className="pick-tap">
+                    {t('Paliesk, kai ženklai sutaps.', 'Tap when the shapes match.')}
+                  </div>
                   <div className="row">
                     {s.keys[difficulty].map((k) => (
                       <kbd key={k}>{k}</kbd>
@@ -169,7 +232,10 @@ export function Selection({
                     'Tavo instrumentas suskambės tik pataikius į natą.',
                     'Your instrument plays only when you hit a note.',
                   )
-                : t('Scenoje valdysi šešias instrumentų partijas.', 'Control six instrumental parts on stage.')}
+                : t(
+                    'Scenoje valdysi šešias instrumentų partijas.',
+                    'Control six instrumental parts on stage.',
+                  )}
             </small>
           </div>
         </section>

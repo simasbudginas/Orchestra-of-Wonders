@@ -19,6 +19,7 @@ import type { AcademySound } from './sound'
 import './finale.css'
 
 type Props = {
+  continuePath?: () => void
   sound: AcademySound
   onComplete: (stars: number, song: number) => void
   best: (song: number) => number
@@ -56,7 +57,7 @@ function accompany(sound: AcademySound, cue: Cue, unit: number, delay = 0) {
   }
 }
 
-export default function Finale({ sound, onAttempt, onComplete, blocked, best }: Props) {
+export default function Finale({ continuePath, sound, onAttempt, onComplete, blocked, best }: Props) {
   const { s, t } = useGame()
   const [song, choose] = useState(0)
   const [mode, setMode] = useState<0 | 1 | 2>(0)
@@ -324,15 +325,21 @@ export default function Finale({ sound, onAttempt, onComplete, blocked, best }: 
         highlight={demo || view.hit ? current.pitch : undefined}
       />
       <div className="ak-finale-actions">
-        {!playing && (
-          <button
-            className="btn"
-            disabled={loading || blocked}
-            onClick={() => (demo ? reset() : start(true))}
-          >
-            {demo ? <Square size={17} /> : <Headphones size={19} />}
-            {demo ? t('Stabdyti', 'Stop') : t('Paklausyti', 'Listen')}
+        {done && stars > 0 && continuePath ? (
+          <button className="btn" onClick={continuePath}>
+            {t('Mano kelias', 'My journey')}
           </button>
+        ) : (
+          !playing && (
+            <button
+              className="btn"
+              disabled={loading || blocked}
+              onClick={() => (demo ? reset() : start(true))}
+            >
+              {demo ? <Square size={17} /> : <Headphones size={19} />}
+              {demo ? t('Stabdyti', 'Stop') : t('Paklausyti', 'Listen')}
+            </button>
+          )
         )}
         {!demo && (
           <button

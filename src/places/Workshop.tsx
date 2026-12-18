@@ -49,7 +49,7 @@ function newBoard(index: number): Board {
   return { phase: 'repair', notes, focus: notes.findIndex((n, i) => n !== ideal[i]), progress: 0 }
 }
 
-export default function Workshop({ blocked, onComplete }: ActivityProps) {
+export default function Workshop({ blocked, onComplete, continuePath }: ActivityProps) {
   const { s, t, musician, set } = useGame()
   const storage = personal('lyres', musician)
   const [stamps, stamp] = useState(() => read(storage, { completed: [] as number[] }).completed)
@@ -514,11 +514,18 @@ export default function Workshop({ blocked, onComplete }: ActivityProps) {
                   <RotateCcw />
                   {t('Iš naujo', 'Restart')}
                 </button>
-                {next >= 0 && (
-                  <button onClick={() => open(next)}>
-                    {t('Kitas užsakymas', 'Next order')}
+                {continuePath ? (
+                  <button onClick={continuePath}>
+                    {t('Mano kelias', 'My journey')}
                     <ArrowRight />
                   </button>
+                ) : (
+                  next >= 0 && (
+                    <button onClick={() => open(next)}>
+                      {t('Kitas užsakymas', 'Next order')}
+                      <ArrowRight />
+                    </button>
+                  )
                 )}
               </div>
             </>

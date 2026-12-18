@@ -1,0 +1,399 @@
+/* Each instrument has the same picture in the choice and the 2D stage. */
+.select-screen .chips button {
+  gap: 4px;
+  padding-block: 4px;
+}
+.select-screen .chips img {
+  width: clamp(28px, 3vw, 38px);
+  height: 34px;
+  object-fit: contain;
+  filter: drop-shadow(0 1px 2px #170f34ad);
+}
+.select-screen .chips span {
+  min-width: 0;
+}
+.select-screen .pick-step,
+.select-screen .pick-tap {
+  display: none;
+}
+@media (pointer: coarse) {
+  .select-screen .info-line .row {
+    display: none;
+  }
+  .select-screen .pick-tap {
+    display: block;
+    color: #ffedc5;
+    font-size: 14px;
+  }
+}
+@media (max-width: 980px), (max-height: 765px) {
+  .select-screen .chips button {
+    font-size: 14px;
+  }
+  .select-screen .config {
+    gap: 10px;
+    padding: 12px;
+  }
+  .select-screen .banner {
+    min-height: 110px;
+    padding: 12px;
+  }
+  .select-screen .banner h2 {
+    font-size: 23px;
+  }
+  .select-screen .actions {
+    gap: 9px;
+    flex-wrap: nowrap;
+  }
+  .select-screen .actions .btn {
+    font-size: 16px;
+    padding: 8px;
+    min-height: 46px;
+  }
+  .select-screen .config h3 {
+    font-size: 20px;
+  }
+  .select-screen .tabs button {
+    padding-inline: 6px;
+    min-height: 38px;
+  }
+  .select-screen .demo {
+    display: none;
+  }
+  .select-screen .recording {
+    padding: 9px 11px 6px;
+  }
+  .select-screen .record-toggle {
+    padding: 0;
+    gap: 10px;
+  }
+  .select-screen .record-toggle small {
+    font-size: 12px;
+  }
+  .select-screen .recording > svg {
+    display: none;
+  }
+  .select-screen .record-track {
+    margin-top: 4px;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  main.select-screen {
+    width: min(96vw, 520px);
+    padding: 10px 0 12px;
+    gap: 13px;
+  }
+  .select-screen .songbook {
+    gap: 12px;
+    min-height: 0;
+  }
+  .select-screen .playlist {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 5px;
+    padding: 6px;
+  }
+  .select-screen .pick-step {
+    display: flex;
+    width: 44px;
+  }
+  .select-screen .playlist h2 {
+    display: none;
+  }
+  .select-screen .songlist {
+    margin: 0;
+    padding: 0;
+    scroll-padding: 0;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .select-screen .songlist::-webkit-scrollbar {
+    display: none;
+  }
+  .select-screen .songlist button {
+    min-width: 100%;
+    padding: 5px 7px;
+    gap: 10px;
+    scroll-snap-align: start;
+  }
+  .select-screen .songlist small {
+    font-size: 12px;
+  }
+  .select-screen .songlist b {
+    font-size: 16px;
+  }
+  .select-screen .songlist button img {
+    width: 26vw;
+    max-width: 86px;
+    height: 7.3dvh;
+    max-height: 68px;
+  }
+  .select-screen .banner {
+    min-height: clamp(90px, 18dvh, 185px);
+  }
+  .select-screen .chips button {
+    min-height: 46px;
+    justify-content: flex-start;
+    padding-inline: 6px;
+  }
+  .select-screen .chips img {
+    width: 35px;
+  }
+  .select-screen .banner .row {
+    font-size: 14px;
+    gap: 8px;
+  }
+  .select-screen .detail {
+    overflow: hidden;
+  }
+  .select-screen .info-line {
+    font-size: 13px;
+  }
+  .select-screen .actions .btn {
+    min-height: 48px;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) and (max-height: 720px) {
+  main.select-screen {
+    gap: 8px;
+    padding: 6px 0 10px;
+  }
+  .select-screen .songbook {
+    gap: 9px;
+  }
+  .select-screen .config {
+    padding: 8px 9px 10px;
+    gap: 8px;
+  }
+  .select-screen .banner {
+    min-height: 64px;
+    padding: 8px;
+  }
+  .select-screen .banner > span {
+    display: none;
+  }
+  .select-screen .banner h2 {
+    margin-top: 0;
+    font-size: 20px;
+  }
+  .select-screen .chips {
+    gap: 5px;
+  }
+  .select-screen .chips button {
+    min-height: 42px;
+  }
+  .select-screen .chips img {
+    height: 30px;
+  }
+  .select-screen .actions .btn {
+    font-size: 15px;
+    min-height: 44px;
+  }
+  .select-screen .config h3 {
+    font-size: 18px;
+  }
+  .select-screen .tabs button {
+    font-size: 14px;
+    min-height: 35px;
+  }
+  .select-screen .recording {
+    padding: 5px 7px;
+  }
+  .select-screen .record-track {
+    margin-top: 0;
+  }
+}
+@media (max-width: 355px) {
+  .select-screen .select-bar h1 {
+    font-size: 19px;
+  }
+  .select-screen .chips button {
+    padding-inline: 3px;
+  }
+  .select-screen .chips img {
+    width: 27px;
+  }
+}
+@media (max-height: 600px) and (orientation: landscape) {
+  main.select-screen {
+    width: min(97vw, 1060px);
+    min-height: 0;
+    display: grid;
+    grid-template-columns: 36% minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px;
+    padding: 6px 0 10px;
+  }
+  .select-screen .songbook {
+    display: contents;
+  }
+  .select-screen .select-bar {
+    grid-area: 1/1;
+  }
+  .select-screen .select-bar .round {
+    width: 38px;
+  }
+  .select-screen .select-bar h1 {
+    font-size: clamp(16px, 2.4vw, 25px);
+  }
+  .select-screen .select-bar .row > .round:first-child {
+    display: none;
+  }
+  .select-screen .playlist {
+    grid-area: 2/1;
+  }
+  .select-screen .detail {
+    grid-area: 1/2/3/3;
+  }
+  .select-screen .playlist h2 {
+    font-size: 17px;
+    padding: 8px 12px;
+  }
+  .select-screen .songlist {
+    display: block;
+    padding: 0 6px 6px;
+    margin: 0;
+  }
+  .select-screen .songlist button {
+    min-width: 0;
+    grid-template-columns: auto 1fr;
+  }
+  .select-screen .songlist button img {
+    width: 52px;
+    height: 42px;
+  }
+  .select-screen .songlist button > svg,
+  .select-screen .songlist button > small {
+    display: none;
+  }
+  .select-screen .songlist b {
+    font-size: 14px;
+  }
+  .select-screen .songlist small {
+    font-size: 12px;
+  }
+  .select-screen .chips {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 5px;
+  }
+  .select-screen .chips button {
+    font-size: 13px;
+    padding: 3px;
+    min-height: 42px;
+  }
+  .select-screen .chips button img {
+    height: 32px;
+    width: 26px;
+  }
+  .select-screen .banner {
+    min-height: 50px;
+    padding: 7px 12px;
+    flex-direction: row;
+    align-items: end;
+  }
+  .select-screen .banner h2 {
+    margin-top: 0;
+    font-size: 18px;
+  }
+  .select-screen .banner > span {
+    display: none;
+  }
+  .select-screen .banner .row {
+    font-size: 13px;
+  }
+  .select-screen .config {
+    gap: 7px;
+    padding: 6px 10px 10px;
+  }
+  .select-screen .config h3 {
+    font-size: 17px;
+  }
+  .select-screen .recording {
+    padding: 6px 10px;
+  }
+  .select-screen .record-track {
+    margin-top: 0;
+  }
+  .select-screen .record-toggle b {
+    font-size: 16px;
+  }
+  .select-screen .tabs {
+    padding: 3px;
+  }
+  .select-screen .tabs button {
+    font-size: 14px;
+    padding-block: 4px;
+  }
+}
+@media (max-height: 360px) and (orientation: landscape) {
+  .select-screen .config {
+    gap: 5px;
+  }
+  .select-screen .banner h2 {
+    display: none;
+  }
+  .select-screen .banner {
+    min-height: 32px;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  .select-screen .songlist {
+    touch-action: pan-y pinch-zoom;
+    overflow: hidden;
+  }
+  .select-screen .songlist button[aria-pressed='false'] {
+    display: none;
+  }
+  .select-screen .songlist button {
+    gap: 7px;
+    grid-template-columns: auto minmax(0, 1fr);
+    touch-action: pan-y pinch-zoom;
+  }
+  .select-screen .songlist button img {
+    width: min(17vw, 80px);
+  }
+  .select-screen .songlist button span {
+    min-width: 0;
+    line-height: 1.13;
+  }
+  .select-screen .songlist button small {
+    display: block;
+  }
+  .select-screen .songlist button > small {
+    display: none;
+  }
+  .select-screen .songlist b {
+    font-size: clamp(14px, 4.1vw, 17px);
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) and (max-height: 720px) {
+  .select-screen .songlist button img {
+    display: none;
+  }
+  .select-screen .songlist button {
+    grid-template-columns: 1fr;
+    text-align: center;
+    min-height: 55px;
+  }
+  .select-screen .banner h2 {
+    display: none;
+  }
+  .select-screen .banner {
+    min-height: 50px;
+    justify-content: end;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  main.select-screen {
+    justify-content: center;
+  }
+  .select-screen .songlist {
+    scroll-snap-type: none;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) and (min-height: 730px) {
+  .select-screen .banner {
+    min-height: clamp(125px, calc(100dvh - 550px), 260px);
+  }
+}

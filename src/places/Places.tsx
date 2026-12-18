@@ -8,7 +8,11 @@ import Workshop from './Workshop'
 import Lake from './Lake'
 import './places.css'
 
-export type ActivityProps = { blocked: boolean; onComplete: (task?: string) => void }
+export type ActivityProps = {
+  continuePath?: () => void
+  blocked: boolean
+  onComplete: (task?: string) => void
+}
 const stops = {
   lake: { title: ['Mėnulio ežeras', 'Moon Lake'], image: 'night', Activity: Lake },
   workshop: { title: ['Lapino dirbtuvės', 'Fox’s Workshop'], image: 'workshop', Activity: Workshop },
@@ -16,7 +20,7 @@ const stops = {
 }
 type Props = ActivityProps & { place: keyof typeof stops; home: () => void }
 
-export default function Places({ place, home, blocked, onComplete }: Props) {
+export default function Places({ place, home, blocked, onComplete, continuePath }: Props) {
   const { s, t } = useGame()
   const { title, image, Activity } = stops[place]
   const [prize, mark] = useState(false)
@@ -45,7 +49,7 @@ export default function Places({ place, home, blocked, onComplete }: Props) {
     >
       <header>
         <div className="row">
-          <IconButton title={t('Grįžti į žemėlapį', 'Back to map')} onClick={home}>
+          <IconButton title={t('Grįžti', 'Back')} onClick={home}>
             <ArrowLeft />
           </IconButton>
           {prize && (
@@ -62,7 +66,7 @@ export default function Places({ place, home, blocked, onComplete }: Props) {
           <SettingsButton />
         </div>
       </header>
-      <Activity blocked={blocked} onComplete={done} />
+      <Activity continuePath={continuePath} blocked={blocked} onComplete={done} />
     </main>
   )
 }

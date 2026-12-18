@@ -308,3 +308,54 @@
     display: none;
   }
 }
+.rg-pads button svg {
+  display: none;
+}
+@media (pointer: coarse) {
+  .rg-pads button span {
+    display: none;
+  }
+  .rg-pads button svg {
+    display: block;
+    margin: auto;
+    width: min(8vw, 5dvh);
+    height: auto;
+    stroke-width: 1.5;
+  }
+  .rg-pads button {
+    width: auto;
+    flex: 1;
+    margin-inline: 4px;
+  }
+  /* The whole socket, including its outer rim, accepts a hit. Neighbouring
+    touch regions meet without overlapping, even in the five-lane game. */
+  .rg-pads button::before {
+    inset: -170% -5px -55%;
+  }
+  .rg-pads {
+    width: min(90vw, 92dvh, 940px);
+  }
+  .rg-timer button {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (pointer: coarse) and (max-height: 450px) {
+  .rg-timer button {
+    width: 36px;
+    height: 36px;
+  }
+  .rg-hud {
+    height: 14%;
+  }
+  .rg-feedback {
+    top: 14.5%;
+  }
+  .rg-pads {
+    top: 86%;
+    height: 10%;
+  }
+  .rg-pads button::before {
+    inset: -130% -5px -40%;
+  }
+}

@@ -2,20 +2,25 @@ import { useState } from 'react'
 import { ArrowLeft, Check, Pencil, UserRoundPlus } from 'lucide-react'
 import { Modal, useGame } from '../ui'
 import { starCount, type Player } from './players'
+import Guide from './Guide'
+import { journey, route } from './path'
 import Avatar from './Avatar'
 import './profiles.css'
 
 type Props = {
+  anonymous: boolean
   players: Player[]
   active: string
   choose: (id: string) => void
   edit: (name: string, avatar: number, id?: string) => void
 }
-export default function Profiles({ players, active, choose, edit }: Props) {
+export default function Profiles({ anonymous, players, active, choose, edit }: Props) {
   const { t } = useGame()
-  const [selected, select] = useState<string>()
+  const [selected, select] = useState<string | undefined>(() =>
+    anonymous && players.length === 1 ? active : undefined,
+  )
   const [name, rename] = useState('')
-  const [avatar, setAvatar] = useState(0)
+  const [avatar, setAvatar] = useState(players.find((p) => p.id === active)?.avatar ?? 0)
   const labels = [
     t('Lapinas', 'Fox'),
     t('Kiškis', 'Rabbit'),
@@ -23,12 +28,15 @@ export default function Profiles({ players, active, choose, edit }: Props) {
     t('Pelytė', 'Mouse'),
     t('Pelėda', 'Owl'),
   ]
-  const conflict = players.some(
-    (p) => p.id !== selected && p.name.toLowerCase() === name.trim().toLowerCase(),
-  )
+  const taken = (value: string) =>
+    players.some((p) => p.id !== selected && p.name.toLowerCase() === value.toLowerCase())
+  let suggestion = labels[avatar]
+  for (let n = 2; taken(suggestion); n++) suggestion = labels[avatar] + ' ' + n
+  const nickname = name.trim() || suggestion
+  const conflict = taken(nickname)
   function begin(p?: Player) {
     select(p?.id || '')
-    rename(p?.name || '')
+    rename(anonymous && p?.id === active ? '' : p?.name || '')
     setAvatar(p?.avatar ?? players.length % 5)
   }
   return (
@@ -55,7 +63,12 @@ export default function Profiles({ players, active, choose, edit }: Props) {
                 <span>
                   <Avatar avatar={p.avatar} />
                 </span>
-                <strong>{p.name}</strong>
+                <strong>
+                  {p.name}
+                  <small>
+                    {t('Mano kelias', 'My journey')} · {journey(p).count}/{route.length}
+                  </small>
+                </strong>
                 {active === p.id && <Check size={18} />}
                 <b>★ {starCount(p)}</b>
               </button>
@@ -80,22 +93,13 @@ export default function Profiles({ players, active, choose, edit }: Props) {
           className="musicians"
           onSubmit={(event) => {
             event.preventDefault()
-            if (!conflict && name.trim()) edit(name.trim(), avatar, selected || undefined)
+            if (!conflict) edit(nickname, avatar, selected || undefined)
           }}
         >
-          <label>
-            {t('Slapyvardis', 'Nickname')}
-            <input
-              autoFocus
-              required
-              value={name}
-              onChange={(e) => rename(e.target.value)}
-              maxLength={18}
-              autoComplete="off"
-              placeholder={t('Įrašyk vardą', 'Type a name')}
-            />
-          </label>
-          {conflict && <span role="alert">{t('Šis vardas jau užimtas.', 'That name is taken.')}</span>}
+          <div className="row-center">
+            <p>{t('Pasirink draugą', 'Pick a friend')}</p>
+            <Guide voice="profile" />
+          </div>
           <div className="musician-portraits">
             {labels.map((label, i) => (
               <button
@@ -109,12 +113,29 @@ export default function Profiles({ players, active, choose, edit }: Props) {
               </button>
             ))}
           </div>
+          <label>
+            {t('Vardas (nebūtina)', 'Nickname (optional)')}
+            <input
+              value={name}
+              onChange={(e) => rename(e.target.value)}
+              maxLength={18}
+              autoComplete="off"
+              placeholder={suggestion}
+            />
+          </label>
+          {conflict && <span role="alert">{t('Šis vardas jau užimtas.', 'That name is taken.')}</span>}
+          <small>
+            {t(
+              'Žvaigždutės ir pažanga lieka šioje naršyklėje.',
+              'Your stars and progress stay in this browser.',
+            )}
+          </small>
           <div className="row-center">
             <button className="btn" type="button" onClick={() => select(undefined)}>
               <ArrowLeft />
               {t('Atgal', 'Back')}
             </button>
-            <button className="btn primary" disabled={!name.trim() || conflict}>
+            <button className="btn primary" disabled={conflict}>
               <Check />
               {t('Išsaugoti', 'Save')}
             </button>

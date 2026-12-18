@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react'
 import {
+  Home,
   BookOpen,
   Check,
   ChevronLeft,
   ChevronRight,
-  CircleHelp,
   CloudRain,
   CloudSun,
   Compass,
@@ -40,12 +40,13 @@ import './world.css'
 type Props = {
   player: Player & { stars: number }
   visit: (id: Place, pieceId?: string) => void
+  front: () => void
   classic: () => void
   blocked: boolean
 }
 type Dialog = 'weather' | 'missions' | 'secret' | 'index'
 const hiddenNotes = [
-  [6.8, 16, 'Med medžiais prie bibliotekos', 'Among the trees by the library'],
+  [6.8, 16, 'Tarp medžių prie bibliotekos', 'Among the trees by the library'],
   [34, 15, 'Kairėje pilies pusėje', 'To the left of the castle'],
   [96, 12, 'Šalia eglučių', 'Beside the Christmas trees'],
   [26, 44, 'Prie malūno krioklio', 'At the waterfall by the mill'],
@@ -68,7 +69,7 @@ function startingWeather() {
   return { ...choice, season: seasons[choice.season] ? choice.season : 1 }
 }
 const percent = (value: number) => value + '%'
-export default function World({ player, visit, classic, blocked }: Props) {
+export default function World({ player, visit, classic, front, blocked }: Props) {
   const { t, s, open, reward } = useGame()
   const [modal, show] = useState<Dialog>()
   const [weather, setWeather] = useState(startingWeather)
@@ -341,9 +342,9 @@ export default function World({ player, visit, classic, blocked }: Props) {
           <Trophy />
           {t('Pasiekimai', 'Achievements')}
         </button>
-        <button onClick={() => open('help')}>
-          <CircleHelp />
-          {t('Pagalba', 'Help')}
+        <button onClick={front}>
+          <Home />
+          {t('Pradžia', 'Home')}
         </button>
       </nav>
       {modal === 'index' && (

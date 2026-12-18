@@ -2,11 +2,32 @@
 
 Lietuviškas ir angliškas naršyklinis muzikos žaidimas. Vienuolika vietų jungia interaktyvus žemėlapis. Žaidimą galima tyrinėti pele ar lietimu. Ritmo užduotims ir šeimos duetui patogiausia naudoti klaviatūrą. Žaidime yra 10 orkestrinių aranžuočių, po šešias atskirai valdomas partijas, 27 instrumentai ir 180 ritmo sekų. Šešias kalėdines dainas galima dainuoti abiem kalbomis. Šokių studijoje trys pelytės atlieka baletą ir kviečia susipažinti su devyniais judesiais. Natų akademijoje šešios veiklos padeda susieti garsus, klavišus ir natų rašybą. Visas pamokas galima rinktis iš karto.
 
-## Septintoji versija
+## Aštuntoji versija
 
-Padėk kiškiui perplaukti Mėnulio ežerą, sutaisyk keturias lyras naujose Lapino dirbtuvėse ir surenk šeimos koncertą. „Ritmo mūšyje“ galima perduoti ritmą be ratų limito. „Šeimos duete“ dabar yra šeši kūriniai, o abiejuose karaokės režimuose – šešios dainos. Atnaujintos antraštės taisyklingai rodo lietuviškas raides Ū ir ū.
+**[Atsisiųsti žaidimą (ZIP, 100 MB)](https://github.com/simasbudginas/Orchestra-of-Wonders/blob/zaidimas-8/Stebuklu-orkestras-8.zip?raw=true)** · [Žaidimo specifikacija ir patikros planas](docs/ZAIDIMAS-8.md) · [Pasakojimų įgarsinimas](docs/voices.md)
 
-Visą žaidimą viename HTML faile paruošia `npm run portable`. Jei nori tik kalėdinių dainų, vykdyk `npm run portable -- --karaoke`. Žemiau rasi [paleidimo instrukcijas](#kaip-žaisti).
+- Paliesk „Mano profilis“, pasirink gyvūnėlį ir išsaugok. Vardo rašyti nebūtina. Pradėti galima ir iš karto.
+- „Mano kelias“ veda nuo septynių skambančių gėlių iki koncerto. Spausk „Paaiškink“, jei nori išgirsti, ką veikti. Palietęs „Mano kelias“ matysi visus aštuonis žingsnius.
+- Skiltyje „Vienam“ rinkis „Žaisk“, „Mokykis“, „Kurk“ arba „Scena“. Skiltyje „Su šeima“ susėskite prie vieno įrenginio. Galite kartu groti, dainuoti, kurti arba žaisti paeiliui.
+- „Ritmo aide“ išsirink vieną iš keturių instrumentų porų. Pasiklausyk ir užpildyk 4 arba 8 langelius. Norėdamas didesnio iššūkio sukeisk garsus arba atkurk ritmą nuo galo. Užuominą gali įjungti pats.
+- „Atspėk kūrinį“ siūlo 25 melodijas. Mažajame koncerte ir šeimos duete yra po 14 kūrinių. „Istorijose“ galima išgirsti šešis pasakojimus su animacija ir muzika lietuviškai arba angliškai.
+
+### Žaidimas telefonu
+
+Interneto versijoje garsai ir vaizdai įkeliami pagal poreikį. Paruošti failai yra [gh-pages šakoje](https://github.com/simasbudginas/Orchestra-of-Wonders/tree/gh-pages). Šaka pati svetainės neįjungia.
+
+Jei norite skelbti žaidimą ir paskyros planas leidžia naudoti „Pages“ privačioje saugykloje, savininkas gali atverti [Settings → Pages](https://github.com/simasbudginas/Orchestra-of-Wonders/settings/pages). Prieš įjungdami patikrinkite matomumą ir turinio licencijas. „Pages“ svetainė gali būti vieša net tada, kai saugykla privati.
+
+1. Skiltyje „Build and deployment“ rinkitės „Deploy from a branch“.
+2. Nurodykite šaką `gh-pages`, aplanką `/ (root)` ir išsaugokite.
+3. Pasibaigus diegimui telefone atverkite nuorodą „Visit site“. Jei naršyklė leidžia, įtraukite nuorodą į pagrindinį ekraną.
+
+Atnaujinant svetainę reikia perkelti naują `npm run build` sukurto `dist/` turinį į šakos šaknį. Palikite `.nojekyll` failą. Norint žaisti be interneto kompiuteryje, vieną HTML failą paruošia `npm run portable`.
+
+### Ankstesnė septintoji versija
+
+- [7 versijos žaidimas](https://github.com/simasbudginas/Orchestra-of-Wonders/blob/zaidimas-7/Stebuklu-orkestras-7.zip?raw=true)
+- [Atskira kalėdinė karaokė](https://github.com/simasbudginas/Orchestra-of-Wonders/blob/karaoke-7/Kaledine-karaoke-7.zip?raw=true)
 
 ### Ankstesnė šeštoji versija
 
@@ -23,11 +44,11 @@ Prisijunk prie „GitHub“ paskyros, turinčios prieigą prie šios privačios 
 
 ## Kaip žaisti
 
-Jei turi vieno failo leidimą **Stebuklu-orkestras-7.html**, išsaugok jį kompiuteryje ir atidaryk šiuolaikinėje naršyklėje. Visi vaizdai, garsai, balsai ir programos kodas įtraukti į šį failą. Jei organizacijos naršyklė draudžia vietinius HTML failus, žaidimą galima paleisti iš projekto per HTTP.
+Jei turi vieno failo leidimą **Stebuklu-orkestras-8.html**, išsaugok jį kompiuteryje ir atidaryk šiuolaikinėje naršyklėje. Visi vaizdai, garsai, balsai ir programos kodas įtraukti į šį failą. Jei organizacijos naršyklė draudžia vietinius HTML failus, žaidimą galima paleisti iš projekto per HTTP.
 
 ### Muzikos pasaulis
 
-Pasirink pastatą žemėlapyje. Telefone brauk į šonus arba spausk „Visos vietos“. Čia rasi ir klasikinį meniu. Viršuje galima pasirinkti metų laiką, orą ir dieną arba naktį. Režimas „Pagal laikrodį“ rodo naktį nuo 20 iki 6 valandos pagal įrenginio laiką.
+Pradžios ekrane spausk „Žemėlapis“ ir pasirink pastatą. Telefone brauk į šonus arba spausk „Visos vietos“. Čia rasi ir klasikinį meniu. Viršuje galima pasirinkti metų laiką, orą ir dieną arba naktį. Režimas „Pagal laikrodį“ rodo naktį nuo 20 iki 6 valandos pagal įrenginio laiką.
 
 - **Muzikantai.** Spausk portretą viršuje ir susikurk profilį. Kiekvienas muzikantas turi savo žvaigždutes, namus, kūrinius, rekordus ir Natų akademijos pažangą. Jei žaidei ankstesnę versiją tuo pačiu adresu toje pačioje naršyklėje, ankstesnė pažanga priskiriama pirmajam muzikantui. Skirtingų atsisiųstų HTML failų duomenys gali būti saugomi atskirai.
 - **Paslėptos natos.** Surink septynias auksines natas. Už kiekvieną pirmą kartą gausi žvaigždutę. Mygtukas „Paslėptos natos“ parodys užuominą, o surinkus visas natas atvers slaptą melodiją. Stebėk šviečiančius klavišus ir pamėgink ją pakartoti. Spausk „Keisti melodiją studijoje“, jei nori sukurti savo versiją arba atsisiųsti natas.
@@ -42,7 +63,7 @@ Pasirink pastatą žemėlapyje. Telefone brauk į šonus arba spausk „Visos vi
 ### Šeimos koncertas
 
 - **Ritmo mūšis.** Pasirinkite 1, 3, 5 ar 10 ratų arba ∞. Pirmas žaidėjas sukuria ritmą langeliuose arba po įskaičiavimo muša jį klavišais A ir D. Kitas atidžiai klausosi, atkartoja ir tuomet gali pakeisti ritmą bei perduoti jį toliau. Už tikslų dūžį kitu būgnu skiriama pusė taškų. Ratui pasibaigus galima perklausyti visų sukurtus ritmus. Kiekvieną ratą visi po kartą kuria ir atkartoja.
-- **Šeimos duetas.** Pasirinkite vieną iš šešių melodijų. Režimas „Neskubant“ palaukia, kol visi pagros savo natas. Režime „Pagal tempą“ pasirinkite greitį ir žaiskite su metronomu. Keiskitės partijomis ir perklausykite savo atlikimą. Galite groti liečiamaisiais klavišais arba atskiromis klaviatūros eilėmis.
+- **Šeimos duetas.** Pasirinkite vieną iš 14 melodijų. Režimas „Neskubant“ palaukia, kol visi pagros savo natas. Režime „Pagal tempą“ pasirinkite greitį ir žaiskite su metronomu. Keiskitės partijomis ir perklausykite savo atlikimą. Galite groti liečiamaisiais klavišais arba atskiromis klaviatūros eilėmis.
 - **Šeimos karaokė.** Pasirinkite dainą ir dainuokite paeiliui arba poromis. Virš eilutės matysite, kieno eilė dainuoti, o apačioje – kas dainuos toliau. Užbaigus dainą kiekvienas gauna 200 taškų.
 
 ### Koncertai, ritmas, dainos ir šokiai
@@ -65,7 +86,7 @@ Pasirink pastatą žemėlapyje. Telefone brauk į šonus arba spausk „Visos vi
 3. **Pelytės fortepijonas.** Rask natą pagal jos vietą penklinėje. Išbandyk diezus, bemolius ir boso raktą. Užuomina parodo ir natą, ir atitinkamą klavišą.
 4. **Pagauk natą.** Sugrok natą, kol drugelis nepasiekė krašto. Kylant lygiui laikas trumpėja. Mygtukas „Be laiko ribos“ leidžia treniruotis neskubant.
 5. **Muzikinė atmintis.** Pakartok tris melodijas. Pradėk nuo dviejų garsų, paskutiniame lygyje atkartok ir ritmą.
-6. **Mažasis koncertas.** Pasirink vieną iš šešių kūrinių. Režimu „Mokausi“ orkestras tavęs palauks. Režimu „Koncertas“ pritariama tolygiai, o melodiją girdi tik pataikęs. Lietuviškos melodijos „Du gaideliai“ ir „Keturinė polka“ pateiktos supaprastintomis mokomosiomis aranžuotėmis.
+6. **Mažasis koncertas.** Pasirink vieną iš 14 kūrinių. Režimu „Mokausi“ orkestras tavęs palauks. Režimu „Koncertas“ pritariama tolygiai, o melodiją girdi tik pataikęs. Lietuviškos melodijos „Du gaideliai“ ir „Keturinė polka“ pateiktos supaprastintomis mokomosiomis aranžuotėmis.
 
 Mikrofoną galima pasirinkti pelytės pamokoje. „Dainuoju“ priima tą pačią natą bet kurioje oktavoje, „Groju“ tikrina ir oktavą. Įjunk tik davęs naršyklei leidimą ir išlaikyk vieną stabilų garsą. Žaidimas analizuoja garsą įrenginyje, jo nesaugo ir nesiunčia. Mikrofonas išsijungia atpažinus natą, užvėrus užduotį arba praėjus minutei. Kai naršyklė neleidžia naudoti mikrofono, grok ekrane arba klaviatūra.
 
@@ -111,7 +132,7 @@ Atverk terminale nurodytą vietinį adresą. Nereikia prisijungimo, API raktų a
 - `src/main.tsx`, `Menu.tsx`, `Selection.tsx`, `Options.tsx` ir `save.ts` valdo ekranus, LT/EN sąsają, nustatymus ir vietinius rekordus.
 - `src/village/` valdo žemėlapį, profilius, dienos užduotis ir žvaigždutes. `src/cottage/` saugo kiekvieno kambario išdėstymą.
 - `src/composer/` saugo kūrinius bei juodraščius, atkuria aranžuotes ir ruošia WAV, MIDI ir PDF failus.
-- `src/family/` apima septynis šeimos žaidimus, o `src/places/` apima biblioteką, dirbtuves ir ežerą.
+- `src/family/` apima septynis šeimos žaidimus ir keturis vieno žaidėjo variantus, o `src/places/` apima biblioteką, dirbtuves ir ežerą.
 - `src/academy/` apima pamokas, interaktyvų fortepijoną, penklinę, garso aukščio nustatymą, mokomąsias partitūras ir pažangą.
 - `src/Concert.tsx`, `Stage.tsx`, `stage/`, `models.ts` ir `models/` sukuria sceną, gyvūnus bei instrumentus naudodami „Three.js“. Procedūriniai modeliai turi judančias dalis, o grojimo judesius valdo partijų natų įvykiai.
 - `src/instruments.ts`, `Learning.tsx` ir `Viewer.tsx` aprašo instrumentų šeimas, tekstus, apžiūrą ir klausos iššūkius. Skaičiai nuo 0 iki 26 sieja modelius, garso banką, pristatymus ir partijas.

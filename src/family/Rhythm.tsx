@@ -4,10 +4,12 @@ import {
   Check,
   CircleDot,
   Ear,
-  Infinity,
+  Lightbulb,
+  Turtle,
   Music2,
   Play,
   RotateCcw,
+  Repeat2,
   Send,
   Square,
   Trophy,
@@ -23,28 +25,37 @@ import {
   idea,
   recordIndex,
   relay,
-  steps,
+  type Size,
+  type Rule,
+  kits,
+  challenge,
+  response,
   tempo,
   type Drum,
   type Hit,
 } from './relay'
+import RelaySetup, { instructions, titles, timbre, Voice } from './RelaySetup'
 import RelayDrum from './RelayDrum'
 import useSequence from './useSequence'
 import './relay.css'
 
-type Phase = 'create' | 'listen' | 'answer' | 'feedback'
-type Track = 'pattern' | 'answer' | 'tap' | 'lap'
-const limits = [1, 3, 5, 10, 0]
-const countIn = 4
-
+type Phase = 'setup' | 'create' | 'listen' | 'answer' | 'feedback'
+type Track = 'hint' | 'pattern' | 'answer' | 'tap' | 'lap'
 export default function Rhythm({ players, sound, blocked, onScores, onFinish }: RoundProps) {
   const { t, s } = useGame()
-  const [phase, setPhase] = useState<Phase>('create')
+  const [phase, setPhase] = useState<Phase>('setup')
+  const solo = players.length === 1
+  const [steps, setSteps] = useState<Size>(players[0].level === 0 ? 4 : 8)
+  const [rule, change] = useState<Rule>('echo')
+  const [kit, setKit] = useState(0)
+  const [assisted, help] = useState(false)
+  const countIn = steps / 2
   const [scores, score] = useState(() => blankScores(players.length))
   const [turn, advance] = useState(0)
   const [limit, setLimit] = useState(3)
   const [pattern, write] = useState(emptyBar)
   const [answer, fill] = useState(emptyBar)
+  const [previous, remember] = useState<Hit[]>()
   const [lap, saveBar] = useState<Hit[][]>([])
   const [track, listenTo] = useState<Track>('pattern')
   const [take, setTake] = useState(emptyBar)
@@ -69,30 +80,47 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
   const beat = step - lead
   const index = beat % steps
   const bpm = tempo(round, players[to].level)
-  const interval = 30 / bpm
-  const result = compare(pattern, answer)
+  const interval = (steps === 8 ? 30 : 60) / bpm
+  const wanted = response(pattern, rule)
+  const result = compare(wanted, answer)
+  const points = assisted ? Math.round(result.points / 2) : result.points
   const end = last && round === limit
   const lapBars = [...lap, pattern]
   const segment = Math.max(0, Math.floor(beat / steps))
   const visible = tapping ? take : concert ? lapBars[segment] : bar
-  const playback = track === 'answer' ? answer : track === 'lap' ? lapBars[segment] : pattern
+  const playback =
+    track === 'hint' ? wanted : track === 'answer' ? answer : track === 'lap' ? lapBars[segment] : pattern
   const ready = playing && beat < 0
+  // During a call only the metronome moves. Never show the answer, even
+  // on the first level, unless the listener asks for a demonstration.
   const highlight =
-    playing &&
-    !tapping &&
-    index >= 0 &&
-    ((phase !== 'listen' && phase !== 'answer') || track === 'answer' || players[to].level !== 2)
+    playing && !tapping && index >= 0 && (creating || answered || track === 'answer' || track === 'hint')
   const soloist = concert ? segment : active
-  const drumName = (drum: Drum) =>
-    drum === 38 ? t('Mažasis būgnas', 'Snare drum') : t('Didysis būgnas', 'Bass drum')
+  const drumName = (drum: Drum) => timbre(kit, drum).name[s.lang]
 
   useEffect(() => {
     onScores(scores, soloist)
   }, [scores, soloist, onScores])
   useEffect(() => () => clearTimeout(fade.current), [])
 
+  function tone(drum: Drum, delay = 0, voice = kit) {
+    const { id, pitch } = kits[voice][drum]
+    sound.note(pitch, id, 0.28, delay)
+  }
+  function preview(n: number) {
+    setKit(n)
+    // Decode both instruments before starting the preview. On a slow
+    // connection loading them mid-phrase can collapse the two notes together.
+    void play(
+      drums.length,
+      0.44,
+      (i, delay) => tone(drums[i], delay, n),
+      undefined,
+      drums.map((d) => kits[n][d].id),
+    )
+  }
   function strike(drum: Drum) {
-    sound.note(drum, 24, 0.28)
+    tone(drum)
     light(drum)
     clearTimeout(fade.current)
     fade.current = window.setTimeout(() => light(undefined), 125)
@@ -107,7 +135,7 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
     if (blocked || !editable || (playing && !tapping)) return
     if (tapping) {
       if (startMs.current === undefined) return
-      const slot = recordIndex(performance.now() - startMs.current, interval * 1000)
+      const slot = recordIndex(performance.now() - startMs.current, interval * 1000, steps)
       if (slot < 0) return
       recorded.current[slot] = drum
       setTake(recorded.current.slice())
@@ -134,28 +162,29 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
         event.preventDefault()
         tap(event.code === 'KeyD' ? 36 : 38)
       }
-      if (/^[1-8]$/.test(event.key)) toggle(38, Number(event.key) - 1)
+      if (/^[1-8]$/.test(event.key) && Number(event.key) <= steps) toggle(38, Number(event.key) - 1)
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   })
-  function playBar(which: Track, handoff = false) {
+  function playBar(which: Track, handoff = false, call = pattern, slow = false, speed = bpm) {
     listenTo(which)
     const start = which === 'tap' || which === 'lap' || handoff ? countIn : 0
-    const target = which === 'lap' ? lapBars.flat() : which === 'answer' ? answer : pattern
+    const target =
+      which === 'hint' ? wanted : which === 'lap' ? lapBars.flat() : which === 'answer' ? answer : call
     if (which === 'tap') {
-      recorded.current = emptyBar()
-      setTake(emptyBar())
+      recorded.current = emptyBar(steps)
+      setTake(emptyBar(steps))
       startMs.current = undefined
     }
     void play(
       target.length + start,
-      interval,
+      ((steps === 8 ? 30 : 60) / speed) * (slow ? 1.4 : 1),
       (i, delay) => {
         const b = i - start
         if (which === 'tap' && b === 0) startMs.current = performance.now() + delay * 1000 + s.delay
-        sound.note(42, 24, 0.16, delay, b < 0 ? 0.86 : b % 2 === 0 ? 0.54 : 0.26)
-        if (which !== 'tap' && target[b]) sound.note(target[b], 24, 0.28, delay)
+        sound.note(42, 24, 0.16, delay, b < 0 ? 0.86 : steps === 4 || b % 2 === 0 ? 0.44 : 0.21)
+        if (which !== 'tap' && target[b]) tone(target[b], delay)
       },
       () => {
         if (handoff) setPhase('answer')
@@ -165,16 +194,25 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
           seek(0)
         }
       },
-      [24],
+      [...new Set([24, kits[kit][38].id, kits[kit][36].id])],
     )
+  }
+  function begin() {
+    stop()
+    const first = solo ? challenge(steps, players[0].level, 1) : emptyBar(steps)
+    write(first)
+    fill(emptyBar(steps))
+    setPhase(solo ? 'listen' : 'create')
+    if (solo) playBar('pattern', true, first)
   }
   function pass() {
     setPhase('listen')
+    light(undefined)
     seek(0)
-    playBar('pattern', true)
+    sound.stop()
   }
   function check() {
-    score(award(scores, to, result.points))
+    score(award(scores, to, points))
     setPhase('feedback')
     if (result.points === 200) {
       const chord = [60, 64, 67, 72]
@@ -184,12 +222,17 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
   function next() {
     stop()
     if (end) setLimit(limit + 1)
+    if (!solo) remember(answer)
     saveBar(last ? [] : lapBars)
     advance(turn + 1)
-    write(answer)
-    fill(emptyBar())
+    light(undefined)
+    const call = solo ? challenge(steps, players[0].level, round + 1, pattern) : emptyBar(steps)
+    write(call)
+    fill(emptyBar(steps))
+    help(false)
     seek(0)
-    setPhase('create')
+    setPhase(solo ? 'listen' : 'create')
+    if (solo) playBar('pattern', true, call, false, tempo(round + 1, players[0].level))
   }
   function replace(next: Hit[]) {
     update(next)
@@ -201,89 +244,70 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
       return (
         (concert ? t('Pasiruoškite', 'Get ready') : players[active].name + t(', pasiruošk', ', get ready')) +
         ' · ' +
-        Math.min(2, Math.ceil(-beat / 2))
+        Math.min(countIn, -beat)
       )
-    if (tapping) return t('Mušk ritmą!', 'Play your rhythm!')
+    if (tapping) return t('Grok!', 'Play!')
     if (concert) return t('Rato koncertas', 'Round performance') + ' · ' + players[segment].name
     if (answered)
-      return (result.points === 200 ? t('Tobulai!', 'Perfect!') : players[to].name) + ' +' + result.points
-    if (phase === 'listen') return players[to].name + t(', įsiklausyk!', ', listen!')
-    if (phase === 'answer') return players[to].name + t(', atkartok ritmą!', ', echo the rhythm!')
-    return (
-      players[from].name +
-      (turn ? t(', pakeisk ritmą!', ', remix the rhythm!') : t(', sukurk ritmą!', ', make a rhythm!'))
-    )
+      return (result.points === 200 ? t('Tobulai!', 'Perfect!') : players[to].name) + ' +' + points
+    if (playing && track === 'hint') return t('Stebėk ir įsimink!', 'Watch and remember!')
+    if (phase === 'listen')
+      return playing
+        ? t('Įsiklausyk!', 'Listen closely!')
+        : players[to].name + t(', tavo eilė!', ', your turn!')
+    if (phase === 'answer') return titles[rule][s.lang] + '!'
+    return players[from].name + t(', sukurk ritmą!', ', make a rhythm!')
   }
   function hint() {
-    if (tapping)
-      return t(
-        'Po keturių tiksėjimų mušk būgnus arba spausk A ir D.',
-        'After four ticks tap the drums or press A and D.',
-      )
-    if (concert) return t('Visų šio rato ritmai iš eilės.', 'All your rhythms from this round, back to back.')
+    if (tapping) return t('Paliesk instrumentus po tiksėjimų.', 'Tap the instruments after the ticks.')
+    if (concert) return t('Visų šio rato ritmai iš eilės.', 'All your beats together.')
     if (answered) {
       if (result.points === 200)
-        return last
-          ? t('Visi dūžiai sutampa. Pasiklausyk viso rato!', 'Every hit matches. Listen to the full round!')
-          : t('Visi dūžiai sutampa. Perduok ritmą toliau!', 'Every hit matches. Pass the beat on!')
+        return assisted
+          ? t('Pavyko! Kitąkart pabandyk be pagalbos.', 'You did it! Try without a hint next time.')
+          : t('Visi garsai sutampa!', 'Every sound matches!')
       return [
         t('Tikslūs', 'Correct') + ' ' + result.matches,
-        t('Kitas būgnas', 'Other drum') + ' ' + result.changed,
+        t('Kitas garsas', 'Other sound') + ' ' + result.changed,
         t('Praleisti', 'Missed') + ' ' + result.missed,
         t('Papildomi', 'Extra') + ' ' + result.extra,
       ].join(' · ')
     }
     if (phase === 'listen')
-      return t('Įsimink, kada skamba mažasis ir didysis būgnai.', 'Remember when you hear each drum.')
-    if (phase === 'answer')
-      return players[to].level === 0
-        ? t(
-            'Paliesk pažymėtus langelius. Viename stulpelyje telpa vienas dūžis.',
-            'Tap the marked pads. Only one hit fits in each column.',
-          )
-        : t(
-            'Pažymėk išgirstus dūžius. Gali perklausyti pavyzdį.',
-            'Mark the hits you heard. Replay the pattern if you need to.',
-          )
-    return turn
-      ? t(
-          'Pakeisk dūžius langeliuose arba išbandyk naują idėją.',
-          'Change some hits on the pads or try a fresh idea.',
-        )
-      : t(
-          'Pažymėk dūžius langeliuose arba įmušk ritmą būgnais.',
-          'Mark hits on the pads or record on the drums.',
-        )
+      return !playing && !solo
+        ? t('Paimk įrenginį ir spausk „Klausytis“.', 'Take the device and tap Listen.')
+        : t('Įsimink, kada skamba kiekvienas instrumentas.', 'Remember when each instrument plays.')
+    if (phase === 'answer') return instructions[rule][s.lang]
+    return t('Liesk langelius arba rinkis „Grok gyvai“.', 'Tap the pads or choose Play live.')
   }
+  if (phase === 'setup')
+    return (
+      <RelaySetup
+        {...{ solo, kit, rule, change, limit, setLimit, blocked }}
+        size={steps}
+        choose={setSteps}
+        select={preview}
+        start={begin}
+      />
+    )
   return (
-    <section className="fm-panel rb-game">
+    <section className={'fm-panel rb-game rb-' + phase}>
       <div className="rb-top">
-        <div className="rb-route">
-          <strong className={'seat-' + from}>{players[from].name}</strong>
-          <ArrowRight />
-          <strong className={'seat-' + to}>{players[to].name}</strong>
-        </div>
-        {creating && turn === 0 ? (
-          <div className="rb-limits" role="group" aria-label={t('Ratų skaičius', 'Number of rounds')}>
-            <span>{t('Ratai', 'Rounds')}</span>
-            {limits.map((n) => (
-              <button
-                key={n}
-                disabled={blocked || playing}
-                aria-label={n ? String(n) : t('Be pabaigos', 'Endless')}
-                aria-pressed={limit === n}
-                onClick={() => setLimit(n)}
-              >
-                {n || <Infinity />}
-              </button>
-            ))}
-          </div>
+        {solo ? (
+          <strong>
+            {kits[kit].title[s.lang]} · {titles[rule][s.lang]}
+          </strong>
         ) : (
-          <span className="rb-progress">
-            {t('Ratas', 'Round')} {round} / {limit || '∞'} · {t('Perdavimas', 'Pass')} {from + 1} /{' '}
-            {players.length}
-          </span>
+          <div className="rb-route">
+            <strong className={'seat-' + from}>{players[from].name}</strong>
+            <ArrowRight />
+            <strong className={'seat-' + to}>{players[to].name}</strong>
+          </div>
         )}
+        <span className="rb-progress">
+          {t('Ratas', 'Round')} {round} / {limit || '∞'}
+          {!solo && ' · ' + t('Perdavimas', 'Pass') + ' ' + (from + 1) + ' / ' + players.length}
+        </span>
       </div>
       <div className="rb-guide">
         <h2 className="fm-title" role="status">
@@ -291,12 +315,12 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
         </h2>
         <p>{hint()}</p>
       </div>
-      <div className="rb-kit">
+      <div className={'rb-kit rb-size-' + steps + (tapping ? ' rb-live' : '')}>
         <div className="rb-measure">
           <small>{bpm} BPM</small>
           {visible.map((_, i) => (
             <span key={i} className={index === i ? 'now' : ''}>
-              {i % 2 === 0 ? i / 2 + 1 : '&'}
+              {steps === 4 ? i + 1 : i % 2 === 0 ? i / 2 + 1 : '&'}
             </span>
           ))}
         </div>
@@ -319,16 +343,14 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
                   if (e.detail === 0) tap(drum)
                 }}
               >
-                <RelayDrum drum={drum} />
+                {kit === 0 ? <RelayDrum drum={drum} /> : <Voice kit={kit} drum={drum} />}
                 <kbd>{key}</kbd>
               </button>
               {visible.map((value, i) => {
                 const hit = value === drum
-                const target = pattern[i] === drum
+                const target = wanted[i] === drum
                 const feedback = answered && !concert
-                const showHint =
-                  (phase === 'answer' && players[to].level === 0) ||
-                  (highlight && i === index && track === 'pattern')
+                const showHint = highlight && track === 'hint' && i === index
                 const state = feedback
                   ? hit
                     ? target
@@ -390,35 +412,78 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
               onClick={() => playBar('pattern', phase === 'listen')}
             >
               <Ear />
-              {creating || phase === 'listen' ? t('Klausytis', 'Listen') : t('Pavyzdys', 'Original')}
+              <span>
+                {creating || phase === 'listen' ? t('Klausytis', 'Listen') : t('Pavyzdys', 'Original')}
+              </span>
             </button>
             {(phase === 'answer' || answered) && (
-              <button className="btn" disabled={blocked || !hasNotes} onClick={() => playBar('answer')}>
+              <button
+                className="btn rb-check-mine"
+                aria-label={t('Mano ritmas', 'My rhythm')}
+                title={t('Mano ritmas', 'My rhythm')}
+                disabled={blocked || !hasNotes}
+                onClick={() => playBar('answer')}
+              >
                 <Play />
-                {t('Mano ritmas', 'My rhythm')}
+                <span>{t('Mano ritmas', 'My rhythm')}</span>
               </button>
             )}
             {editable && (
               <>
                 {creating && (
-                  <button
-                    className="btn"
-                    disabled={blocked}
-                    onClick={() => replace(idea(suggestion.current++))}
-                  >
-                    <Wand2 />
-                    {t('Idėja', 'Idea')}
-                  </button>
+                  <>
+                    {previous && (
+                      <button className="btn" disabled={blocked} onClick={() => replace(previous)}>
+                        <Repeat2 />
+                        {t('Keisti savą', 'Remix mine')}
+                      </button>
+                    )}
+                    <button
+                      className="btn"
+                      disabled={blocked}
+                      onClick={() =>
+                        replace(steps === 8 ? idea(suggestion.current++) : challenge(steps, 0, 1, pattern))
+                      }
+                    >
+                      <Wand2 />
+                      {t('Idėja', 'Idea')}
+                    </button>
+                  </>
                 )}
-                <button className="btn" onClick={() => playBar('tap')} disabled={blocked}>
+                {!creating && (
+                  <>
+                    <button
+                      className="round"
+                      disabled={blocked}
+                      aria-label={t('Lėčiau', 'Slower')}
+                      title={t('Lėčiau', 'Slower')}
+                      onClick={() => playBar('pattern', false, pattern, true)}
+                    >
+                      <Turtle />
+                    </button>
+                    <button
+                      className="btn rb-hint"
+                      disabled={blocked}
+                      onClick={() => {
+                        help(true)
+                        playBar('hint', false, pattern, true)
+                      }}
+                    >
+                      <Lightbulb />
+                      {t('Pagalba', 'Hint')}
+                      <small>½</small>
+                    </button>
+                  </>
+                )}
+                <button className="btn rb-record" onClick={() => playBar('tap')} disabled={blocked}>
                   <CircleDot />
-                  {t('Įmušti ritmą', 'Tap a rhythm')}
+                  {t('Grok gyvai', 'Play live')}
                 </button>
                 <button
                   className="round"
                   disabled={blocked || !hasNotes}
                   aria-label={t('Išvalyti', 'Clear')}
-                  onClick={() => replace(emptyBar())}
+                  onClick={() => replace(emptyBar(steps))}
                 >
                   <RotateCcw />
                 </button>
@@ -443,7 +508,7 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
             )}
             {answered && (
               <>
-                {last && (
+                {last && !solo && (
                   <button className="btn" disabled={blocked} onClick={() => playBar('lap')}>
                     <Music2 />
                     {t('Visas ratas', 'Play full round')}
@@ -472,6 +537,13 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
           </>
         )}
       </div>
+      {phase === 'answer' && !playing && (
+        <small className="rb-cost">
+          {assisted
+            ? t('Su pagalba · iki 100 taškų', 'Assisted · up to 100 points')
+            : t('Pagalba parodys atsakymą už pusę taškų.', 'A hint shows the answer for half points.')}
+        </small>
+      )}
     </section>
   )
 }

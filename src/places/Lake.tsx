@@ -157,7 +157,7 @@ function Player({
   )
 }
 
-export default function Lake({ blocked, onComplete }: ActivityProps) {
+export default function Lake({ blocked, onComplete, continuePath }: ActivityProps) {
   const { s, t } = useGame()
   const [rest, setRest] = useState(false)
   const [track, choose] = useState<Track>('lullaby')
@@ -200,7 +200,13 @@ export default function Lake({ blocked, onComplete }: ActivityProps) {
           ))}
         </div>
       )}
-      <Crossing blocked={blocked} onComplete={onComplete} rest={rest} setRest={setRest} />
+      <Crossing
+        continuePath={continuePath}
+        blocked={blocked}
+        onComplete={onComplete}
+        rest={rest}
+        setRest={setRest}
+      />
       {rest && (
         <section className="pl-frame pl-moon">
           <div className="pl-tracks">

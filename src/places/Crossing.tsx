@@ -63,7 +63,7 @@ function Notes({ puzzle, show, step }: { puzzle: Puzzle; show: boolean; step: nu
   )
 }
 
-export default function Crossing({ blocked, onComplete, rest, setRest }: Props) {
+export default function Crossing({ blocked, onComplete, continuePath, rest, setRest }: Props) {
   const { s, t, set, musician } = useGame()
   const key = 'moon.' + musician
   const [best, record] = useState(() => read(key, { best: [-1, -1, -1] }).best)
@@ -153,6 +153,7 @@ export default function Crossing({ blocked, onComplete, rest, setRest }: Props) 
     }
     if (solved) {
       if (final) {
+        if (continuePath) return continuePath()
         reset((level + 1) % courses.length)
         return
       }
@@ -184,15 +185,17 @@ export default function Crossing({ blocked, onComplete, rest, setRest }: Props) 
     ? t('Įjungti garsą', 'Turn on sound')
     : playing
       ? t('Klausykis…', 'Listen…')
-      : final
-        ? finalCourse
-          ? t('Nauja kelionė', 'New journey')
-          : t('Kitas lygis', 'Next level')
-        : solved
-          ? t('Kita žvaigždė', 'Next star')
-          : heard
-            ? t('Pakartoti', 'Replay')
-            : t('Klausytis', 'Listen')
+      : final && continuePath
+        ? t('Mano kelias', 'My journey')
+        : final
+          ? finalCourse
+            ? t('Nauja kelionė', 'New journey')
+            : t('Kitas lygis', 'Next level')
+          : solved
+            ? t('Kita žvaigždė', 'Next star')
+            : heard
+              ? t('Pakartoti', 'Replay')
+              : t('Klausytis', 'Listen')
   const questionText = [
     t('Ar antras garsas aukštesnis, ar žemesnis?', 'Is the second sound higher or lower?'),
     t(

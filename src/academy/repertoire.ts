@@ -1,5 +1,6 @@
 // Short classroom arrangements. The traditional Lithuanian tunes, transposed
-// from G to C, were checked against Du_gaideliai and Polka_Keturinė at
+// from G to C, were checked against Du_gaideliai, Polka_Keturinė,
+// Šiaudų_batai, Plaukė_žąselė and Ant_Kalno_Gluosnys at
 // https://github.com/vaidilute-kankles/vaidilute-kankles.github.io/tree/HEAD/assets/musicxml
 // Each score line fits one staff. The first token in each measure is
 // the accompaniment chord, optionally changing at beat three. A lowercase
@@ -71,6 +72,82 @@ const tunes: Score[] = [
       'C g e c | F B A f0.5 f0.5',
       'C/G e c d | C c2',
     ],
+  },
+  // Preserve the first six indices. Progress is stored by song number.
+  {
+    title: ['Šiaudų batai', 'Straw Shoes'],
+    bpm: 80,
+    meter: 2,
+    lines: [
+      'C G E0.5 F0.5 | C G A',
+      'G G0.5 F0.5 E0.5 D0.5 | C C C',
+      'F F0.5 A0.5 A0.5 F0.5 | C E0.5 G0.5 G',
+      'G G0.5 F0.5 E0.5 D0.5 | C C C',
+    ],
+  },
+  {
+    title: ['Plaukė žąselė', 'A Little Goose'],
+    bpm: 100,
+    meter: 3,
+    lines: [
+      'C C C E | C G2 G',
+      'F A c A | C G2 G',
+      'F A A A | C G G G',
+      'G F E F | C G2 c',
+      'G F E D | C C2 C',
+    ],
+  },
+  {
+    title: ['Ant kalno gluosnys', 'The Willow on the Hill'],
+    bpm: 94,
+    meter: 4,
+    lines: [
+      'C/G C C D D | C E4',
+      'C/F G1.5 A0.5 G F | C E4',
+      'C/F G1.5 A0.5 G F | C G E D C',
+      'C E G G F | C E4',
+    ],
+  },
+  {
+    title: ['Karštos bandelės', 'Hot Cross Buns'],
+    bpm: 74,
+    meter: 4,
+    lines: ['C E D C2 | C E D C2', 'C/G C0.5 C0.5 C0.5 C0.5 D0.5 D0.5 D0.5 D0.5', 'C E D C2'],
+  },
+  {
+    title: ['Brolis Jokūbas', 'Frère Jacques'],
+    bpm: 90,
+    meter: 4,
+    lines: [
+      'C C D E C | C C D E C',
+      'C E F G2 | C E F G2',
+      'C G0.5 A0.5 G0.5 F0.5 E C',
+      'C G0.5 A0.5 G0.5 F0.5 E C',
+      'C C G C2 | C C G C2',
+    ],
+  },
+  {
+    title: ['Merės ėriukas', 'Mary Had a Little Lamb'],
+    bpm: 96,
+    meter: 4,
+    lines: ['C E D C D | C E E E2', 'G D D D2 | C E G G2', 'C E D C D | C E E E E', 'G D D E D | C C4'],
+  },
+  {
+    title: ['Londono tiltas', 'London Bridge'],
+    bpm: 94,
+    meter: 4,
+    lines: [
+      'C G1.5 A0.5 G F | C E F G2',
+      'G D E F2 | C E F G2',
+      'C G1.5 A0.5 G F | C E F G2',
+      'G D2 G2 | C E C3',
+    ],
+  },
+  {
+    title: ['Irkluok lengvai', 'Lightly Row'],
+    bpm: 88,
+    meter: 4,
+    lines: ['C G E E2 | G F D D2', 'C C D E F | C G G G2', 'C G E E2 | G F D D2', 'C C E G G | C C4'],
   },
 ]
 

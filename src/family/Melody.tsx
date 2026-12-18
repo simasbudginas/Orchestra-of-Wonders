@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ArrowRight, Ear, Music2, Play, RotateCcw, Square, Trophy } from 'lucide-react'
+import { ArrowRight, Ear, Lightbulb, Music2, Play, RotateCcw, Square, Trophy } from 'lucide-react'
 import { useGame } from '../ui'
 import { noteName, noteColor } from '../academy/notes'
 import Piano from '../academy/Piano'
@@ -21,6 +21,7 @@ export default function Melody({
   const player = players[index]
   const [phrase, set] = useState(() => (telephone ? [60] : tune(player.level)))
   const [answer, enter] = useState<number[]>([])
+  const [cue, reveal] = useState(false)
   const [listened, hear] = useState(false)
   const [extra, add] = useState<number>()
   const { play, playing, step, error, stop } = useSequence(sound, blocked)
@@ -62,6 +63,7 @@ export default function Melody({
     advance(turn + 1)
     enter([])
     add(undefined)
+    reveal(false)
     hear(false)
     set(telephone ? sequence : tune(players[(turn + 1) % players.length].level))
   }
@@ -78,7 +80,6 @@ export default function Melody({
           : !listened
             ? player.name + t(', išklausyk ir atkartok melodiją.', ', listen and repeat the tune.')
             : t('Sugrok išgirstas natas ta pačia tvarka.', 'Play the notes in the order you heard them.')
-  const cue = player.level === 0 || (playing && player.level === 1)
   const highlight = step >= 0 && (cue || done) ? sequence[step] : undefined
   // The telephone can include both C keys on this keyboard.
   const label = (n: number) => noteName(n, false, s.lang) + (n === 72 ? '↑' : '')
@@ -98,7 +99,7 @@ export default function Melody({
         <div className="fm-bubbles">
           {sequence.map((n, i) => {
             const entered = answer[i]
-            const visible = done || (cue && (i <= step || (listened && player.level === 0)))
+            const visible = done || (cue && (i <= step || listened))
             return (
               <div key={i}>
                 <strong
@@ -142,6 +143,17 @@ export default function Melody({
               </>
             )}
           </button>
+          {listened && !done && (
+            <button
+              className="btn"
+              disabled={blocked || playing}
+              aria-pressed={cue}
+              onClick={() => reveal(!cue)}
+            >
+              <Lightbulb />
+              {cue ? t('Paslėpti', 'Hide') : t('Užuomina', 'Hint')}
+            </button>
+          )}
           {complete && (
             <button className="btn primary" disabled={blocked} onClick={next}>
               {final ? (
@@ -165,7 +177,7 @@ export default function Melody({
         onNote={input}
         disabled={!ready}
         highlight={highlight}
-        hint={player.level === 0 && ready && !append ? phrase[answer.length] : undefined}
+        hint={cue && ready && !append ? phrase[answer.length] : undefined}
       />
     </div>
   )

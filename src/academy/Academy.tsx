@@ -170,9 +170,19 @@ function Progress({
   )
 }
 
-export default function Academy({ home, blocked }: { home?: () => void; blocked: boolean }) {
+export default function Academy({
+  home,
+  blocked,
+  lesson = -1,
+  guided = false,
+}: {
+  lesson?: number
+  guided?: boolean
+  home?: () => void
+  blocked: boolean
+}) {
   const { t, s, open, set, musician, reward } = useGame()
-  const [mode, show] = useState(-1)
+  const [mode, show] = useState(lesson)
   const [level, setLevel] = useState(0)
   const [session, restart] = useState(0)
   const [result, finish] = useState<number>()
@@ -210,7 +220,7 @@ export default function Academy({ home, blocked }: { home?: () => void; blocked:
     window.scrollTo(0, 0)
   }
   function back() {
-    if (hub) home?.()
+    if (hub || lesson !== -1) home?.()
     else go(-1)
   }
   useEffect(() => {
@@ -270,7 +280,11 @@ export default function Academy({ home, blocked }: { home?: () => void; blocked:
             </IconButton>
           ) : (
             <IconButton
-              title={hub ? t('Pagrindinis meniu', 'Main menu') : t('Grįžti į akademiją', 'Back to academy')}
+              title={
+                hub || lesson !== -1
+                  ? t('Pagrindinis meniu', 'Main menu')
+                  : t('Grįžti į akademiją', 'Back to academy')
+              }
               onClick={back}
             >
               {hub ? <Home /> : <ArrowLeft />}
@@ -353,7 +367,7 @@ export default function Academy({ home, blocked }: { home?: () => void; blocked:
         {progress && (
           <Progress book={book} total={total} update={(v) => update((old) => ({ ...old, ...v }))} />
         )}
-        {mode === 0 && <Garden {...props} stars={total} onNext={() => go(1)} />}
+        {mode === 0 && <Garden {...props} stars={total} onNext={() => (guided ? home?.() : go(1))} />}
         {result !== undefined ? (
           <section className="ak-won ak-panel" role="status">
             <div className="ak-medal">
@@ -373,9 +387,13 @@ export default function Academy({ home, blocked }: { home?: () => void; blocked:
               </button>
               <button
                 className="btn primary"
-                onClick={() => (nextLevel ? go(mode, level + 1) : go(mode + 1))}
+                onClick={() => (guided && result ? home?.() : nextLevel ? go(mode, level + 1) : go(mode + 1))}
               >
-                {nextLevel ? t('Kitas lygis', 'Next level') : activities[mode + 1][s.lang]}
+                {guided && result
+                  ? t('Mano kelias', 'My journey')
+                  : nextLevel
+                    ? t('Kitas lygis', 'Next level')
+                    : activities[mode + 1][s.lang]}
                 <ChevronRight />
               </button>
             </div>
@@ -386,7 +404,9 @@ export default function Academy({ home, blocked }: { home?: () => void; blocked:
               <Quiz {...props} mode={mode} results={mode === 1 ? book.ear : book.read} costume={book.dress} />
             )}
             {mode === 4 && <Memory {...props} />}
-            {mode === 5 && <Finale {...props} best={(song) => best(5, song)} />}
+            {mode === 5 && (
+              <Finale continuePath={guided ? home : undefined} {...props} best={(song) => best(5, song)} />
+            )}
           </>
         )}
       </div>

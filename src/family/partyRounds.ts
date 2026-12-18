@@ -1,4 +1,7 @@
-import { songs, type Song } from '../music/scores'
+import { repertoire } from '../academy/repertoire'
+import { carolTrack, countIn } from '../carols'
+import { moreCarols } from '../music/christmas'
+import { songs } from '../music/scores'
 import type { Player } from './games'
 
 type Level = Player['level']
@@ -26,19 +29,95 @@ const cue: Record<string, number> = {
   fairy: 8.7,
 }
 
-export type GuessRound = { song: Song; choices: Song[]; start: number; seconds: number; answer: number }
-export function guessDeck(levels: Level[], random = Math.random): GuessRound[] {
-  return shuffled(songs, random)
-    .slice(0, levels.length * 2)
-    .map((song, index) => {
-      const level = levels[index % levels.length]
-      const others = shuffled(
-        songs.filter((piece) => piece !== song),
-        random,
-      ).slice(0, level + 1)
-      const choices = shuffled([...others, song], random)
-      return { song, choices, answer: choices.indexOf(song), start: cue[song.id], seconds: [7, 5, 3][level] }
-    })
+export const collections = [
+  ['Visi', 'Mix'],
+  ['Orkestras', 'Orchestra'],
+  ['Dainelės', 'Little tunes'],
+] as const
+
+// Jingle Bells, Ode to Joy and Happy Birthday already have orchestral
+// recordings. Keep one identity per tune across both listening games.
+type Title = [string, string]
+export type GuessSong = {
+  id: string
+  title: Title
+  art: string
+} & (
+  | { kind: 'recording'; file: string; start: number; composer: string }
+  | { kind: 'melody'; score: (typeof repertoire)[number] }
+)
+const orchestra: GuessSong[] = [
+  ...songs.map((song) => ({
+    id: song.id,
+    title: song.title,
+    art: song.id,
+    kind: 'recording' as const,
+    file: '/recordings/' + song.id + '.mp3',
+    start: cue[song.id],
+    composer: song.composer,
+  })),
+  ...moreCarols.map((song) => ({
+    id: song.id,
+    title: song.title,
+    art: song.id,
+    kind: 'recording' as const,
+    file: carolTrack(song, true),
+    start: countIn(song),
+    composer: song.composer,
+  })),
+]
+const pictures: Record<string, string> = {
+  'Žiba žiba žvaigždelė': 'night',
+  'Du gaideliai': 'spring',
+  'Keturinė polka': 'cancan',
+  'Šiaudų batai': 'joy',
+  'Plaukė žąselė': 'wish',
+  'Ant kalno gluosnys': 'tree',
+  'Karštos bandelės': 'halls',
+  'Brolis Jokūbas': 'bells',
+  'Merės ėriukas': 'fairy',
+  'Londono tiltas': 'king',
+  'Irkluok lengvai': 'tell',
+}
+const nursery: GuessSong[] = repertoire
+  .filter((score) => !orchestra.some((song) => song.title[0] === score.title[0]))
+  .map((score) => ({
+    id: score.title[0],
+    title: score.title,
+    kind: 'melody',
+    art: pictures[score.title[0]],
+    score,
+  }))
+
+export const guessSongs = [...orchestra, ...nursery]
+export type GuessRound = {
+  song: GuessSong
+  choices: GuessSong[]
+  seconds: number
+  answer: number
+  instrument: number
+}
+
+export function guessDeck(levels: Level[], random = Math.random, collection = 0): GuessRound[] {
+  const decks = [shuffled(orchestra, random), shuffled(nursery, random)]
+  const first = random() < 0.5 ? 0 : 1
+  const rounds = levels.length === 1 ? 4 : 2
+  // Each child gets the same number of recordings and acoustic solo
+  // passages. Every choice in a question shares one sound and clip length.
+  return Array.from({ length: levels.length * rounds }, (_, index) => {
+    const level = levels[index % levels.length]
+    const lap = Math.floor(index / levels.length)
+    const group = collection ? collection - 1 : (lap + first) % 2
+    const song = decks[group].pop()!
+    const pool = group ? nursery : orchestra
+    const others = shuffled(
+      pool.filter((piece) => piece !== song),
+      random,
+    ).slice(0, level + 1)
+    const choices = shuffled([...others, song], random)
+    const instrument = [25, 4, 26, 5][(lap + Math.floor(random() * 4)) % 4]
+    return { song, choices, answer: choices.indexOf(song), seconds: [7, 5, 3][level], instrument }
+  })
 }
 
 const phrases = [

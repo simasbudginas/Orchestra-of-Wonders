@@ -17,6 +17,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react'
+import { asset } from './assets'
 import { audio, type Song } from './music'
 import { families, instruments } from './instruments'
 import Stage from './Stage'
@@ -137,11 +138,16 @@ export default function Concert({
     function blur() {
       if (playing && !overlay) toggle()
     }
+    function visibility() {
+      if (document.hidden) blur()
+    }
     window.addEventListener('keydown', key)
     window.addEventListener('blur', blur)
+    document.addEventListener('visibilitychange', visibility)
     return () => {
       window.removeEventListener('keydown', key)
       window.removeEventListener('blur', blur)
+      document.removeEventListener('visibilitychange', visibility)
     }
   })
   function choose(id: number) {
@@ -287,6 +293,25 @@ export default function Concert({
             </section>
           )}
           <div className="console">
+            {(playing || phase === 'pause') && !mixer && pick == null && solo == null && (
+              <div
+                className="concert-picker"
+                role="group"
+                aria-label={t('Paliesk instrumentą', 'Tap an instrument')}
+              >
+                {song.parts.map(({ id }) => (
+                  <button
+                    key={id}
+                    aria-label={instruments[id].name[l]}
+                    title={instruments[id].name[l]}
+                    onClick={() => choose(id)}
+                  >
+                    <img alt="" src={asset('/thumbs/' + id + '.webp')} />
+                    {muted.includes(id) && <VolumeX />}
+                  </button>
+                ))}
+              </div>
+            )}
             {pick != null ? (
               <div className="dock part">
                 <strong>{instruments[pick].name[l]}</strong>
@@ -324,7 +349,7 @@ export default function Concert({
             ) : (
               phase === 'idle' && (
                 <span className="tip">
-                  {t('Spustelėk muzikantą ir susipažink!', 'Click a musician to meet them!')}
+                  {t('Paliesk muzikantą ir susipažink!', 'Tap a musician to meet them!')}
                 </span>
               )
             )}

@@ -80,7 +80,7 @@ export const locations = Object.keys(stops) as Place[]
 export const tasks: Record<Journey, [string, string]> = {
   academy: ['Užbaik vieną natų pamoką', 'Finish one music lesson'],
   composer: ['Sukurk ir išsaugok melodiją', 'Write and save a tune'],
-  library: ['Atsakyk į bibliotekos klausimus', 'Finish the library quiz'],
+  library: ['Užbaik istoriją arba viktoriną', 'Finish a story or the library quiz'],
   workshop: ['Sutaisyk lyrą ir pagrok melodiją', 'Repair a lyre and play its tune'],
   lake: ['Įžieb keturias ežero žvaigždes', 'Light four stars on the lake'],
   orchestra: ['Išklausyk visą koncertą', 'Listen to a full concert'],

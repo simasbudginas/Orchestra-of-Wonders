@@ -5,8 +5,8 @@ import { asset } from '../assets'
 import { noteName } from '../academy/notes'
 import { instruments } from '../instruments'
 import { award, blankScores, type RoundProps } from './games'
-import { guessDeck, mistakeDeck, type GuessRound, type MistakeRound } from './partyRounds'
-import { usePartyTrack } from './usePartyTrack'
+import { collections, guessDeck, mistakeDeck, type MistakeRound } from './partyRounds'
+import Guess from './Guess'
 import SingTogether from './SingTogether'
 import './party.css'
 
@@ -15,72 +15,6 @@ type QuestionProps = Pick<RoundProps, 'blocked' | 'sound'> & {
   chosen: number | null
   choose: (answer: number) => void
 }
-function Guess({ question, chosen, choose, blocked }: QuestionProps & { question: GuessRound }) {
-  const { t, s } = useGame()
-  const { song, choices, start, seconds, answer } = question
-  const { media, source, running, phase, position, play, stop } = usePartyTrack(
-    '/recordings/' + song.id + '.mp3',
-    start,
-    seconds,
-    blocked,
-  )
-  const [heard, listened] = useState(false)
-  useEffect(() => {
-    if (position > 0.3 && !blocked) listened(true)
-  }, [position, blocked])
-  const label = running
-    ? t('Stabdyti', 'Stop')
-    : phase === 'error'
-      ? t('Bandyti dar kartą', 'Retry')
-      : heard
-        ? t('Pakartoti', 'Replay')
-        : t('Klausytis', 'Listen')
-  return (
-    <>
-      <h2 className="fm-title">{t('Kuris kūrinys skamba?', 'Which piece is playing?')}</h2>
-      <audio ref={media} src={source} preload="auto" />
-      <div className="fm-flow party-listen">
-        <button
-          className="btn primary"
-          onClick={() => (running ? stop() : play())}
-          disabled={!source || blocked}
-        >
-          {running ? <Square size={18} /> : <Headphones />}
-          {label}
-        </button>
-        <progress max={seconds} value={position} aria-label={t('Ištraukos eiga', 'Clip progress')} />
-        <span>{seconds} s</span>
-      </div>
-      {phase === 'error' && (
-        <small role="alert">
-          {t('Įrašo paleisti nepavyko. Bandyk dar kartą.', 'Could not play the clip. Try again.')}
-        </small>
-      )}
-      <div className="party-cards">
-        {choices.map((piece, index) => (
-          <button
-            key={piece.id}
-            className={'party-card party-piece' + state(chosen, index, answer)}
-            disabled={blocked || !heard || chosen !== null}
-            onClick={() => {
-              stop()
-              choose(index)
-            }}
-          >
-            <img src={asset('/worlds/' + piece.id + '.webp')} alt="" />
-            <span>{piece.title[s.lang]}</span>
-          </button>
-        ))}
-      </div>
-      {chosen !== null && (
-        <p>
-          {song.title[s.lang]} · {song.composer}
-        </p>
-      )}
-    </>
-  )
-}
-
 function state(chosen: number | null, index: number, answer: number) {
   if (chosen === null) return ''
   return index === answer ? ' right' : index === chosen ? ' wrong' : ''
@@ -251,14 +185,17 @@ function Mistake({ question, sound, chosen, choose, blocked }: QuestionProps & {
 }
 
 function Quiz({ game, players, onScores, onFinish, blocked, sound }: Props) {
-  const { t } = useGame()
-  const [questions] = useState(() => {
-    const levels = players.map((p) => p.level)
+  const { t, s } = useGame()
+  const levels = players.map((p) => p.level)
+  const [collection, setCollection] = useState(0)
+  const [questions, deal] = useState(() => {
     return game === 'guess' ? guessDeck(levels) : mistakeDeck(levels)
   })
   const [scores, score] = useState(() => blankScores(players.length))
   const [index, advance] = useState(0)
   const [chosen, select] = useState<number | null>(null)
+  const rounds = questions.length / players.length
+  const points = 200 / rounds
   const active = index % players.length
   const question = questions[index]
   const last = index === questions.length - 1
@@ -267,7 +204,7 @@ function Quiz({ game, players, onScores, onFinish, blocked, sound }: Props) {
   function choose(value: number) {
     if (blocked || chosen !== null) return
     select(value)
-    if (value === question.answer) score((old) => award(old, active, 100))
+    if (value === question.answer) score((old) => award(old, active, points))
   }
   function next() {
     if (blocked || chosen === null) return
@@ -277,15 +214,37 @@ function Quiz({ game, players, onScores, onFinish, blocked, sound }: Props) {
   }
   const props = { blocked, sound, choose, chosen }
   return (
-    <section className="fm-panel party-panel">
+    <section className={'fm-panel party-panel party-' + game}>
       <div className="party-turn">
-        <b>{players[active].name}</b>
+        <b>
+          {players[active].name}
+          {game === 'guess' && <span className="guess-score"> · {scores[active]}</span>}
+        </b>
         <span>
-          {t('Turas', 'Round')} {Math.floor(index / players.length) + 1} / 2
+          {t('Turas', 'Round')} {Math.floor(index / players.length) + 1} / {rounds}
         </span>
       </div>
+      {game === 'guess' && !index && chosen === null && (
+        <div className="tabs guess-collection" role="group" aria-label={t('Muzika', 'Music')}>
+          {collections.map((label, i) => (
+            <button
+              key={i}
+              aria-pressed={collection === i}
+              disabled={blocked}
+              onClick={() => {
+                if (i !== collection) {
+                  setCollection(i)
+                  deal(guessDeck(levels, Math.random, i))
+                }
+              }}
+            >
+              {label[s.lang]}
+            </button>
+          ))}
+        </div>
+      )}
       {'song' in question ? (
-        <Guess key={index} question={question} {...props} />
+        <Guess key={collection + '-' + index} question={question} {...props} />
       ) : (
         <Mistake key={index} question={question} {...props} />
       )}
@@ -308,8 +267,11 @@ function Quiz({ game, players, onScores, onFinish, blocked, sound }: Props) {
               {success ? (
                 <>
                   <CheckCircle size={20} />
-                  {t('Puiku! +100', 'Well done! +100')}
+                  {t('Puiku! +', 'Well done! +')}
+                  {points}
                 </>
+              ) : game === 'guess' ? (
+                t('Palygink garsus!', 'Compare the music!')
               ) : (
                 t('Teisingas atsakymas pažymėtas žaliai.', 'The correct answer is marked in green.')
               )}
@@ -322,7 +284,7 @@ function Quiz({ game, players, onScores, onFinish, blocked, sound }: Props) {
                 </>
               ) : (
                 <>
-                  {players[(active + 1) % players.length].name}
+                  {players.length === 1 ? t('Toliau', 'Next') : players[(active + 1) % players.length].name}
                   <ArrowRight />
                 </>
               )}

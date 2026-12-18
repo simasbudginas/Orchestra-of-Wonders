@@ -326,7 +326,21 @@ export function Help({ academy = false }: { academy?: boolean }) {
   return (
     <Modal title={t('Pagalba', 'Help')}>
       <div className="help">
-        <h3>{t('Pirmas žingsnis', 'Getting started')}</h3>
+        <h3>{t('Mano kelias', 'My journey')}</h3>
+        <p>
+          {t(
+            'Spausk „Paaiškink“ ir išgirsi, ką daryti. Pabaigus užduotį tavęs lauks kitas žingsnis. Paliesk „Mano kelias“, jei nori pats išsirinkti užduotį. Skiltyje „Vienam“ rasi žaidimus, pamokas, kūrybą ir sceną.',
+            'Tap Explain to hear what to do. Finish one step to see the next. Tap My journey to pick any step. Open Solo to play, learn, create or perform.',
+          )}
+        </p>
+        <h3>{t('Istorijos', 'Stories')}</h3>
+        <p>
+          {t(
+            'Pasirink Pelėdos istoriją. Pažiūrėk, kaip keičiasi scena, įsiklausyk į muziką ir paliesk atsakymą. Visas istorijas gali išgirsti dar kartą.',
+            'Choose an owl story. Watch the scene change, listen to the music, and tap your answer. You can play every story again.',
+          )}
+        </p>
+        <h3>{t('Žemėlapis', 'Map')}</h3>
         <p>
           {t(
             'Paliesk pastatą arba spausk „Visos vietos“. Telefone žemėlapį brauk į šonus. Rask septynias auksines natas ir išgirsi slaptą melodiją. Jei užstrigai, spausk „Paslėptos natos“. Saulės arba mėnulio mygtuku keisk metų laiką ir orą.',
@@ -336,8 +350,8 @@ export function Help({ academy = false }: { academy?: boolean }) {
         <h3>{t('Muzikantai ir namai', 'Musicians and homes')}</h3>
         <p>
           {t(
-            'Paspausk portretą ir pridėk muzikantą. Kiekvienas turi savo kūrinius, rekordus ir namus šioje naršyklėje. Įveik tris dienos užduotis ir gauk tris papildomas žvaigždutes. Namie už jas atrasi naujų daiktų. Vilk juos kur nori ir išbandyk instrumentus.',
-            'Tap the portrait to add a musician. Each has their own music, records and home in this browser. Finish three daily quests for three extra stars. Stars unlock items for your room. Drag them into place and try the instruments.',
+            'Paliesk portretą, pasirink draugą ir išsaugok. Vardo įrašyti nebūtina. Kiekvienas turi savo kūrinius, rekordus ir namus šioje naršyklėje. Įveik tris dienos užduotis ir gauk tris papildomas žvaigždutes. Namie už jas atrasi naujų daiktų. Vilk juos kur nori ir išbandyk instrumentus.',
+            'Tap your portrait, pick a friend and save. Typing a name is optional. Each has their own music, records and home in this browser. Finish three daily quests for three extra stars. Stars unlock items for your room. Drag them into place and try the instruments.',
           )}
         </p>
         <h3>{t('Kompozitoriaus studija', 'Composer’s Studio')}</h3>
@@ -356,8 +370,8 @@ export function Help({ academy = false }: { academy?: boolean }) {
         </p>
         <p>
           {t(
-            '„Ritmo mūšyje“ sukurk ritmą langeliuose arba mušk jį klavišais A ir D. Kitas žaidėjas jį atkartoja, pakeičia ir perduoda toliau. Pasirink ∞, jei norite žaisti be ratų limito.',
-            'In Rhythm Battle, build a beat on the grid or tap it with A and D. The next player echoes it, changes it and passes it on. Choose ∞ to play as many rounds as you like.',
+            '„Ritmo aide“ atkartok ritmą, sukeisk garsus arba pradėk nuo galo. Pauzes palik tuščias. Jei sunku, klausykis lėčiau. „Ritmo mūšyje“ sukurk ritmą langeliuose arba mušk jį klavišais A ir D. Kitas žaidėjas jį atkartoja, pakeičia ir perduoda toliau. Pasirink ∞, jei norite žaisti be ratų limito.',
+            'In Rhythm Echo, copy a beat, swap the sounds or play it backwards. Leave rests blank. Try a slower replay if needed. In Rhythm Battle, build a beat on the grid or tap it with A and D. The next player echoes it, changes it and passes it on. Choose ∞ to play as many rounds as you like.',
           )}
         </p>
         <p>

@@ -48,7 +48,7 @@ def english(root):
     return 24000, render
 
 
-def lithuanian(root):
+def lithuanian(root, *, accents=None):
     from piper_tts import PiperVoice, SynthesisConfig
     from piper_tts.config import PiperConfig
     import onnxruntime as ort
@@ -68,9 +68,17 @@ def lithuanian(root):
         config=PiperConfig.from_dict(settings),
     )
 
+    from piper_tts.phonemize_lithuanian import LithuanianPhonemizer
+
+    phonemizer = LithuanianPhonemizer(espeak_data_dir=engine.espeak_data_dir)
+    if accents:
+        # Keep context-specific accents local to this recording session.
+        phonemizer.dictionary.update(accents)
+
     def render(sentence, _):
         config = SynthesisConfig(normalize_audio=False, length_scale=1.5, noise_scale=.54, noise_w_scale=.52)
-        return np.concatenate([phrase.audio_float_array for phrase in engine.synthesize(sentence, config)])
+        phrases = (engine.phonemes_to_ids(part) for part in phonemizer.phonemize(sentence) if part)
+        return np.concatenate([engine.phoneme_ids_to_audio(ids, config) for ids in phrases])
 
     return 22050, render
 

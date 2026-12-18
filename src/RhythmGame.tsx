@@ -1,5 +1,18 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
-import { ArrowLeft, Gauge, Flame, Music2, Pause, Play, RotateCcw, Star } from 'lucide-react'
+import {
+  Circle,
+  Diamond,
+  Hexagon,
+  Triangle,
+  ArrowLeft,
+  Gauge,
+  Flame,
+  Music2,
+  Pause,
+  Play,
+  RotateCcw,
+  Star,
+} from 'lucide-react'
 import { audio, type Song } from './music'
 import { instruments } from './instruments'
 import { makeChart, scrollSpeed, multiplier, RhythmJudge, type Result, type Difficulty } from './rhythm'
@@ -19,6 +32,14 @@ type Props = {
   onEnd: (result: Result) => void
 }
 
+const signs = [Circle, Star, Diamond, Triangle, Hexagon]
+const signNames = [
+  ['Skritulys', 'Circle'],
+  ['Žvaigždė', 'Star'],
+  ['Rombas', 'Diamond'],
+  ['Trikampis', 'Triangle'],
+  ['Šešiakampis', 'Hexagon'],
+]
 const colors = ['#52f8cf', '#ff84bc', '#ffd459', '#72c8ff', '#be93ff']
 const blue = '#191638',
   gold = '#ffdb83',
@@ -397,10 +418,12 @@ export default function RhythmGame({
   const difficultyName = lang
     ? ['Easy', 'Medium', 'Hard'][difficulty]
     : ['Lengvas', 'Vidutinis', 'Sunkus'][difficulty]
-  const hint = t(
-    'Kai nata pasieks liniją, spausk jos klavišą.',
-    'Press the matching key as the note reaches the line.',
-  )
+  const hint = matchMedia('(pointer:coarse)').matches
+    ? t('Kai ženklai sutaps, paliesk tokį pat ženklą!', 'Tap the matching shape as it reaches the line!')
+    : t(
+        'Kai nata pasieks liniją, spausk jos klavišą.',
+        'Press the matching key as the note reaches the line.',
+      )
   return (
     <section className="rg-game" aria-label={t('Ritmo nuotykis', 'Rhythm Adventure')}>
       <canvas ref={canvas} aria-hidden="true" />
@@ -454,21 +477,26 @@ export default function RhythmGame({
       </div>
       <div className="rg-feedback" ref={feedback} />
       <div className="rg-pads" ref={pads}>
-        {keys.map((key, lane) => (
-          <button
-            key={key}
-            tabIndex={-1}
-            style={{ '--lane': colors[lane] } as CSSProperties}
-            onPointerDown={(e) => {
-              e.preventDefault()
-              e.currentTarget.setPointerCapture(e.pointerId)
-              controls.current.hit(lane, true)
-            }}
-            onLostPointerCapture={() => controls.current.hit(lane, false)}
-          >
-            {key}
-          </button>
-        ))}
+        {keys.map((key, lane) => {
+          const Sign = signs[lane]
+          return (
+            <button
+              aria-label={signNames[lane][lang] + ' · ' + key}
+              key={key}
+              tabIndex={-1}
+              style={{ '--lane': colors[lane] } as CSSProperties}
+              onPointerDown={(e) => {
+                e.preventDefault()
+                e.currentTarget.setPointerCapture(e.pointerId)
+                controls.current.hit(lane, true)
+              }}
+              onLostPointerCapture={() => controls.current.hit(lane, false)}
+            >
+              <Sign fill="currentColor" aria-hidden />
+              <span>{key}</span>
+            </button>
+          )
+        })}
       </div>
       {count > 0 && !paused && (
         <div className="rg-count">

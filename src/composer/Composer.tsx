@@ -129,6 +129,7 @@ function Studio({ home, playerId, loadId, blocked, onSave }: Props) {
     if (loadId) return shelf.saved.find((item) => item.id === loadId) ?? fresh()
     return [...shelf.drafts, ...shelf.saved].find((item) => item.id === shelf.active) ?? fresh()
   })
+  const [expanded, expand] = useState(false)
   const [history, past] = useState<Piece[]>([])
   const [future, ahead] = useState<Piece[]>([])
   const [part, switchPart] = useState(0)
@@ -530,7 +531,7 @@ function Studio({ home, playerId, loadId, blocked, onSave }: Props) {
           <SettingsButton />
         </div>
       </header>
-      <div className="cp-desk">
+      <div className="cp-desk" data-simple={!expanded}>
         <div className="cp-book">
           <label>
             <Pen />
@@ -750,6 +751,15 @@ function Studio({ home, playerId, loadId, blocked, onSave }: Props) {
         </div>
         <div className="cp-hint">
           <span role="status">{status}</span>
+          <button
+            type="button"
+            className="btn cp-more"
+            aria-expanded={expanded}
+            onClick={() => expand(!expanded)}
+          >
+            <SlidersHorizontal />
+            {expanded ? t('Mažiau', 'Less') : t('Daugiau', 'More')}
+          </button>
           <label>
             {t('Oktava', 'Octave')}
             <button

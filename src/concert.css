@@ -172,3 +172,134 @@
     max-width: 54vw;
   }
 }
+.concert-picker {
+  display: none;
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .concert .console {
+    bottom: max(2dvh, env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+  .concert .concert-header .round {
+    width: 42px;
+  }
+  .concert .concert-header .angles .btn {
+    min-height: 42px;
+    padding: 8px;
+    gap: 4px;
+  }
+  .concert .dock {
+    width: 96vw;
+    padding: 7px;
+    gap: 7px;
+  }
+  .concert .dock .round {
+    width: 42px;
+  }
+  .concert .dock.transport input {
+    min-width: 40px;
+  }
+  .concert .dock.part {
+    display: grid;
+    grid-template-columns: 1fr auto auto auto;
+    border-radius: 22px;
+  }
+  .concert .dock.part strong {
+    grid-column: 1/-1;
+    text-align: center;
+    font-size: 17px;
+  }
+  .concert .dock.part .btn {
+    padding-inline: 10px;
+  }
+  .concert .tip {
+    text-align: center;
+    font-size: 15px;
+  }
+  .concert .concert-picker {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: clamp(4px, 1vw, 8px);
+    width: min(94vw, 410px);
+  }
+  .concert .concert-picker button {
+    display: grid;
+    place-items: center;
+    position: relative;
+    aspect-ratio: 1;
+    border-radius: 17px;
+    background: var(--glass);
+    border: 2px solid #dcb4ff96;
+    box-shadow: var(--lift);
+  }
+  .concert-picker img {
+    position: absolute;
+    width: 84%;
+    height: 84%;
+    object-fit: contain;
+    filter: drop-shadow(0 1px 3px #100933);
+  }
+  .concert-picker button:has(svg) img {
+    opacity: 0.42;
+  }
+  .concert-picker svg {
+    position: absolute;
+    filter: drop-shadow(0 2px 3px #100933);
+  }
+  .concert .mixcard {
+    width: 94vw;
+    left: 3vw;
+    bottom: calc(80px + max(2dvh, env(safe-area-inset-bottom)));
+    max-height: calc(100dvh - 170px);
+    gap: 10px;
+  }
+  .concert .mixcard .chips {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .concert .mixcard .chips button {
+    font-size: 14px;
+    min-height: 40px;
+    padding-inline: 5px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .concert .console {
+    bottom: 8px;
+    gap: 6px;
+  }
+  .concert .dock {
+    padding: 4px 8px;
+  }
+  .concert .dock .round {
+    width: 38px;
+  }
+  .concert .dock .btn {
+    min-height: 38px;
+    padding: 6px 12px;
+  }
+  .concert .tip {
+    font-size: 14px;
+  }
+  .concert .mixcard {
+    max-height: calc(100dvh - 88px);
+    bottom: 70px;
+    gap: 8px;
+    padding: 12px;
+  }
+  .concert .mixcard > .row:first-child {
+    position: sticky;
+    top: -12px;
+    background: #30235a;
+    z-index: 1;
+  }
+  .concert .mixcard .chips {
+    grid-row: 2;
+  }
+  .concert .family.inactive {
+    display: none;
+  }
+  .concert .concert-header {
+    padding-top: 6px;
+  }
+}

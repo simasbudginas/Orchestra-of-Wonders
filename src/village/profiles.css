@@ -85,3 +85,44 @@
   box-shadow: 0 0 16px #fcbd4e99;
   transform: translateY(-5px);
 }
+.musician-row strong {
+  text-align: left;
+}
+.musician-row strong small {
+  display: block;
+  font-size: 0.74rem;
+}
+.musicians .musician-portraits {
+  padding-block: 3px;
+}
+.musician-portraits button {
+  max-width: 81px;
+}
+@media (max-width: 410px) {
+  .musicians .row-center {
+    gap: 6px;
+  }
+  .musicians .row-center .btn {
+    padding: 10px;
+    font-size: 15px;
+    min-height: 44px;
+  }
+  .musician-row button {
+    padding: 5px;
+    gap: 6px;
+  }
+  .musician-row button:last-child {
+    padding: 8px;
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .musician-row button strong {
+    font-size: 15px;
+  }
+  .musician-row button strong small {
+    font-size: 10px;
+  }
+  .musician-row button span:first-child {
+    width: 36px;
+  }
+}

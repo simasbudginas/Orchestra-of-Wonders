@@ -494,3 +494,209 @@
     min-height: 110px;
   }
 }
+
+/* Names sit under a picture on every card. Once the phrase has been heard,
+   its own small player lets learners compare possibilities by ear. */
+.party-guess .party-turn {
+  margin: 0;
+}
+.party-guess .guess-collection {
+  max-width: 100%;
+  font-size: clamp(14px, 1.3vw, 17px);
+}
+.party-guess .guess-collection button {
+  padding: 0.5em 0.95em;
+  min-height: 40px;
+}
+.party-guess .party-card {
+  position: relative;
+}
+.party-guess .party-compare {
+  min-height: 42px;
+}
+.party-guess .party-compare[aria-pressed='true'] {
+  color: #261240;
+  background: #ffdb60;
+}
+.party-guess .guess-cover {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  flex: 1;
+  opacity: 1;
+}
+.party-guess .guess-cover:hover:enabled {
+  background: #fff1;
+}
+.party-guess .guess-cover i {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 2px solid #fff3ae;
+  box-shadow: 0 3px 8px #17083596;
+}
+.party-guess .guess-cover i svg {
+  width: 63%;
+  height: 63%;
+  stroke-width: 2;
+}
+.party-guess .guess-symbol {
+  width: clamp(54px, 11vh, 98px);
+  aspect-ratio: 1;
+  left: 50%;
+  top: clamp(50px, 10vh, 94px);
+  translate: -50% -50%;
+  color: #fff5be;
+  background: linear-gradient(#6249aaee, #221b58eb);
+}
+.party-guess .guess-mark {
+  background: #287156;
+  color: #fff;
+  right: 5px;
+  top: 5px;
+  width: 31px;
+  height: 31px;
+}
+.party-guess .wrong .guess-mark {
+  background: #952744;
+}
+.party-guess .guess-mark svg {
+  stroke-width: 3;
+}
+.party-guess .party-piece span {
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.party-guess .guess-name {
+  color: #ffebaf;
+  font-weight: 900;
+}
+@media (max-width: 680px) {
+  .party-guess .guess-collection button {
+    padding-inline: 0.65em;
+  }
+  .party-guess .guess-symbol {
+    top: 39px;
+    width: 54px;
+  }
+  .party-guess .guess-cover span {
+    font-size: clamp(14px, 3.8vw, 16px);
+  }
+  .party-guess .party-listen .btn {
+    padding-inline: 9px;
+  }
+  .party-guess .party-listen progress {
+    width: clamp(62px, 22vw, 95px);
+  }
+  .party-guess .party-turn {
+    font-size: 13px;
+  }
+}
+@media (max-height: 690px) {
+  .party-guess.fm-panel {
+    padding: 9px;
+    gap: 5px;
+  }
+  .party-guess .fm-title {
+    font-size: 20px;
+  }
+  .party-guess .party-listen {
+    height: auto;
+    min-height: 40px;
+  }
+  .party-guess .party-bottom {
+    min-height: 28px;
+    gap: 5px;
+  }
+  .party-guess .party-bottom strong {
+    font-size: 13px;
+  }
+  .party-guess .party-compare {
+    min-height: 37px;
+  }
+  .party-guess .guess-cover span {
+    font-size: 14px;
+    padding: 4px 3px;
+  }
+  .party-guess .party-card.party-piece img {
+    height: 55px;
+  }
+  .party-guess .guess-symbol {
+    width: 43px;
+    top: 27px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .party-guess.fm-panel {
+    padding: 5px 9px;
+    gap: 4px;
+  }
+  .party-guess .guess-collection {
+    font-size: 13px;
+    grid-area: 1/1;
+  }
+  .party-guess .guess-collection button {
+    padding: 0.2em 0.8em;
+    min-height: 28px;
+  }
+  .party-guess .party-turn {
+    grid-area: 1/1;
+    pointer-events: none;
+  }
+  .party-guess .party-turn b {
+    max-width: 21%;
+  }
+  .party-guess .party-card.party-piece {
+    max-width: clamp(130px, 32vw, 200px);
+  }
+  .party-guess .party-compare {
+    min-height: 30px;
+  }
+  .party-guess .party-listen {
+    min-height: 32px;
+  }
+  .party-guess .party-card.party-piece img {
+    height: clamp(35px, 12vh, 60px);
+  }
+  .party-guess .guess-symbol {
+    width: clamp(29px, 11vh, 55px);
+    top: clamp(17px, 6vh, 30px);
+  }
+  .party-guess .party-cards {
+    margin: 0 0 2px;
+  }
+  .party-guess .guess-cover span {
+    font-size: 13px;
+  }
+}
+.guess-solo {
+  height: clamp(34px, 6vh, 52px);
+  width: clamp(42px, 8vh, 64px);
+  object-fit: contain;
+}
+.guess-score {
+  display: none;
+}
+@media (max-width: 380px) {
+  .guess-solo {
+    display: none;
+  }
+}
+@media (max-height: 680px) and (max-width: 680px), (max-height: 410px) {
+  /* Show the active player's score in the question instead of another row. */
+  .fm-root:has(.party-guess) .fm-scores {
+    display: none;
+  }
+  .party-guess .guess-score {
+    display: inline;
+  }
+  .party-guess:has(.guess-name) .fm-title {
+    display: none;
+  }
+  .party-guess .guess-name {
+    font-size: 13px;
+  }
+}

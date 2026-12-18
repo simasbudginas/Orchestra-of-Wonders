@@ -4,6 +4,7 @@ import {
   ArrowRight,
   BookOpen,
   Check,
+  Headphones,
   ChevronLeft,
   ChevronRight,
   Ear,
@@ -17,10 +18,23 @@ import { songs } from '../music/scores'
 import Recording from '../Recording'
 import type { ActivityProps } from './Places'
 import { stories, questions } from './book'
+import Teller from './Teller'
+import { loadRoster } from '../village/players'
+import './tales.css'
 
-export default function Library({ blocked, onComplete }: ActivityProps) {
-  const { s, t } = useGame()
-  const [page, show] = useState(0)
+export default function Library({ blocked, onComplete, continuePath }: ActivityProps) {
+  const { s, t, musician } = useGame()
+  const [completed, mark] = useState(() => {
+    const earned = loadRoster().players.find((player) => player.id === musician)?.earned ?? {}
+    return stories.filter((story) => earned['library:story-' + story.id]).map((story) => story.id)
+  })
+  const [page, show] = useState(() =>
+    Math.max(
+      0,
+      stories.findIndex((story) => !completed.includes(story.id)),
+    ),
+  )
+  const [reading, read] = useState(false)
   const [quiz, start] = useState<ReturnType<typeof questions>>()
   const [step, advance] = useState(0)
   const [picked, pick] = useState<number>()
@@ -48,7 +62,48 @@ export default function Library({ blocked, onComplete }: ActivityProps) {
   const cover = (id: string) => 'url(' + asset('/worlds/' + id + '.webp') + ')'
   return (
     <section className="pl-book">
-      {quiz && !active ? (
+      <nav className="story-tabs tabs" aria-label={t('Biblioteka', 'Library')}>
+        <button
+          aria-pressed={!quiz && !reading}
+          onClick={() => {
+            start(undefined)
+            read(false)
+          }}
+        >
+          <Headphones />
+          {t('Istorijos', 'Stories')}
+        </button>
+        <button
+          aria-pressed={!quiz && reading}
+          onClick={() => {
+            start(undefined)
+            read(true)
+          }}
+        >
+          <BookOpen />
+          {t('Knyga', 'Book')}
+        </button>
+        <button
+          aria-pressed={!!quiz}
+          onClick={() => {
+            if (!quiz) begin()
+          }}
+        >
+          <GraduationCap />
+          {t('Viktorina', 'Quiz')}
+        </button>
+      </nav>
+      {!quiz && !reading ? (
+        <Teller
+          key={song.id + s.lang}
+          {...{ song, blocked, completed, show, page, continuePath }}
+          onComplete={() => {
+            if (!completed.includes(song.id)) mark([...completed, song.id])
+            onComplete('story-' + song.id)
+          }}
+          onFinish={begin}
+        />
+      ) : quiz && !active ? (
         <article className="pl-frame pl-finished">
           <div className="pl-owl" style={{ backgroundImage: 'url(' + asset('/academy/cards.webp') + ')' }} />
           <Trophy aria-hidden />
@@ -59,7 +114,13 @@ export default function Library({ blocked, onComplete }: ActivityProps) {
             {t('Teisingi atsakymai', 'Correct answers')} · {points} / {quiz.length}
           </p>
           <div className="row-center">
-            <button className="btn" onClick={() => start(undefined)}>
+            <button
+              className="btn"
+              onClick={() => {
+                read(true)
+                start(undefined)
+              }}
+            >
               <BookOpen />
               {t('Grįžti į knygą', 'Back to the book')}
             </button>
@@ -153,7 +214,13 @@ export default function Library({ blocked, onComplete }: ActivityProps) {
           </div>
           <div className="row-center pl-book-nav">
             {quiz ? (
-              <button className="btn" onClick={() => start(undefined)}>
+              <button
+                className="btn"
+                onClick={() => {
+                  read(true)
+                  start(undefined)
+                }}
+              >
                 <ArrowLeft />
                 {t('Grįžti į knygą', 'Back to the book')}
               </button>

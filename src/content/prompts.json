@@ -1,0 +1,42 @@
+{
+  "garden": [
+    "Labas! Pradėkime nuo natų sodo. Paliesk visas septynias gėlytes ir paklausyk jų vardų.",
+    "Welcome! Let's start in the note garden. Touch all seven flowers to hear their names."
+  ],
+  "lake": [
+    "Padėk kiškiui perplaukti ežerą. Klausykis, ar garsas kyla, ar leidžiasi.",
+    "Help the rabbit cross the lake. Listen for the sound going up or down."
+  ],
+  "ear": [
+    "Ar girdi do, ar sol? Paklausyk ir paliesk tinkamą klavišą.",
+    "Can you hear do or sol? Listen and touch the matching key."
+  ],
+  "rhythm": [
+    "Paklausyk ritmo ir pamėgink jį pakartoti. Jei reikia, klausykis lėčiau.",
+    "Listen to the beat and try to copy it. You can listen more slowly too."
+  ],
+  "story": [
+    "Pelėda kviečia į kelionę laiku. Pasiklausyk istorijos ir atsakyk į klausimą.",
+    "Owl invites you to travel back in time. Listen to a story and answer a question."
+  ],
+  "memory": [
+    "Įsimink du garsus ir pakartok juos ta pačia tvarka.",
+    "Remember two sounds and play them back in the same order."
+  ],
+  "lyre": [
+    "Užeik į lapino dirbtuves. Išrink stygą, suderink lyrą ir pagrok melodiją.",
+    "Visit the fox's workshop. Choose a string, tune the lyre, and play a tune."
+  ],
+  "concert": [
+    "Laikas tavo koncertui! Išsirink melodiją ir pagrok ją kartu su orkestru.",
+    "It's concert time! Pick a tune and play along with the orchestra."
+  ],
+  "done": [
+    "Puiku! Įveikei visą kelią. Dabar pakviesk šeimą pagroti drauge!",
+    "Bravo! You've finished your journey. Invite your family to play together!"
+  ],
+  "profile": [
+    "Pasirink draugą. Jei nori, įrašyk savo vardą. Tavo žvaigždutės liks čia.",
+    "Choose a friend. You can type a name if you like. Your stars will stay here."
+  ]
+}

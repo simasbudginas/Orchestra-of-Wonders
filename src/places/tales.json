@@ -1,0 +1,38 @@
+{
+  "spring": [
+    ["Ankstyvas rytas Venecijoje. Ar girdi, kaip čiulba paukščiai?", "Early morning in Venice. Can you hear the birds singing?"],
+    ["Čia gyveno Vivaldis. Jis mokė mergaites groti smuiku.", "Vivaldi lived here. He taught girls to play the violin."],
+    ["Kartą jis sugalvojo, kaip smuiku pamėgdžioti paukščius. Taip suskambo pavasaris!", "One day he found a way to make violins sing like birds. That was the sound of spring!"],
+    ["Kuo Vivaldis mokė groti? Smuiku ar būgnu?", "What did Vivaldi teach his pupils to play? The violin or the drum?"]
+  ],
+  "night": [
+    ["Rieda karieta. Joje sėdi mažasis Mocartas ir jo sesuo.", "A carriage rolls by. Inside are little Mozart and his sister."],
+    ["Jiedu keliauja po Europą. Kur tik sustoja, ten abu koncertuoja!", "They travel across Europe. Wherever they stop, the two of them give a concert!"],
+    ["Užaugęs Mocartas Vienoje sukūrė mažąją nakties muziką. Joje groja vien styginiai.", "Years later in Vienna, Mozart wrote A Little Night Music. Only string instruments play in it."],
+    ["Kada danguje šviečia žvaigždės iš šios istorijos? Dieną ar naktį?", "When do the stars in this story shine in the sky? In the day or at night?"]
+  ],
+  "joy": [
+    ["Įsivaizduok, kad tavo mėgstama daina skamba tik tavo mintyse.", "Imagine hearing your favourite song just inside your head."],
+    ["Bethovenas beveik nieko nebegirdėjo. Tačiau mintyse jis vis dar girdėjo muziką.", "Beethoven had lost almost all his hearing. But in his mind, he could still hear music."],
+    ["Devintosios simfonijos pabaigoje prie orkestro jis pakvietė prisijungti visą chorą!", "At the end of his Ninth Symphony he invited a whole choir to join the orchestra!"],
+    ["Kaip vadiname daug žmonių, kurie dainuoja kartu? Choru ar orkestru?", "What do we call a group of people singing together? A choir or an orchestra?"]
+  ],
+  "tell": [
+    ["Teatre gęsta šviesos. Uždanga dar nepakilo.", "The theatre lights go out. The curtain is still down."],
+    ["Prieš operą orkestras groja įžangą. Ji vadinama uvertiūra.", "Before the opera, the orchestra plays an introduction. It’s called an overture."],
+    ["Rosinis sukūrė uvertiūrą, kurios pabaigoje išgirsi lyg šuoliuojančius žirgus!", "Rossini wrote an overture that ends with the sound of galloping horses!"],
+    ["Kurį gyvūną primena ši muzika? Vėžlį ar žirgą?", "Which animal does this music remind you of? A tortoise or a horse?"]
+  ],
+  "king": [
+    ["Tipu, tapu... Kas ten sėlina kalno oloje?", "Tiptoe, tiptoe... Who’s creeping through the mountain cave?"],
+    ["Norvegijoje Grigas sukūrė muziką spektakliui apie berniuką, vardu Peras.", "In Norway, Grieg wrote music for a play about a boy called Peer."],
+    ["Perą apsupa troliai! Jų žingsniai vis greitesni, o muzika vis garsesnė!", "Trolls surround Peer! Their steps get faster and the music gets louder!"],
+    ["Kaip keičiasi trolių žingsniai? Greitėja ar lėtėja?", "What happens to the trolls’ footsteps? Do they speed up or slow down?"]
+  ],
+  "fairy": [
+    ["Paryžiuje Čaikovskis išgirdo paslaptingą garsą. Lyg skambėtų maži varpeliai!", "In Paris, Tchaikovsky heard a mysterious sound. It was like tiny bells!"],
+    ["Tai buvo čelesta. Paspaudi klavišą, o viduje plaktukas suduoda per metalinę plokštelę.", "It was a celesta. Press a key and a little hammer strikes a metal bar inside."],
+    ["Šį skambesį kompozitorius padovanojo fėjai. Pagal jį ji šoka balete „Spragtukas“.", "The composer gave this sound to a fairy. She dances to it in his ballet, The Nutcracker."],
+    ["Kas skamba čelestos viduje? Stygos ar metalinės plokštelės?", "What rings inside the celesta? Strings or metal bars?"]
+  ]
+}

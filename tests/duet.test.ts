@@ -4,8 +4,8 @@ import { repertoire } from '../src/academy/repertoire'
 import { padKeys } from '../src/family/games'
 
 describe('family duet', () => {
-  it('preserves the six melodies and meters and always offers four usable keys', () => {
-    expect(pieces.length).toBe(6)
+  it('preserves all fourteen melodies and meters and always offers four usable keys', () => {
+    expect(pieces.length).toBe(14)
     pieces.forEach(({ steps, total, meter }, i) => {
       expect(
         steps.flatMap((step) => (step.voices[0].pitch === null ? [] : [[step.at, step.voices[0].pitch]])),

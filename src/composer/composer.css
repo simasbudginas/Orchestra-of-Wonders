@@ -888,3 +888,184 @@
     --gap: 7px;
   }
 }
+/* A first melody only needs the keys, playback, save and a way to undo.
+   Keep the full set of editing controls one tap away on phones. */
+.cp-desk .cp-more {
+  display: none;
+}
+@media (max-width: 700px), (max-height: 500px) and (orientation: landscape) {
+  .cp-desk .cp-more {
+    display: flex;
+    width: auto;
+    height: auto;
+    min-height: 38px;
+    gap: 4px;
+    padding: 5px 10px;
+    font-size: 13px;
+  }
+  .cp-desk .cp-hint {
+    flex-wrap: wrap;
+    font-size: 13px;
+    gap: 6px;
+  }
+  .cp-desk .cp-hint span {
+    flex: 1;
+    min-width: 50%;
+  }
+  .cp-desk .cp-hint label {
+    margin-inline: auto;
+  }
+  .cp-desk .cp-book input {
+    font-size: 16px;
+  }
+  .cp-desk[data-simple='true'] .cp-hint label,
+  .cp-desk[data-simple='true'] .cp-tools .cp-durations,
+  .cp-desk[data-simple='true'] .cp-tools > .btn,
+  .cp-desk[data-simple='true'] .cp-gain,
+  .cp-desk[data-simple='true'] .cp-speed,
+  .cp-desk[data-simple='true'] .cp-transport > .round {
+    display: none;
+  }
+  .cp-desk[data-simple='true'] .cp-tools {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .cp-desk[data-simple='true'] .cp-tools select {
+    max-width: none;
+    min-height: 40px;
+  }
+  .cp-desk[data-simple='true'] .cp-edit .round {
+    width: 40px;
+  }
+  .cp-desk[data-simple='true'] .cp-transport > .btn {
+    flex: 1;
+    min-height: 42px;
+    font-size: 15px;
+  }
+  .cp-desk[data-simple='true'] .cp-moods button {
+    min-height: 40px;
+  }
+  .cp-desk[data-simple='true'] .cp-meter button {
+    min-height: 31px;
+  }
+  .cp-desk[data-simple='true'] .cp-book button {
+    min-height: 38px;
+  }
+}
+@media (max-width: 700px) and (orientation: portrait) {
+  .cp-desk[data-simple='true'] {
+    --staff: clamp(109px, 17vh, 159px);
+    --gap: 10px;
+    font-size: 14px;
+  }
+  .cp-desk[data-simple='true'] .cp-moods button {
+    font-size: 12px;
+  }
+  .cp-desk[data-simple='true'] .ak-piano > div {
+    height: clamp(100px, 16vh, 156px);
+  }
+}
+@media (max-width: 700px) and (max-height: 713px) and (orientation: portrait) {
+  .cp-desk[data-simple='true'] {
+    --staff: clamp(90px, 15vh, 112px);
+    --gap: 7px;
+    font-size: 13px;
+  }
+  .cp-desk[data-simple='true'] .cp-book label,
+  .cp-desk[data-simple='true'] .cp-moods {
+    display: none;
+  }
+  .cp-desk[data-simple='true'] .cp-empty {
+    margin-top: calc(var(--staff) * 0.15);
+  }
+  .cp-desk[data-simple='true'] .ak-piano > div {
+    height: clamp(84px, 16vh, 118px);
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .composer {
+    padding: 5px 0 8px;
+    gap: 5px;
+  }
+  .composer .cp-head h1 {
+    font-size: 20px;
+  }
+  .composer .cp-head .round {
+    width: 36px;
+  }
+  .cp-desk[data-simple='true'] {
+    --gap: 6px;
+    --control: 37px;
+    --staff: clamp(78px, 24dvh, 126px);
+    width: 97vw;
+    padding: 7px;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    grid-template-areas: 'book paper' 'transport paper' 'tools paper' 'hint hint' 'keys keys';
+    font-size: 13px;
+    align-items: center;
+  }
+  .cp-desk[data-simple='true'] .cp-book {
+    grid-area: book;
+    display: grid;
+    grid-template-columns: auto 1fr 1fr auto;
+    gap: 6px;
+  }
+  .cp-desk[data-simple='true'] .cp-book .btn {
+    padding: 5px;
+    font-size: 13px;
+  }
+  .cp-desk[data-simple='true'] .cp-book .btn svg,
+  .cp-desk[data-simple='true'] .cp-book label,
+  .cp-desk[data-simple='true'] .cp-transport .cp-moods {
+    display: none;
+  }
+  .cp-desk[data-simple='true'] .cp-transport {
+    grid-area: transport;
+    gap: 5px;
+  }
+  .cp-desk[data-simple='true'] .cp-tools {
+    grid-area: tools;
+    display: grid;
+  }
+  .cp-desk[data-simple='true'] .cp-paper {
+    grid-area: paper;
+    gap: 5px;
+  }
+  .cp-desk[data-simple='true'] .cp-manuscript {
+    padding: 4px;
+  }
+  .cp-desk[data-simple='true'] .cp-meter {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .cp-desk[data-simple='true'] .cp-meter strong {
+    font-size: 13px;
+  }
+  .cp-desk[data-simple='true'] .cp-meter:has(button) span {
+    display: none;
+  }
+  .cp-desk[data-simple='true'] .cp-meter button {
+    padding: 4px 8px;
+  }
+  .cp-desk[data-simple='true'] .cp-empty {
+    height: auto;
+    font-size: 13px;
+    margin-top: calc(var(--staff) * 0.15);
+    padding: 3px;
+  }
+  .cp-desk[data-simple='true'] .cp-hint {
+    grid-area: hint;
+  }
+  .cp-desk[data-simple='true'] .ak-piano {
+    grid-area: keys;
+    padding: 6px;
+  }
+  .cp-desk[data-simple='true'] .ak-piano > div {
+    height: clamp(77px, 27dvh, 138px);
+  }
+  .cp-desk[data-simple='true'] .ak-piano kbd {
+    display: none;
+  }
+  .cp-desk[data-simple='true'] .ak-key {
+    padding-bottom: 7px;
+  }
+}
