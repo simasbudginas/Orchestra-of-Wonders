@@ -1,0 +1,272 @@
+.meadow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.meadow.still * {
+  animation-play-state: paused !important;
+}
+.meadow i,
+.meadow span,
+.meadow b,
+.meadow > div {
+  position: absolute;
+}
+.meadow svg {
+  width: 100%;
+  display: block;
+  filter: drop-shadow(0 1px 2px #3e152b85);
+}
+.fox-trail {
+  left: 41%;
+  top: 61%;
+  width: 4.7%;
+  animation: fox-trail 17s linear -4s infinite;
+}
+.hare-trail {
+  left: 21%;
+  top: 93%;
+  width: 2.7%;
+  animation: hare-trail 13s linear -2s infinite;
+}
+.meadow > div svg {
+  animation: face-trail 17s linear -4s infinite;
+}
+.meadow .valley-hare {
+  animation-duration: 13s;
+  animation-delay: -2s;
+}
+@keyframes face-trail {
+  0%,
+  48%,
+  100% {
+    scale: 1 1;
+  }
+  50%,
+  98% {
+    scale: -1 1;
+  }
+}
+@keyframes fox-trail {
+  0%,
+  100% {
+    transform: translate(0, -70%);
+  }
+  24%,
+  76% {
+    transform: translate(6cqw, -85%);
+  }
+  50% {
+    transform: translate(12cqw, -46%);
+  }
+}
+@keyframes hare-trail {
+  0%,
+  100% {
+    transform: translate(0, -78%);
+  }
+  27%,
+  73% {
+    transform: translate(4cqw, -103%);
+  }
+  50% {
+    transform: translate(7.5cqw, -72%);
+  }
+}
+.valley-fox .paw {
+  transform-origin: 53px 44px;
+  animation: fox-step 0.33s ease-in-out infinite alternate;
+}
+.valley-fox .paw.far {
+  animation-direction: alternate-reverse;
+}
+.fox-coat {
+  animation: trot 0.33s ease-in-out infinite alternate;
+}
+.fox-tail {
+  transform-origin: 43px 47px;
+  animation: swing-tail 0.63s ease-in-out infinite alternate;
+}
+@keyframes fox-step {
+  from {
+    transform: skewX(21deg);
+  }
+  to {
+    transform: skewX(-21deg);
+  }
+}
+@keyframes trot {
+  to {
+    transform: translateY(-3px);
+  }
+}
+@keyframes swing-tail {
+  from {
+    rotate: 12deg;
+  }
+  to {
+    rotate: -16deg;
+  }
+}
+.hare-hop {
+  animation: hop 0.87s ease-in-out infinite;
+  transform-origin: 32px 72px;
+}
+.hare-ears {
+  animation: ears 0.87s ease-in-out infinite;
+  transform-origin: 37px 32px;
+}
+@keyframes hop {
+  0%,
+  70%,
+  100% {
+    transform: translateY(0);
+  }
+  12%,
+  60% {
+    transform: scale(1.05, 0.94);
+  }
+  35% {
+    transform: translateY(-16px) rotate(6deg);
+  }
+}
+@keyframes ears {
+  35% {
+    rotate: -24deg;
+  }
+  60% {
+    rotate: 10deg;
+  }
+}
+.meadow i {
+  background: #fffeed;
+  clip-path: polygon(50% 0, 60% 41%, 100% 50%, 60% 59%, 50% 100%, 40% 59%, 0 50%, 40% 41%);
+  width: 1.55cqw;
+  aspect-ratio: 1;
+  animation: shine 4.2s ease both infinite;
+}
+.meadow span {
+  width: 1.9cqw;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, #fff, transparent);
+  animation: chimney 4.8s linear infinite;
+  opacity: 0;
+}
+@keyframes chimney {
+  0% {
+    transform: translate(-42%, -42%) scale(0.6);
+  }
+  15% {
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate(-205%, -295%) scale(2.4);
+    opacity: 0;
+  }
+}
+@keyframes shine {
+  0%,
+  45%,
+  100% {
+    opacity: 0;
+    scale: 0.1;
+    rotate: 0deg;
+  }
+  20% {
+    opacity: 1;
+    scale: 1;
+    rotate: 90deg;
+  }
+}
+.meadow b {
+  height: 0.42cqw;
+  width: 0.42cqw;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 5px white;
+  animation: meadow-fall linear infinite;
+}
+.meadow b:nth-child(odd) {
+  scale: 0.65;
+}
+.meadow.leaves b,
+.meadow.petals b {
+  width: 0.9cqw;
+  height: 0.52cqw;
+  background: #ffafb4;
+  border-radius: 80% 6%;
+  box-shadow: 0 1px 2px #75113670;
+}
+.meadow.leaves b {
+  background: #f7831d;
+}
+.meadow.rainfall b {
+  width: 1.5px;
+  height: 1.65cqw;
+  background: linear-gradient(transparent, #def4ffac);
+  border-radius: 1px;
+  box-shadow: none;
+  animation-name: meadow-rain;
+}
+.meadow.fireflies b {
+  animation-name: meadow-flit;
+  background: #ffffb4;
+  box-shadow:
+    0 0 4px 2px #ffb631,
+    0 0 10px 4px #fff689;
+}
+@keyframes meadow-rain {
+  from {
+    transform: translate(0, -4cqw) rotate(12deg);
+  }
+  to {
+    transform: translate(-15cqw, 70cqw) rotate(12deg);
+  }
+}
+@keyframes meadow-fall {
+  0% {
+    transform: translate(0, -3cqw);
+  }
+  50% {
+    transform: translate(-5cqw, 35cqw) rotate(620deg);
+  }
+  100% {
+    transform: translate(-1cqw, 70cqw) rotate(1300deg);
+  }
+}
+@keyframes meadow-flit {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 59cqw);
+  }
+  22% {
+    opacity: 1;
+    transform: translate(1cqw, 51cqw);
+  }
+  45% {
+    opacity: 0.4;
+    transform: translate(-2cqw, 43cqw);
+  }
+  70% {
+    opacity: 1;
+    transform: translate(1cqw, 37cqw);
+  }
+  95% {
+    opacity: 0;
+    transform: translate(-1cqw, 30cqw);
+  }
+}
+
+/* Reduced motion keeps the weather visible without animation. */
+.app:not(.reduced) .meadow b {
+  top: 0 !important;
+}
+.reduced .fox-trail {
+  transform: translate(6cqw, -85%);
+}
+.reduced .hare-trail {
+  transform: translate(4cqw, -103%);
+}

@@ -40,7 +40,7 @@ export default function Concert({
   home: () => void
   overlay: boolean
 }) {
-  const { s, t, open, p, update } = useGame()
+  const { s, t, open, p, update, reward } = useGame()
   const l = s.lang
   const [phase, setPhase] = useState<StageProps['phase']>(s.reduced ? 'idle' : 'intro')
   const [camera, angle] = useState<StageProps['camera']>('front')
@@ -112,6 +112,7 @@ export default function Concert({
         clearInterval(handle)
         setPhase('end')
         audio.applause()
+        reward('orchestra', song.id)
         if (!p.concerts.includes(song.id)) update({ concerts: [...p.concerts, song.id] })
       }
     }, 80)

@@ -4,6 +4,18 @@ import { Music, RotateCcw } from 'lucide-react'
 import { Game, type GameState, type Panel } from './ui'
 import Karaoke from './Karaoke.tsx'
 import { Menu } from './Menu'
+import World from './village/World'
+import Profiles from './village/Profiles'
+import {
+  award,
+  calendar,
+  loadRoster,
+  newPlayer,
+  starCount,
+  personal,
+  type Place,
+  type Award,
+} from './village/players'
 import { Results, Selection, type SelectionState } from './Selection'
 import { Settings, Achievements, Help } from './Options'
 import { Profile, Catalog, Quiz } from './Learning'
@@ -14,12 +26,25 @@ import './style.css'
 import './windows.css'
 
 const academyOnly = import.meta.env.VITE_ACADEMY_ONLY === 'true'
+const composerOnly = import.meta.env.VITE_COMPOSER_ONLY === 'true'
+const initialView = academyOnly ? 'academy' : composerOnly ? 'composer' : 'home'
+const Family = lazy(() => import('./family/Family'))
+const Composer = lazy(() => import('./composer/Composer'))
+const Cottage = lazy(() => import('./cottage/Cottage'))
+const Places = lazy(() => import('./places/Places'))
 const Academy = lazy(() => import('./academy/Academy'))
 const Studio = lazy(() => import('./Studio'))
 const Concert = lazy(() => import('./Concert'))
 const RhythmGame = lazy(() => import('./RhythmGame'))
 type Screen =
   | 'home'
+  | 'classic'
+  | 'family'
+  | 'composer'
+  | 'cottage'
+  | 'lake'
+  | 'library'
+  | 'workshop'
   | 'studio'
   | 'academy'
   | 'karaoke'
@@ -53,8 +78,11 @@ function App() {
   const [s, settings] = useState(() =>
     read('settings', { ...defaultSettings, reduced: matchMedia('(prefers-reduced-motion: reduce)').matches }),
   )
-  const [p, progress] = useState(() => read('progress', empty))
-  const [view, change] = useState<Screen>(academyOnly ? 'academy' : 'home')
+  const [roster, setRoster] = useState(loadRoster)
+  const { active } = roster
+  const [loadId, loadPiece] = useState<string>()
+  const [p, progress] = useState(() => read(personal('progress', active), empty))
+  const [view, change] = useState<Screen>(initialView)
   const [panels, show] = useState<Panel[]>([])
   const [choice, select] = useState<SelectionState>({
     index: 0,
@@ -70,12 +98,49 @@ function App() {
   const song = songs[index]
   const panel = panels[panels.length - 1]
   const t = (lt: string, en: string) => (s.lang ? en : lt)
+  const players = roster.players.map((p) => ({
+    ...p,
+    name: p.name || t('Muzikantas', 'Musician'),
+    stars: starCount(p),
+  }))
+  const player = players.find((p) => p.id === active)!
+  function reward(place: Award, key: string, stars = 3, ids = [active]) {
+    const day = new Date()
+    setRoster((old) => ({
+      ...old,
+      players: old.players.map((p) => (ids.includes(p.id) ? award(p, place, key, stars, calendar(day)) : p)),
+    }))
+  }
+  function switchProfile(id: string) {
+    if (id !== active) {
+      progress(read(personal('progress', id), empty))
+      setRoster((old) => ({ ...old, active: id }))
+      select({ index: 0, id: songs[0].parts[0].id, difficulty: 0, rhythm: false })
+      loadPiece(undefined)
+    }
+    show([])
+  }
+  function editProfile(name: string, avatar: number, id?: string) {
+    const key = id || Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 9)
+    setRoster((old) => ({
+      ...old,
+      players: id
+        ? old.players.map((p) => (p.id === id ? { ...p, name, avatar } : p))
+        : [...old.players, newPlayer(key, name, avatar)],
+    }))
+    switchProfile(key)
+  }
   const ctx: GameState = {
+    musician: active,
+    reward,
     s,
     p,
     t,
     set: (values) => settings((old) => ({ ...old, ...values })),
-    update: (values) => progress((old) => ({ ...old, ...values })),
+    update: (values) => {
+      progress((old) => ({ ...old, ...values }))
+      if (values.quiz) reward('quiz', 'instruments', 2)
+    },
     open: (target) => show((old) => [...old, target]),
     close: () => show((old) => old.slice(0, -1)),
   }
@@ -83,18 +148,21 @@ function App() {
     document.documentElement.lang = s.lang ? 'en' : 'lt'
     document.title = academyOnly
       ? t('Magiškoji natų akademija', 'Magical Note Academy')
-      : t('Stebuklų orkestras', 'Orchestra of Wonders')
+      : composerOnly
+        ? t('Kompozitoriaus studija', 'Composer’s Studio')
+        : t('Stebuklų orkestras', 'Orchestra of Wonders')
     save('settings', s)
     audio.volume(s.mute ? 0 : s.volume, s.mute ? 0 : s.effectsVolume)
   }, [s])
-  useEffect(() => save('progress', p), [p])
+  useEffect(() => save(personal('progress', active), p), [p, active])
+  useEffect(() => save('musicians', roster), [roster])
   useEffect(() => {
     window.scrollTo(0, 0)
   }, [view])
   useEffect(() => {
     function escape(e: KeyboardEvent) {
       if (e.key === 'Escape' && panel === undefined) {
-        if (view === 'select' || view === 'karaoke' || view === 'studio') home()
+        if (view === 'classic' || view === 'select' || view === 'karaoke' || view === 'studio') home()
         if (view === 'results' || view === 'error' || view === 'loading') back()
       }
     }
@@ -108,7 +176,14 @@ function App() {
     change(screen)
   }
   function home() {
-    leave(academyOnly ? 'academy' : 'home')
+    leave(initialView)
+  }
+  function visit(place: Place, pieceId?: string) {
+    if (place === 'orchestra' || place === 'beat') choose(place === 'beat')
+    else {
+      loadPiece(pieceId)
+      leave(place)
+    }
   }
   function back() {
     leave('select')
@@ -142,6 +217,7 @@ function App() {
     else {
       const { best, scores } = record(p.scores, scoreKey(song.id, id, difficulty), score)
       ctx.update({ scores })
+      if (score.accuracy > 0) reward('beat', scoreKey(song.id, id, difficulty), Math.max(1, score.medal))
       finish({ ...score, best })
     }
     audio.chime()
@@ -153,7 +229,10 @@ function App() {
         <Music className="loader" size={48} />
         <h2>{t('Ruošiama scena…', 'Preparing the stage…')}</h2>
         <progress max={song.parts.length} value={ready} aria-label={t('Įkeltos partijos', 'Loaded parts')} />
-        <button className="btn" onClick={view === 'studio' || view === 'academy' ? home : back}>
+        <button
+          className="btn"
+          onClick={view === 'loading' || view === 'concert' || view === 'rhythm' ? back : home}
+        >
           {t('Atšaukti', 'Cancel')}
         </button>
       </div>
@@ -162,11 +241,26 @@ function App() {
   return (
     <Game.Provider value={ctx}>
       <div
-        className={'app screen-' + view + (view === 'home' ? ' home' : '') + (s.reduced ? ' reduced' : '')}
+        className={
+          'app screen-' +
+          view +
+          (view === 'home' || view === 'classic' ? ' home' : '') +
+          (s.reduced ? ' reduced' : '')
+        }
       >
-        {view === 'home' && s.effects && !s.reduced && <Stars />}
         {view === 'home' && (
+          <World
+            key={active}
+            player={player}
+            visit={visit}
+            classic={() => change('classic')}
+            blocked={!!panels.length}
+          />
+        )}
+        {view === 'classic' && s.effects && !s.reduced && <Stars />}
+        {view === 'classic' && (
           <Menu
+            world={home}
             academy={() => change('academy')}
             choose={choose}
             karaoke={() => change('karaoke')}
@@ -200,6 +294,43 @@ function App() {
           </div>
         )}
         <Suspense fallback={loading}>
+          {view === 'composer' && (
+            <Composer
+              home={composerOnly ? undefined : home}
+              playerId={active}
+              loadId={loadId}
+              blocked={!!panels.length}
+              onSave={() => reward('composer', 'piece')}
+            />
+          )}
+          {view === 'family' && (
+            <Family
+              home={home}
+              playerId={active}
+              players={players}
+              blocked={!!panels.length}
+              onComplete={(ids, game) => reward('family', game, 3, ids)}
+            />
+          )}
+          {view === 'cottage' && (
+            <Cottage
+              key={active}
+              home={home}
+              player={player}
+              profiles={() => ctx.open('musicians')}
+              compose={(id) => visit('composer', id)}
+              listen={() => visit('lake')}
+              blocked={!!panels.length}
+            />
+          )}
+          {(view === 'workshop' || view === 'library' || view === 'lake') && (
+            <Places
+              home={home}
+              place={view}
+              blocked={!!panels.length}
+              onComplete={() => reward(view, 'visit')}
+            />
+          )}
           {view === 'academy' && <Academy home={academyOnly ? undefined : home} blocked={!!panels.length} />}
           {view === 'studio' && <Studio home={home} />}
           {view === 'karaoke' && <Karaoke home={home} />}
@@ -220,9 +351,12 @@ function App() {
         {view === 'results' && (
           <Results choice={choice} result={result} replay={() => start()} back={back} home={home} />
         )}
+        {panel === 'musicians' && (
+          <Profiles players={players} active={active} choose={switchProfile} edit={editProfile} />
+        )}
         {panel === 'catalog' && <Catalog />}
-        {panel === 'trophies' && <Achievements />}
-        {panel === 'settings' && <Settings academy={view === 'academy'} />}
+        {panel === 'trophies' && <Achievements player={player} />}
+        {panel === 'settings' && <Settings academy={view === 'academy' || composerOnly} />}
         {panel === 'help' && <Help academy={view === 'academy'} />}
         {panel === 'quiz' && <Quiz />}
         {typeof panel === 'number' && <Profile id={panel} />}

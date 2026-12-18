@@ -42,7 +42,7 @@ function questions() {
 }
 
 export default function Studio({ home }: { home: () => void }) {
-  const { s, t } = useGame()
+  const { s, t, reward } = useGame()
   const canvas = useRef<HTMLCanvasElement>(null)
   const source = useTrack('/fairy.mp3')
   const [music] = useState(() => new Audio())
@@ -86,6 +86,7 @@ export default function Studio({ home }: { home: () => void }) {
     const onEnd = () => {
       changePlay(false)
       finish(true)
+      reward('studio', 'dance')
       setNow(music.duration)
     }
     function hide() {
@@ -254,6 +255,7 @@ export default function Studio({ home }: { home: () => void }) {
   function advance() {
     if (index === round.length - 1) {
       done(true)
+      reward('studio', 'quiz')
       changePlay(false)
       return
     }

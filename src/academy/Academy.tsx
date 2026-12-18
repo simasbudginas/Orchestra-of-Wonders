@@ -14,6 +14,7 @@ import {
 import { useGame, IconButton } from '../ui'
 import { Fullscreen, SettingsButton, SoundButton } from '../Menu'
 import { asset } from '../assets'
+import { personal } from '../village/players'
 import { read, save } from '../save'
 import { initial, recordAttempt, noteName, noteColor, scale, type Book } from './notes'
 import { AcademySound } from './sound'
@@ -170,12 +171,12 @@ function Progress({
 }
 
 export default function Academy({ home, blocked }: { home?: () => void; blocked: boolean }) {
-  const { t, s, open, set } = useGame()
+  const { t, s, open, set, musician, reward } = useGame()
   const [mode, show] = useState(-1)
   const [level, setLevel] = useState(0)
   const [session, restart] = useState(0)
   const [result, finish] = useState<number>()
-  const [book, update] = useState(() => read('academy', initial))
+  const [book, update] = useState(() => read(personal('academy', musician), initial))
   const [sound] = useState(() => new AcademySound())
   const [hidden, hide] = useState(document.hidden)
   const [failed, fail] = useState(false)
@@ -213,8 +214,8 @@ export default function Academy({ home, blocked }: { home?: () => void; blocked:
     else go(-1)
   }
   useEffect(() => {
-    save('academy', book)
-  }, [book])
+    save(personal('academy', musician), book)
+  }, [book, musician])
   useEffect(() => {
     sound.options(s)
   }, [sound, s])
@@ -244,6 +245,7 @@ export default function Academy({ home, blocked }: { home?: () => void; blocked:
   }
   function onComplete(stars: number, lesson = level) {
     const key = mode + '-' + lesson
+    reward('academy', key, stars)
     update((old) => ({ ...old, stars: { ...old.stars, [key]: Math.max(stars, old.stars[key] || 0) } }))
     if (multi) {
       sound.stop()

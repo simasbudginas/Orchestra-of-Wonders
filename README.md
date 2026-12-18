@@ -1,17 +1,39 @@
 # Stebuklų orkestras · Orchestra of Wonders
 
-Lietuviškas ir angliškas naršyklinis muzikos žaidimas. Skirtas kompiuteriui su pele ir klaviatūra. Žaidime yra 10 orkestrinių aranžuočių, po šešias atskirai valdomas partijas, 27 instrumentai ir 180 ritmo sekų. Dvi kalėdines dainas galima dainuoti abiem kalbomis. Šokių studijoje trys pelytės atlieka baletą ir kviečia susipažinti su devyniais judesiais. Natų akademijoje šešios veiklos padeda susieti garsus, klavišus ir natų rašybą. Visas pamokas galima rinktis iš karto.
+Lietuviškas ir angliškas naršyklinis muzikos žaidimas. Šeštoje versijoje vienuolika vietų jungia interaktyvus žemėlapis. Žaidimą galima tyrinėti pele ar lietimu. Ritmo užduotims ir šeimos duetui patogiausia naudoti klaviatūrą. Žaidime yra 10 orkestrinių aranžuočių, po šešias atskirai valdomas partijas, 27 instrumentai ir 180 ritmo sekų. Dvi kalėdines dainas galima dainuoti abiem kalbomis. Šokių studijoje trys pelytės atlieka baletą ir kviečia susipažinti su devyniais judesiais. Natų akademijoje šešios veiklos padeda susieti garsus, klavišus ir natų rašybą. Visas pamokas galima rinktis iš karto.
 
-## Atsisiųsti žaidimą
+## Šeštoji versija
+
+- [Visas žaidimas (ZIP, 82 MB)](https://github.com/simasbudginas/Orchestra-of-Wonders/archive/refs/tags/zaidimas-6.zip)
+- [Tik Kompozitoriaus studija (ZIP, 15 MB)](https://github.com/simasbudginas/Orchestra-of-Wonders/archive/refs/tags/kompozitoriaus-studija-6.zip)
+- [Tik Natų akademija (ZIP, 15 MB)](https://github.com/simasbudginas/Orchestra-of-Wonders/archive/refs/tags/natu-akademija-6.zip)
+
+Prisijunk prie „GitHub“ paskyros, turinčios prieigą prie šios privačios saugyklos. Išskleisk pasirinktą ZIP archyvą ir naršyklėje atidaryk jame esantį HTML failą. Visi trys leidimai veikia be interneto.
+
+### Ankstesnė penktoji versija
 
 - [Visas „Stebuklų orkestras“ su Natų akademija (ZIP, 78 MB)](https://github.com/simasbudginas/Orchestra-of-Wonders/archive/refs/tags/zaidimas-5.zip)
 - [Tik „Natų akademija“ (ZIP, 15 MB)](https://github.com/simasbudginas/Orchestra-of-Wonders/archive/refs/tags/natu-akademija-5.zip)
 
-Prisijunk prie „GitHub“ paskyros, turinčios prieigą prie šios privačios saugyklos. Išskleisk pasirinktą ZIP archyvą ir naršyklėje atidaryk jame esantį HTML failą. Abu leidimai veikia be interneto.
-
 ## Kaip žaisti
 
-Jei turi vieno failo leidimą **Stebuklu-orkestras-5.html**, išsaugok jį kompiuteryje ir atidaryk šiuolaikinėje naršyklėje. Visi vaizdai, garsai, balsai ir programos kodas įtraukti į šį failą. Jei organizacijos naršyklė draudžia vietinius HTML failus, žaidimą galima paleisti iš projekto per HTTP.
+Jei turi vieno failo leidimą **Stebuklu-orkestras-6.html**, išsaugok jį kompiuteryje ir atidaryk šiuolaikinėje naršyklėje. Visi vaizdai, garsai, balsai ir programos kodas įtraukti į šį failą. Jei organizacijos naršyklė draudžia vietinius HTML failus, žaidimą galima paleisti iš projekto per HTTP.
+
+### Muzikos pasaulis
+
+Pasirink pastatą žemėlapyje. Telefone brauk į šonus arba spausk „Visos vietos“. Čia rasi ir klasikinį meniu. Viršuje galima pasirinkti metų laiką, orą ir dieną arba naktį. Režimas „Pagal laikrodį“ rodo naktį nuo 20 iki 6 valandos pagal įrenginio laiką.
+
+- **Muzikantai.** Spausk portretą viršuje ir susikurk profilį. Kiekvienas muzikantas turi savo žvaigždutes, namus, kūrinius, rekordus ir Natų akademijos pažangą. Jei žaidei ankstesnę versiją tuo pačiu adresu toje pačioje naršyklėje, ankstesnė pažanga priskiriama pirmajam muzikantui. Skirtingų atsisiųstų HTML failų duomenys gali būti saugomi atskirai.
+- **Paslėptos natos.** Surink septynias auksines natas. Už kiekvieną pirmą kartą gausi žvaigždutę. Mygtukas „Paslėptos natos“ parodys užuominą, o surinkus visas natas atvers slaptą melodiją. Stebėk šviečiančius klavišus ir pamėgink ją pakartoti. Spausk „Keisti melodiją studijoje“, jei nori sukurti savo versiją arba atsisiųsti natas.
+- **Dienos užduotys.** Už visas tris tos dienos užduotis gausi tris papildomas žvaigždutes. Jas galima įveikti ir kartojant pažįstamas veiklas. Įprastos žvaigždutės už tą patį pasiekimą skiriamos tik kartą, o pagerinus rezultatą pridedamas skirtumas.
+- **Muzikanto namai.** Vilk daiktus po kambarį, keisk jų dydį, apversk ir išbandyk instrumentus. Žvaigždutės atrakina baldus, gyvūnėlius ir aprangą. Surinkus 12 žvaigždučių galima pasistatyti arfą, o surinkus 30 – taurę. Žvaigždutės neišleidžiamos. Per „Mano muziką“ atverk savo kūrinius.
+- **Kompozitoriaus studija.** Grok ekrane arba klavišais A, S, D, F, G, H, J, K. Gali išbandyti „Pavyzdį“. Sukurk iki trijų partijų po 16 taktų, rinkis iš devynių instrumentų ir keturių nuotaikų. Redaguok natas penklinėje, tempą, dinamiką, tonaciją ir akordus. Automatiškai sukurti pritarimą gali arfa ir violončelė. Išsaugok kūrinį bibliotekoje arba atsisiųsk WAV įrašą, MIDI failą ar PDF natas.
+- **Šeimos žaidimai.** Prie vieno įrenginio gali žaisti 2–4 žmonės. Kiekvienam parink profilį arba svečio vietą ir sunkumą. Tik profiliai išsaugo žvaigždutes. Rinkis „Melodijų dvikovą“, „Ritmo mūšį“, „Šeimos duetą“, „Atspėk kūrinį“, „Šeimos karaokę“, „Muzikinį telefoną“ arba „Surask klaidą“.
+- **Pelėdos biblioteka.** Šešiuose puslapiuose rasi pasakojimus apie kompozitorius, klausymo užduotis ir muzikos įrašus. Pasitikrink žinias viktorinoje.
+- **Lapino dirbtuvės.** Palygink stygos garsą su pavyzdžiu. Trumpindamas stygą garsą aukštini, ilgindamas žemini. Suderink keturias stygas, išbandyk melodiją ar pagrok A, S, D, F klavišais.
+- **Mėnulio ežeras.** Pasirink vieną iš trijų kūrinių, reguliuok bangų garsą ir, jei nori, nustatyk miego laikmatį.
+
+### Koncertai, ritmas, dainos ir šokiai
 
 - **Klausytis įrašo.** Skiltyje „Magiškasis orkestras“ pasirink vieną iš dešimties kūrinių ir spausk „Klausytis įrašo“. Šalia mygtuko matysi atlikėją arba įrašo šaltinį. Spausk garso bangą, kad pereitum į kitą įrašo vietą. Įrašas ir žaidimo aranžuotė gali skirtis trukme, atlikėjais ir tempu.
 - **Magiškasis orkestras.** Pasirink kūrinį ir spausk „Į sceną“. Prieš koncertą spustelėk muzikantą, kad išgirstum jo pasakojimą. Spausk „Pradėti koncertą“. Grojant spustelėk muzikantą arba rask jo instrumentą garso pulte apačioje. Išbandyk nutildymą ir „Solo“. Informacijos mygtukas sustabdo koncertą, kol vyksta pristatymas.
@@ -24,7 +46,7 @@ Jei turi vieno failo leidimą **Stebuklu-orkestras-5.html**, išsaugok jį kompi
 
 ## Natų akademija
 
-Pagrindiniame meniu spausk pelėdos paveikslėlį arba atidaryk atskirą failą `Natu-akademija.html`. Abiem atvejais pamokos ir instrumentų įrašai vienodi.
+Žemėlapyje spausk „Natų akademija“ arba atidaryk atskirą failą `Natu-akademija.html`. Abiem atvejais pamokos ir instrumentų įrašai vienodi.
 
 1. **Natų sodas.** Paliesk gėlytę, išgirsk natą ir jos pavadinimą. Sek pažymėtą natą penklinėje ir klavišą. Vėliau išjunk balsą, užrašus ar spalvas. Nuo DO iki SI grok klavišais A, S, D, F, G, H, J.
 2. **Kas skamba?** Iš pradžių atskirk DO ir SOL. Garsą gali pakartoti arba palyginti su DO. Suklydus išgirsi savo pasirinktą ir ieškomą natą. Vėliau išbandyk visą gamą, skirtingus instrumentus bei dvi oktavas.
@@ -66,6 +88,7 @@ Atverk terminale nurodytą vietinį adresą. Nereikia prisijungimo, API raktų a
 | `npm run build` | „TypeScript“ patikra ir statinis leidimas kataloge `dist/` |
 | `npm run preview` | Vietinė `dist/` leidimo peržiūra |
 | `npm run portable` | Vienas savarankiškas failas `release/Stebuklu-orkestras.html` |
+| `npm run portable -- --composer` | Tik studija su instrumentais faile `release/Kompozitoriaus-studija.html` |
 | `npm run portable -- --academy` | Tik akademija su įrašais ir vaizdais faile `release/Natu-akademija.html` |
 
 Žiniatinklio leidimui iškelk visą `dist/` turinį į vieną svetainės katalogą išlaikydamas aplankų struktūrą. Vienam failui naudok `npm run portable`. Daugiafailis `dist/index.html` reikalauja HTTP serverio.
@@ -73,6 +96,9 @@ Atverk terminale nurodytą vietinį adresą. Nereikia prisijungimo, API raktų a
 ## Projekto sandara
 
 - `src/main.tsx`, `Menu.tsx`, `Selection.tsx`, `Options.tsx` ir `save.ts` valdo ekranus, LT/EN sąsają, nustatymus ir vietinius rekordus.
+- `src/village/` valdo žemėlapį, profilius, dienos užduotis ir žvaigždutes. `src/cottage/` saugo kiekvieno kambario išdėstymą.
+- `src/composer/` saugo kūrinius bei juodraščius, atkuria aranžuotes ir ruošia WAV, MIDI ir PDF failus.
+- `src/family/` apima septynis šeimos žaidimus, o `src/places/` apima biblioteką, dirbtuves ir ežerą.
 - `src/academy/` apima pamokas, interaktyvų fortepijoną, penklinę, garso aukščio nustatymą, mokomąsias partitūras ir pažangą.
 - `src/Concert.tsx`, `Stage.tsx`, `stage/`, `models.ts` ir `models/` sukuria sceną, gyvūnus bei instrumentus naudodami „Three.js“. Procedūriniai modeliai turi judančias dalis, o grojimo judesius valdo partijų natų įvykiai.
 - `src/instruments.ts`, `Learning.tsx` ir `Viewer.tsx` aprašo instrumentų šeimas, tekstus, apžiūrą ir klausos iššūkius. Skaičiai nuo 0 iki 26 sieja modelius, garso banką, pristatymus ir partijas.
@@ -87,6 +113,8 @@ Atverk terminale nurodytą vietinį adresą. Nereikia prisijungimo, API raktų a
 ## Patikra
 
 Testai tikrina visų 180 sekų laikus, akordus, laikomas natas, taškus, klavišų derinių perkėlimą, atskirą grojamos partijos paleidimą, bendrą partijų laikrodį, abiejų kalbų karaokės skiemenis, balsų laiko žymas, baleto judesių tęstinumą, galūnių ilgius, pėdų sąlytį su grindimis, modelių geometriją ir rekordų atskyrimą.
+
+Testai taip pat tikrina profilių pažangą ir dienos premijas, namų daiktų atrakinimą, kūrinių harmoniją ir išsaugojimą, failų formatus, šeimos žaidimų taškus bei dirbtuvių ir bibliotekos užduotis.
 
 Vieno failo leidimas bandomas „Chromium“ naršyklėje užblokavus išorinius išteklius. Rezultatai priklauso nuo įrenginio, ypač naudojant „Bluetooth“ ausines. Ritmo nustatymuose galima pakoreguoti delsą.
 

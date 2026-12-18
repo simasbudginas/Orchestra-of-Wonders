@@ -1,6 +1,7 @@
 import { asset } from './assets.ts'
 import { useEffect, useRef, useState } from 'react'
 import {
+  Map,
   BookOpen,
   ChevronDown,
   CircleHelp,
@@ -53,7 +54,7 @@ export function SettingsButton() {
     </IconButton>
   )
 }
-function Language() {
+export function Language() {
   const { s, set, t } = useGame()
   const [show, toggle] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
@@ -102,11 +103,13 @@ function Language() {
   )
 }
 export function Menu({
+  world,
   choose,
   karaoke,
   studio,
   academy,
 }: {
+  world: () => void
   choose: (rhythm: boolean) => void
   karaoke: () => void
   studio: () => void
@@ -116,7 +119,10 @@ export function Menu({
   return (
     <main className="menu">
       <div className="top">
-        <Language />
+        <button className="btn primary" onClick={world}>
+          <Map />
+          {t('Žemėlapis', 'Map')}
+        </button>
         <div className="row">
           <SoundButton />
           <Fullscreen />

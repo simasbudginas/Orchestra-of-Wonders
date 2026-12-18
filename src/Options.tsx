@@ -1,8 +1,15 @@
+import type { Player } from './village/players'
 import { asset } from './assets.ts'
 import { useEffect, useState } from 'react'
 import {
   Check,
   Ear,
+  Tent,
+  Piano,
+  BookOpen,
+  Map,
+  House,
+  GraduationCap,
   Keyboard,
   Music,
   Sparkles,
@@ -181,7 +188,9 @@ export function Settings({ academy = false }: { academy?: boolean }) {
   )
 }
 
-export function Achievements() {
+export function Achievements({ player }: { player: Player & { stars: number } }) {
+  const keys = Object.keys(player.earned)
+  const count = (category: string) => keys.filter((key) => key.startsWith(category + ':')).length
   const {
     s: { lang: l },
     t,
@@ -189,6 +198,17 @@ export function Achievements() {
   } = useGame()
   const results = Object.entries(p.scores)
   const prizes = [
+    [Map, t('Septynios natos', 'Seven notes'), count('note'), 7],
+    [Piano, t('Mano pirmas kūrinys', 'My first piece'), count('composer'), 1],
+    [GraduationCap, t('Natų žinovas', 'Note expert'), count('academy'), 6],
+    [
+      BookOpen,
+      t('Smalsus tyrinėtojas', 'Curious explorer'),
+      count('library') + count('workshop') + count('lake'),
+      3,
+    ],
+    [Tent, t('Šeimos čempionas', 'Family champion'), count('family'), 7],
+    [House, t('Namų taurė', 'Cottage trophy'), player.stars, 30],
     [Music, t('Pirmas koncertas', 'First concert'), p.concerts.length, 1],
     [Headphones, t('Instrumentų tyrinėtojas', 'Instrument explorer'), p.heard.length, 27],
     [Ear, t('Auksinė klausa', 'Golden ear'), p.quiz, 5],
@@ -291,6 +311,34 @@ export function Help({ academy = false }: { academy?: boolean }) {
   return (
     <Modal title={t('Pagalba', 'Help')}>
       <div className="help">
+        <h3>{t('Pirmas žingsnis', 'Getting started')}</h3>
+        <p>
+          {t(
+            'Paliesk pastatą arba spausk „Visos vietos“. Telefone žemėlapį brauk į šonus. Rask septynias auksines natas ir išgirsi slaptą melodiją. Jei užstrigai, spausk „Paslėptos natos“. Saulės arba mėnulio mygtuku keisk metų laiką ir orą.',
+            'Tap a building or choose All places. On a phone, swipe sideways to explore. Find seven golden notes to hear the secret tune. Tap Hidden notes for a clue. Use the sun or moon to change the season and weather.',
+          )}
+        </p>
+        <h3>{t('Muzikantai ir namai', 'Musicians and homes')}</h3>
+        <p>
+          {t(
+            'Paspausk portretą ir pridėk muzikantą. Kiekvienas turi savo kūrinius, rekordus ir namus šioje naršyklėje. Įveik tris dienos užduotis ir gauk tris papildomas žvaigždutes. Namie už jas atrasi naujų daiktų. Vilk juos kur nori ir išbandyk instrumentus.',
+            'Tap the portrait to add a musician. Each has their own music, records and home in this browser. Finish three daily quests for three extra stars. Stars unlock items for your room. Drag them into place and try the instruments.',
+          )}
+        </p>
+        <h3>{t('Kompozitoriaus studija', 'Composer’s Studio')}</h3>
+        <p>
+          {t(
+            'Grok klavišais ir klausykis savo melodijos su pritarimu. Pasirink kitą partiją, kad pridėtum antrą balsą. Išsaugotą kūrinį rasi savo namuose. Atsisiųsk garso įrašą (WAV), natas (PDF) ar MIDI failą.',
+            'Play the keys to hear your own melody with backing. Choose another part to add a second voice. Saved pieces appear in your home. Download a recording (WAV), sheet music (PDF) or a MIDI file.',
+          )}
+        </p>
+        <h3>{t('Šeimos žaidimai', 'Family Games')}</h3>
+        <p>
+          {t(
+            'Vienu įrenginiu gali žaisti 2–4 žmonės. Kiekvienam parink profilį arba svečio vietą ir sunkumą. Duete grokite kartu, melodijų dvikovoje žaiskite paeiliui. Žvaigždutes išsaugo tik profiliai.',
+            'Two to four people can play on one device. Choose a profile or guest slot and a level for each player. Play together in the duet or take turns in the melody duel. Only profiles keep stars.',
+          )}
+        </p>
         <h3>{t('Magiškasis orkestras', 'Magical Orchestra')}</h3>
         <p>
           {t(

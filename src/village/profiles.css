@@ -1,0 +1,87 @@
+.musicians {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  text-align: center;
+  align-items: stretch;
+}
+.musicians p,
+.musicians small {
+  color: #e1dcff;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+.musicians label {
+  display: grid;
+  gap: 8px;
+  text-align: left;
+}
+.musicians input {
+  padding: 10px 14px;
+  font-weight: 850;
+  font-size: 1.17rem;
+  background: #110d30;
+  border: 1px solid var(--edge);
+  border-radius: 14px;
+}
+.musicians [role='alert'] {
+  color: var(--gold);
+}
+.musician-row,
+.musician-row button,
+.musician-portraits {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.musician-row button {
+  border-radius: 20px;
+  padding: 8px 14px 8px 8px;
+  background: #ffffff0b;
+  border: 1px solid #fff3;
+  flex: 1;
+  min-width: 0;
+}
+.musician-row button[aria-pressed='true'] {
+  background: #ffd26416;
+  border-color: var(--gold);
+  color: var(--gold);
+}
+.musician-row button span:first-child {
+  width: 46px;
+  flex-shrink: 0;
+  aspect-ratio: 1;
+}
+.musician-row button strong {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 1.16rem;
+}
+.musician-row button b {
+  color: #ffdc76;
+  margin-left: auto;
+  white-space: nowrap;
+}
+.musician-row button:last-child {
+  flex: none;
+  padding: 12px;
+  border-radius: 50%;
+}
+.musician-portraits {
+  justify-content: center;
+  gap: clamp(5px, 2vw, 12px);
+  padding: 10px 0;
+}
+.musician-portraits button {
+  width: 18%;
+  aspect-ratio: 1;
+  border: 3px solid transparent;
+  border-radius: 50%;
+  box-shadow: 0 3px 6px #05032080;
+}
+.musician-portraits button[aria-pressed='true'] {
+  border-color: #ffea93;
+  box-shadow: 0 0 16px #fcbd4e99;
+  transform: translateY(-5px);
+}

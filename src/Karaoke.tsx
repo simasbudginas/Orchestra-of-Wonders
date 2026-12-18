@@ -20,7 +20,7 @@ import './karaoke.css'
 type Status = 'idle' | 'preparing' | 'playing' | 'paused' | 'finished' | 'error'
 
 export default function Karaoke({ home }: { home: () => void }) {
-  const { s, t, set } = useGame()
+  const { s, t, set, reward } = useGame()
   const [song, choose] = useState(carols[0])
   const [lang, setLang] = useState<0 | 1>(s.lang === 1 ? 1 : 0)
   const [guide, setGuide] = useState(true)
@@ -125,6 +125,7 @@ export default function Karaoke({ home }: { home: () => void }) {
         player.pause()
         setPosition(song.duration)
         setStatus('finished')
+        reward('karaoke', song.id)
         return
       }
       if (Math.abs(at - last) >= 1 / 30) {

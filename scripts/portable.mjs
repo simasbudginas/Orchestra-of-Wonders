@@ -4,9 +4,18 @@ import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 
 const academyOnly = process.argv.includes('--academy')
-const filename = academyOnly ? 'Natu-akademija' : 'Stebuklu-orkestras'
+const composerOnly = process.argv.includes('--composer')
+if (academyOnly && composerOnly) throw Error('Choose a single portable edition')
+const filename = academyOnly
+  ? 'Natu-akademija'
+  : composerOnly
+    ? 'Kompozitoriaus-studija'
+    : 'Stebuklu-orkestras'
 const { output } = await build({
-  define: { 'import.meta.env.VITE_ACADEMY_ONLY': JSON.stringify(String(academyOnly)) },
+  define: {
+    'import.meta.env.VITE_ACADEMY_ONLY': JSON.stringify(String(academyOnly)),
+    'import.meta.env.VITE_COMPOSER_ONLY': JSON.stringify(String(composerOnly)),
+  },
   base: '/',
   build: {
     write: false,
@@ -63,6 +72,14 @@ for (const [path, bytes] of Object.entries(files)) {
   if (
     academyOnly &&
     !/^\/(academy\/|worlds\/|music\/(0|2|4|5|7|25|26)\.mp3$)/.test(path) &&
+    !path.endsWith('.txt')
+  )
+    continue
+  if (
+    composerOnly &&
+    !/^\/(academy\/voice-(lt|en)\.mp3$|worlds\/(spring|night|king|joy)\.webp$|theatre\.webp$|thumbs\/|music\/(0|2|4|5|7|9|12|25|26)\.mp3$)/.test(
+      path,
+    ) &&
     !path.endsWith('.txt')
   )
     continue
