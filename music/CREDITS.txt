@@ -1,0 +1,577 @@
+Stebuklų orkestras / Orchestra of Wonders
+Orchestral sample sources & adaptations
+
+The game uses new interactive arrangements built from individual notes.
+For full performances, see ../recordings/CREDITS.txt. The numbered sources below
+correspond to the itemized list in sprite order at the end of this file.
+
+[0] VS Chamber Orchestra 2 Community Edition
+    Versilian Studios. Recordings by Sam Gossner (Versilian Studios)
+    and Simon Dalzell (Ivy Audio). Sample cutting by Elan Hickler /
+    Soundemote. https://vis.versilstudios.com/vsco-community.html
+    https://github.com/sgossner/VSCO-2-CE/tree/440300901dfe9275fd84e0b7763af1f8443ae62e
+    CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/
+
+[1] Salamander Grand Piano, Yamaha C5
+    Alexander Holm. Excerpts of the samples hosted by Tone.js.
+    https://github.com/Tonejs/audio/tree/efd8296360f9526e379bfbe5c1698ff54d6a1d34/salamander
+    CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+
+[2] Saxophone
+    Karoryfer Samples, via Nicholaus P. Brosowsky's Tone.js Instruments.
+    https://github.com/nbrosowsky/tonejs-instruments/tree/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5
+    See sample-source-info.txt and LICENSE.md for original attribution.
+    CC BY 3.0 https://creativecommons.org/licenses/by/3.0/
+
+[3] Acoustic celesta
+    stamperadam, https://freesound.org/people/stamperadam/packs/6166
+    FLAC sources via Sonatina Symphonic Orchestra
+    https://github.com/peastman/sso/tree/825e240ee518103e11903c49f42983914ed713cc/Sonatina%20Symphonic%20Orchestra/Samples/Celeste
+    CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/
+    Stereo hard and soft strikes, high-pass filtered, phase-aligned,
+    level-matched and faded, resampled to 48 kHz and encoded as MP3.
+
+[4] Versilian Community Sample Library (VCSL)
+    Versilian Studios LLC. Drum kit and soft xylophone.
+    https://github.com/sgossner/VCSL/tree/c1ea7bcc3c7309650ab0da9d15c9cd1fbc4a4c7e
+    CC0 1.0 Universal https://creativecommons.org/publicdomain/zero/1.0/
+
+[5] University of Iowa Musical Instrument Samples (IMIS)
+    Bass clarinet recordings via the SpectMorph instrument collection.
+    https://github.com/swesterfeld/spectmorph-instruments/tree/08eba76eadfdc16ded3209f65d3890bf1a2b8c0c
+    Public domain, per the IMIS entry in the source README.
+
+Changes for this game
+    All samples are trimmed excerpts. Stereo preserved where available,
+    resampled to 48 kHz, high-pass filtered below the instrument register,
+    level-matched and re-encoded as MP3. Individual takes are pitch-corrected,
+    transposed, articulated, layered and mixed during playback. Instrument 15
+    is a model of the euphonium built from retuned tenor trombone notes
+    with adjusted harmonic balance and vibrato. It is an approximation.
+    Source IDs in brackets identify the original files below.
+
+Room impulse (hall.wav)
+    Saint Lawrence Church, Molenbeek-Wersbeek, Belgium. OpenAirLib.
+    Two DPA 4060 microphones spaced 70 cm apart. Public Domain per
+    https://github.com/andigamesandmusic/Reverb.js/blob/master/Library/SaintLawrenceChurchMolenbeekWersbeekBelgium.attribution.txt
+    Original http://www.openairlib.net/auralizationdb/content/saint-lawrence-church-molenbeek-wersbeek-belgium
+    Resampled to 48 kHz, direct sound removed, bass roll-off, pre-delay and fades.
+
+Effects
+    applause.mp3 — Concert audience applause 1, thaighaudio, CC0 1.0.
+    https://freesound.org/people/thaighaudio/sounds/478414/
+    https://creativecommons.org/publicdomain/zero/1.0/
+    From https://github.com/TheOrcDev/videorc/tree/HEAD/apps/desktop/resources/sounds/starter
+    Trimmed, faded, level adjusted and converted to MP3.
+    chime.mp3 — three notes from the celesta [3] above.
+
+Sprite slots
+    Articulation, calibrated MIDI root or percussion key, source ID, file.
+    100 ms calibration header. Short slots are 960 ms, others 2880 ms.
+
+0.mp3
+  main     59.92 [0] Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_C4_f.wav
+  main     64.01 [0] Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_E4_f.wav
+  main     69.09 [0] Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_A4_f.wav
+  main     71.99 [0] Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_C5_f.wav
+  main     79.10 [0] Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_G5_f.wav
+  main     83.90 [0] Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_C6_f.wav
+  section  54.99 [0] Strings/Violin Section/susVib/VlnEns_susVib_G2_v2.wav
+  section  56.94 [0] Strings/Violin Section/susVib/VlnEns_susVib_A2_v2.wav
+  section  59.00 [0] Strings/Violin Section/susVib/VlnEns_susVib_B2_v2.wav
+  section  62.05 [0] Strings/Violin Section/susVib/VlnEns_susVib_D3_v2.wav
+  section  66.03 [0] Strings/Violin Section/susVib/VlnEns_susVib_F#3_v2.wav
+  section  68.98 [0] Strings/Violin Section/susVib/VlnEns_susVib_A3_v2.wav
+  section  72.00 [0] Strings/Violin Section/susVib/VlnEns_susVib_C4_v2.wav
+  section  75.99 [0] Strings/Violin Section/susVib/VlnEns_susVib_E4_v2.wav
+  section  78.97 [0] Strings/Violin Section/susVib/VlnEns_susVib_G4_v2.wav
+  section  82.96 [0] Strings/Violin Section/susVib/VlnEns_susVib_B4_v2.wav
+  section  86.05 [0] Strings/Violin Section/susVib/VlnEns_susVib_D5_v2.wav
+  short    54.95 [0] Strings/Violin Section/Spic/VlnEns_Spic_G2_v2_rr1.wav
+  short    54.98 [0] Strings/Violin Section/Spic/VlnEns_Spic_G2_v2_rr2.wav
+  short    56.94 [0] Strings/Violin Section/Spic/VlnEns_Spic_A2_v2_rr1.wav
+  short    56.92 [0] Strings/Violin Section/Spic/VlnEns_Spic_A2_v2_rr2.wav
+  short    58.91 [0] Strings/Violin Section/Spic/VlnEns_Spic_B2_v2_rr1.wav
+  short    58.89 [0] Strings/Violin Section/Spic/VlnEns_Spic_B2_v2_rr2.wav
+  short    61.95 [0] Strings/Violin Section/Spic/VlnEns_Spic_D3_v2_rr1.wav
+  short    62.01 [0] Strings/Violin Section/Spic/VlnEns_Spic_D3_v2_rr2.wav
+  short    65.99 [0] Strings/Violin Section/Spic/VlnEns_Spic_F#3_v2_rr1.wav
+  short    65.96 [0] Strings/Violin Section/Spic/VlnEns_Spic_F#3_v2_rr2.wav
+  short    68.97 [0] Strings/Violin Section/Spic/VlnEns_Spic_A3_v2_rr1.wav
+  short    69.06 [0] Strings/Violin Section/Spic/VlnEns_Spic_A3_v2_rr2.wav
+  short    71.96 [0] Strings/Violin Section/Spic/VlnEns_Spic_C4_v2_rr1.wav
+  short    72.00 [0] Strings/Violin Section/Spic/VlnEns_Spic_C4_v2_rr2.wav
+  short    75.89 [0] Strings/Violin Section/Spic/VlnEns_Spic_E4_v2_rr1.wav
+  short    75.86 [0] Strings/Violin Section/Spic/VlnEns_Spic_E4_v2_rr2.wav
+  short    78.97 [0] Strings/Violin Section/Spic/VlnEns_Spic_G4_v2_rr1.wav
+  short    78.95 [0] Strings/Violin Section/Spic/VlnEns_Spic_G4_v2_rr2.wav
+  short    83.00 [0] Strings/Violin Section/Spic/VlnEns_Spic_B4_v2_rr1.wav
+  short    83.05 [0] Strings/Violin Section/Spic/VlnEns_Spic_B4_v2_rr2.wav
+  short    86.03 [0] Strings/Violin Section/Spic/VlnEns_Spic_D5_v2_rr1.wav
+  short    85.99 [0] Strings/Violin Section/Spic/VlnEns_Spic_D5_v2_rr2.wav
+  soft     54.97 [0] Strings/Violin Section/susVib/VlnEns_susVib_G2_v1.wav
+  soft     56.98 [0] Strings/Violin Section/susVib/VlnEns_susVib_A2_v1.wav
+  soft     58.95 [0] Strings/Violin Section/susVib/VlnEns_susVib_B2_v1.wav
+  soft     61.99 [0] Strings/Violin Section/susVib/VlnEns_susVib_D3_v1.wav
+  soft     66.01 [0] Strings/Violin Section/susVib/VlnEns_susVib_F#3_v1.wav
+  soft     68.94 [0] Strings/Violin Section/susVib/VlnEns_susVib_A3_v1.wav
+  soft     72.02 [0] Strings/Violin Section/susVib/VlnEns_susVib_C4_v1.wav
+  soft     76.03 [0] Strings/Violin Section/susVib/VlnEns_susVib_E4_v1.wav
+  soft     78.99 [0] Strings/Violin Section/susVib/VlnEns_susVib_G4_v1.wav
+  soft     82.99 [0] Strings/Violin Section/susVib/VlnEns_susVib_B4_v1.wav
+  soft     85.99 [0] Strings/Violin Section/susVib/VlnEns_susVib_D5_v1.wav
+
+1.mp3
+  main     49.95 [0] Strings/Viola Section/susvib/ViolaEns_susvib_D2_v2_1.wav
+  main     52.04 [0] Strings/Viola Section/susvib/ViolaEns_susvib_E2_v2_1.wav
+  main     54.92 [0] Strings/Viola Section/susvib/ViolaEns_susvib_G2_v2_1.wav
+  main     58.95 [0] Strings/Viola Section/susvib/ViolaEns_susvib_B2_v2_1.wav
+  main     61.88 [0] Strings/Viola Section/susvib/ViolaEns_susvib_D3_v2_1.wav
+  main     64.97 [0] Strings/Viola Section/susvib/ViolaEns_susvib_F3_v2_1.wav
+  main     69.05 [0] Strings/Viola Section/susvib/ViolaEns_susvib_A3_v2_1.wav
+  short    51.89 [0] Strings/Viola Section/spic/Violas_spic_E2_v2_rr1.wav
+  short    51.90 [0] Strings/Viola Section/spic/Violas_spic_E2_v2_rr2.wav
+  short    54.99 [0] Strings/Viola Section/spic/Violas_spic_G2_v2_rr1.wav
+  short    54.94 [0] Strings/Viola Section/spic/Violas_spic_G2_v2_rr2.wav
+  short    59.03 [0] Strings/Viola Section/spic/Violas_spic_B2_v2_rr1.wav
+  short    58.96 [0] Strings/Viola Section/spic/Violas_spic_B2_v2_rr2.wav
+  short    62.00 [0] Strings/Viola Section/spic/Violas_spic_D3_v2_rr1.wav
+  short    61.97 [0] Strings/Viola Section/spic/Violas_spic_D3_v2_rr2.wav
+  short    64.98 [0] Strings/Viola Section/spic/Violas_spic_F3_v2_rr1.wav
+  short    64.96 [0] Strings/Viola Section/spic/Violas_spic_F3_v2_rr2.wav
+  short    69.05 [0] Strings/Viola Section/spic/Violas_spic_A3_v2_rr1.wav
+  short    69.00 [0] Strings/Viola Section/spic/Violas_spic_A3_v2_rr2.wav
+  soft     49.99 [0] Strings/Viola Section/susvib/ViolaEns_susvib_D2_v1_1.wav
+  soft     52.03 [0] Strings/Viola Section/susvib/ViolaEns_susvib_E2_v1_1.wav
+  soft     54.94 [0] Strings/Viola Section/susvib/ViolaEns_susvib_G2_v1_1.wav
+  soft     58.98 [0] Strings/Viola Section/susvib/ViolaEns_susvib_B2_v1_1.wav
+  soft     61.99 [0] Strings/Viola Section/susvib/ViolaEns_susvib_D3_v1_1.wav
+  soft     64.98 [0] Strings/Viola Section/susvib/ViolaEns_susvib_F3_v1_1.wav
+  soft     68.99 [0] Strings/Viola Section/susvib/ViolaEns_susvib_A3_v1_1.wav
+
+2.mp3
+  main     36.00 [0] Strings/Cello Section/susvib/susvib_C1_v1_1.wav
+  main     39.99 [0] Strings/Cello Section/susvib/susvib_E1_v3_1.wav
+  main     43.00 [0] Strings/Cello Section/susvib/susvib_G1_v1_1.wav
+  main     46.97 [0] Strings/Cello Section/susvib/susvib_B1_v1_1.wav
+  main     50.02 [0] Strings/Cello Section/susvib/susvib_D2_v3_1.wav
+  main     53.02 [0] Strings/Cello Section/susvib/susvib_F2_v1_1.wav
+  main     57.03 [0] Strings/Cello Section/susvib/susvib_A2_v1_1.wav
+  short    39.98 [0] Strings/Cello Section/spic/spic_E1_v2_RR1.wav
+  short    40.08 [0] Strings/Cello Section/spic/spic_E1_v2_RR2.wav
+  short    42.98 [0] Strings/Cello Section/spic/spic_G1_v2_RR1.wav
+  short    43.02 [0] Strings/Cello Section/spic/spic_G1_v2_RR2.wav
+  short    46.97 [0] Strings/Cello Section/spic/spic_B1_v2_RR1.wav
+  short    46.96 [0] Strings/Cello Section/spic/spic_B1_v2_RR2.wav
+  short    49.88 [0] Strings/Cello Section/spic/spic_D2_v2_RR1.wav
+  short    49.92 [0] Strings/Cello Section/spic/spic_D2_v2_RR2.wav
+  short    52.90 [0] Strings/Cello Section/spic/spic_F2_v2_RR1.wav
+  short    52.97 [0] Strings/Cello Section/spic/spic_F2_v2_RR2.wav
+  short    57.05 [0] Strings/Cello Section/spic/spic_A2_v2_RR1.wav
+  short    57.06 [0] Strings/Cello Section/spic/spic_A2_v2_RR2.wav
+  forte    35.97 [0] Strings/Cello Section/susvib/susvib_C1_v3_1.wav
+  forte    42.97 [0] Strings/Cello Section/susvib/susvib_G1_v3_1.wav
+  forte    47.00 [0] Strings/Cello Section/susvib/susvib_B1_v3_1.wav
+  forte    53.01 [0] Strings/Cello Section/susvib/susvib_F2_v3_1.wav
+  forte    56.99 [0] Strings/Cello Section/susvib/susvib_A2_v3_1.wav
+  forte    60.02 [0] Strings/Cello Section/susvib/susvib_C3_v3_1.wav
+
+3.mp3
+  main     30.00 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_F#0_v3_rr1.wav
+  main     34.00 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_A#0_v3_rr1.wav
+  main     39.99 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_E1_v3_rr1.wav
+  main     45.02 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_A1_v3_rr1.wav
+  short    28.00 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_E0_v3_rr1.wav
+  short    27.98 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_E0_v3_rr2.wav
+  short    29.88 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_F#0_v3_rr1.wav
+  short    29.89 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_F#0_v3_rr2.wav
+  short    31.15 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_G0_v3_rr1.wav
+  short    31.16 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_G0_v3_rr2.wav
+  short    34.04 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_A#0_v3_rr1.wav
+  short    34.00 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_A#0_v3_rr2.wav
+  short    36.02 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_C1_v3_rr1.wav
+  short    35.96 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_C1_v3_rr2.wav
+  short    37.87 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_D1_v3_rr1.wav
+  short    37.82 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_D1_v3_rr2.wav
+  short    39.97 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_E1_v3_rr1.wav
+  short    40.02 [0] Strings/Solo Contrabass/Spic/BKCtbss_Spic_E1_v3_rr2.wav
+  soft     29.99 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_F#0_v1_rr1.wav
+  soft     31.01 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_G0_v1_rr1.wav
+  soft     34.00 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_A#0_v1_rr1.wav
+  soft     36.03 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_C1_v1_rr1.wav
+  soft     37.98 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_D1_v1_rr1.wav
+  soft     39.99 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_E1_v1_rr1.wav
+  soft     41.98 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_F#1_v1_rr1.wav
+  soft     44.00 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_G#1_v1_rr1.wav
+  soft     45.03 [0] Strings/Solo Contrabass/SusVib/BKCtbss_SusVib_A1_v1_rr1.wav
+  pizz     27.96 [0] Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E0_v3_rr1.wav
+  pizz     27.96 [0] Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E0_v3_rr2.wav
+  pizz     29.89 [0] Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_F#0_v3_rr1.wav
+  pizz     29.89 [0] Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_F#0_v3_rr2.wav
+  pizz     30.89 [0] Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G0_v3_rr1.wav
+  pizz     30.90 [0] Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_G0_v3_rr2.wav
+  pizz     33.97 [0] Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A#0_v3_rr1.wav
+  pizz     33.98 [0] Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_A#0_v3_rr2.wav
+  pizz     35.78 [0] Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v3_rr1.wav
+  pizz     35.77 [0] Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_C1_v3_rr2.wav
+  pizz     39.96 [0] Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v3_rr1.wav
+  pizz     39.96 [0] Strings/Solo Contrabass/Pizz/BKCtbss_Pizz_E1_v3_rr2.wav
+
+4.mp3
+  main     54.89 [0] Strings/Harp/KSHarp_G3_mf.wav
+  main     61.87 [0] Strings/Harp/KSHarp_D4_mf.wav
+  main     64.99 [0] Strings/Harp/KSHarp_F4_mf.wav
+  main     71.89 [0] Strings/Harp/KSHarp_C5_mf.wav
+  main     75.89 [0] Strings/Harp/KSHarp_E5_mf.wav
+  main     82.92 [0] Strings/Harp/KSHarp_B5_mf.wav
+
+5.mp3
+  main     63.99 [0] Woodwinds/Flute/susvib/LDFlute_susvib_E3_v1_1.wav
+  main     69.02 [0] Woodwinds/Flute/susvib/LDFlute_susvib_A3_v1_1.wav
+  main     75.99 [0] Woodwinds/Flute/susvib/LDFlute_susvib_E4_v1_1.wav
+  main     81.01 [0] Woodwinds/Flute/susvib/LDFlute_susvib_A4_v1_1.wav
+  main     83.98 [0] Woodwinds/Flute/susvib/LDFlute_susvib_C5_v1_1.wav
+  short    68.90 [0] Woodwinds/Flute/stac/LDFlute_stac_A3_v2_rr1.wav
+  short    68.86 [0] Woodwinds/Flute/stac/LDFlute_stac_A3_v2_rr2.wav
+  short    71.94 [0] Woodwinds/Flute/stac/LDFlute_stac_C4_v2_rr1.wav
+  short    71.93 [0] Woodwinds/Flute/stac/LDFlute_stac_C4_v2_rr2.wav
+  short    75.97 [0] Woodwinds/Flute/stac/LDFlute_stac_E4_v2_rr1.wav
+  short    75.96 [0] Woodwinds/Flute/stac/LDFlute_stac_E4_v2_rr2.wav
+  short    80.95 [0] Woodwinds/Flute/stac/LDFlute_stac_A4_v2_rr1.wav
+  short    80.95 [0] Woodwinds/Flute/stac/LDFlute_stac_A4_v2_rr2.wav
+  short    84.03 [0] Woodwinds/Flute/stac/LDFlute_stac_C5_v2_rr1.wav
+  short    84.01 [0] Woodwinds/Flute/stac/LDFlute_stac_C5_v2_rr2.wav
+  short    87.94 [0] Woodwinds/Flute/stac/LDFlute_stac_E5_v2_rr1.wav
+  short    87.93 [0] Woodwinds/Flute/stac/LDFlute_stac_E5_v2_rr2.wav
+  forte    64.00 [0] Woodwinds/Flute/susNV/LDFlute_susNV_E3_v3_1.wav
+  forte    69.00 [0] Woodwinds/Flute/susNV/LDFlute_susNV_A3_v3_1.wav
+  forte    72.00 [0] Woodwinds/Flute/susNV/LDFlute_susNV_C4_v3_1.wav
+  forte    76.00 [0] Woodwinds/Flute/susNV/LDFlute_susNV_E4_v3_1.wav
+  forte    81.00 [0] Woodwinds/Flute/susNV/LDFlute_susNV_A4_v3_1.wav
+
+6.mp3
+  main     79.01 [0] Woodwinds/Piccolo/Sus/piccolo_G4_sustain1.wav
+  main     83.96 [0] Woodwinds/Piccolo/Sus/piccolo_C5_sustain1.wav
+  main     91.08 [0] Woodwinds/Piccolo/Sus/piccolo_G5_sustain1.wav
+  main     96.10 [0] Woodwinds/Piccolo/Sus/piccolo_C6_sustain1.wav
+  short    81.92 [0] Woodwinds/Piccolo/Stac/piccolo_A#4_staccato1.wav
+  short    90.96 [0] Woodwinds/Piccolo/Stac/piccolo_G5_staccato1.wav
+  short    93.96 [0] Woodwinds/Piccolo/Stac/piccolo_A#5_staccato1.wav
+
+7.mp3
+  main     53.02 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_F2_v2_rr1_sum.wav
+  main     58.01 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_A#2_v2_rr1_sum.wav
+  main     62.04 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_D3_v2_rr1_sum.wav
+  main     65.06 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_F3_v2_rr1_sum.wav
+  main     70.03 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_A#3_v2_rr1_sum.wav
+  main     77.06 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_F4_v2_rr1_sum.wav
+  short    52.92 [0] Woodwinds/Clarinet/stac/DCClar_stac_F2_v2_rr1_sum.wav
+  short    52.99 [0] Woodwinds/Clarinet/stac/DCClar_stac_F2_v2_rr2_sum.wav
+  short    57.76 [0] Woodwinds/Clarinet/stac/DCClar_stac_A#2_v2_rr1_sum.wav
+  short    57.75 [0] Woodwinds/Clarinet/stac/DCClar_stac_A#2_v2_rr2_sum.wav
+  short    61.86 [0] Woodwinds/Clarinet/stac/DCClar_stac_D3_v2_rr1_sum.wav
+  short    61.85 [0] Woodwinds/Clarinet/stac/DCClar_stac_D3_v2_rr2_sum.wav
+  short    64.91 [0] Woodwinds/Clarinet/stac/DCClar_stac_F3_v2_rr1_sum.wav
+  short    64.93 [0] Woodwinds/Clarinet/stac/DCClar_stac_F3_v2_rr2_sum.wav
+  short    69.96 [0] Woodwinds/Clarinet/stac/DCClar_stac_A#3_v2_rr1_sum.wav
+  short    69.97 [0] Woodwinds/Clarinet/stac/DCClar_stac_A#3_v2_rr2_sum.wav
+  short    73.84 [0] Woodwinds/Clarinet/stac/DCClar_stac_D4_v2_rr1_sum.wav
+  short    73.86 [0] Woodwinds/Clarinet/stac/DCClar_stac_D4_v2_rr2_sum.wav
+  soft     53.03 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_F2_v1_rr1_sum.wav
+  soft     58.02 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_A#2_v1_rr1_sum.wav
+  soft     62.04 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_D3_v1_rr1_sum.wav
+  soft     65.01 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_F3_v1_rr1_sum.wav
+  soft     70.05 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_A#3_v1_rr1_sum.wav
+  soft     74.03 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_D4_v1_rr1_sum.wav
+  soft     77.02 [0] Woodwinds/Clarinet/susLong/DCClar_susLong_F4_v1_rr1_sum.wav
+
+8.mp3
+  main     49.40 [5] bass-clarinet/BCl_ff-48-C3.flac
+  main     50.38 [5] bass-clarinet/BCl_ff-49-Cis3.flac
+  main     51.40 [5] bass-clarinet/BCl_ff-50-D3.flac
+  main     52.33 [5] bass-clarinet/BCl_ff-51-Dis3.flac
+  main     53.37 [5] bass-clarinet/BCl_ff-52-E3.flac
+  main     54.37 [5] bass-clarinet/BCl_ff-53-F3.flac
+  main     55.43 [5] bass-clarinet/BCl_ff-54-Fis3.flac
+  main     56.32 [5] bass-clarinet/BCl_ff-55-G3.flac
+  main     57.26 [5] bass-clarinet/BCl_ff-56-Gis3.flac
+  main     58.59 [5] bass-clarinet/BCl_ff-57-A3.flac
+  main     59.46 [5] bass-clarinet/BCl_ff-58-Ais3.flac
+  main     60.41 [5] bass-clarinet/BCl_ff-59-H3.flac
+  main     62.31 [5] bass-clarinet/BCl_ff-61-Cis4.flac
+  main     63.39 [5] bass-clarinet/BCl_ff-62-D4.flac
+  main     64.35 [5] bass-clarinet/BCl_ff-63-Dis4.flac
+  main     65.35 [5] bass-clarinet/BCl_ff-64-E4.flac
+  main     67.43 [5] bass-clarinet/BCl_ff-66-Fis4.flac
+  main     70.40 [5] bass-clarinet/BCl_ff-69-A4.flac
+  main     71.33 [5] bass-clarinet/BCl_ff-70-Ais4.flac
+  main     72.41 [5] bass-clarinet/BCl_ff-71-H4.flac
+  main     73.49 [5] bass-clarinet/BCl_ff-72-C5.flac
+
+9.mp3
+  main     58.03 [0] Woodwinds/Oboe/Vib/Oboe_Vib_A#2_v1_Main.wav
+  main     64.99 [0] Woodwinds/Oboe/Vib/Oboe_Vib_F3_v1_Main.wav
+  main     69.98 [0] Woodwinds/Oboe/Vib/Oboe_Vib_A#3_v1_Main.wav
+  main     74.01 [0] Woodwinds/Oboe/Vib/Oboe_Vib_D4_v1_Main.wav
+  main     82.02 [0] Woodwinds/Oboe/Vib/Oboe_Vib_A#4_v1_Main.wav
+  short    58.02 [0] Woodwinds/Oboe/Stacc/Oboe_Stacc_A#2_v2_rr1_Main.wav
+  short    58.03 [0] Woodwinds/Oboe/Stacc/Oboe_Stacc_A#2_v2_rr2_Main.wav
+  short    61.99 [0] Woodwinds/Oboe/Stacc/Oboe_Stacc_D3_v2_rr1_Main.wav
+  short    61.95 [0] Woodwinds/Oboe/Stacc/Oboe_Stacc_D3_v2_rr2_Main.wav
+  short    65.03 [0] Woodwinds/Oboe/Stacc/Oboe_Stacc_F3_v2_rr1_Main.wav
+  short    64.98 [0] Woodwinds/Oboe/Stacc/Oboe_Stacc_F3_v2_rr2_Main.wav
+  short    70.01 [0] Woodwinds/Oboe/Stacc/Oboe_Stacc_A#3_v2_rr1_Main.wav
+  short    69.99 [0] Woodwinds/Oboe/Stacc/Oboe_Stacc_A#3_v2_rr2_Main.wav
+  short    73.98 [0] Woodwinds/Oboe/Stacc/Oboe_Stacc_D4_v2_rr1_Main.wav
+  short    73.96 [0] Woodwinds/Oboe/Stacc/Oboe_Stacc_D4_v2_rr2_Main.wav
+  short    77.00 [0] Woodwinds/Oboe/Stacc/Oboe_Stacc_F4_v2_rr1_Main.wav
+  short    76.99 [0] Woodwinds/Oboe/Stacc/Oboe_Stacc_F4_v2_rr2_Main.wav
+  soft     58.02 [0] Woodwinds/Oboe/Sus/Oboe_Sus_A#2_v1_Main.wav
+  soft     62.00 [0] Woodwinds/Oboe/Sus/Oboe_Sus_D3_v1_Main.wav
+  soft     64.96 [0] Woodwinds/Oboe/Sus/Oboe_Sus_F3_v1_Main.wav
+  soft     69.97 [0] Woodwinds/Oboe/Sus/Oboe_Sus_A#3_v1_Main.wav
+  soft     73.99 [0] Woodwinds/Oboe/Sus/Oboe_Sus_D4_v1_Main.wav
+  soft     77.02 [0] Woodwinds/Oboe/Sus/Oboe_Sus_F4_v1_Main.wav
+
+10.mp3
+  main     37.00 [0] Woodwinds/Bassoon/sus/PSBassoon_C#1_v2_1.wav
+  main     43.00 [0] Woodwinds/Bassoon/vib/PSBassoon_G1_v2_1.wav
+  main     48.00 [0] Woodwinds/Bassoon/sus/PSBassoon_C2_v2_1.wav
+  main     55.00 [0] Woodwinds/Bassoon/sus/PSBassoon_G2_v2_1.wav
+  main     57.01 [0] Woodwinds/Bassoon/vib/PSBassoon_A2_v2_1.wav
+  main     63.01 [0] Woodwinds/Bassoon/sus/PSBassoon_D#3_v2_1.wav
+  main     68.00 [0] Woodwinds/Bassoon/sus/PSBassoon_G#3_v2_1.wav
+  main     69.00 [0] Woodwinds/Bassoon/sus/PSBassoon_A3_v2_1.wav
+  main     72.01 [0] Woodwinds/Bassoon/sus/PSBassoon_C4_v2_1.wav
+  short    41.02 [0] Woodwinds/Bassoon/stac/PSBassoon_F1_v2_rr1.wav
+  short    41.01 [0] Woodwinds/Bassoon/stac/PSBassoon_F1_v2_rr2.wav
+  short    44.99 [0] Woodwinds/Bassoon/stac/PSBassoon_A1_v2_rr1.wav
+  short    44.99 [0] Woodwinds/Bassoon/stac/PSBassoon_A1_v2_rr2.wav
+  short    48.01 [0] Woodwinds/Bassoon/stac/PSBassoon_C2_v2_rr1.wav
+  short    48.02 [0] Woodwinds/Bassoon/stac/PSBassoon_C2_v2_rr2.wav
+  short    51.04 [0] Woodwinds/Bassoon/stac/PSBassoon_D#2_v2_rr1.wav
+  short    51.04 [0] Woodwinds/Bassoon/stac/PSBassoon_D#2_v2_rr2.wav
+  short    51.98 [0] Woodwinds/Bassoon/stac/PSBassoon_E2_v2_rr1.wav
+  short    52.00 [0] Woodwinds/Bassoon/stac/PSBassoon_E2_v2_rr2.wav
+  short    55.02 [0] Woodwinds/Bassoon/stac/PSBassoon_G2_v2_rr1.wav
+  short    55.03 [0] Woodwinds/Bassoon/stac/PSBassoon_G2_v2_rr2.wav
+  short    57.00 [0] Woodwinds/Bassoon/stac/PSBassoon_A2_v2_rr1.wav
+  short    57.00 [0] Woodwinds/Bassoon/stac/PSBassoon_A2_v2_rr2.wav
+  short    59.99 [0] Woodwinds/Bassoon/stac/PSBassoon_C3_v2_rr1.wav
+  short    60.01 [0] Woodwinds/Bassoon/stac/PSBassoon_C3_v2_rr2.wav
+  short    63.99 [0] Woodwinds/Bassoon/stac/PSBassoon_E3_v2_rr1.wav
+  short    64.00 [0] Woodwinds/Bassoon/stac/PSBassoon_E3_v2_rr2.wav
+  short    67.00 [0] Woodwinds/Bassoon/stac/PSBassoon_G3_v2_rr1.wav
+  short    67.00 [0] Woodwinds/Bassoon/stac/PSBassoon_G3_v2_rr2.wav
+  short    72.00 [0] Woodwinds/Bassoon/stac/PSBassoon_C4_v2_rr1.wav
+  short    71.99 [0] Woodwinds/Bassoon/stac/PSBassoon_C4_v2_rr2.wav
+  soft     42.99 [0] Woodwinds/Bassoon/vib/PSBassoon_G1_v1_1.wav
+  soft     45.02 [0] Woodwinds/Bassoon/vib/PSBassoon_A1_v1_1.wav
+  soft     48.01 [0] Woodwinds/Bassoon/vib/PSBassoon_C2_v1_1.wav
+  soft     55.00 [0] Woodwinds/Bassoon/vib/PSBassoon_G2_v1_1.wav
+  soft     60.00 [0] Woodwinds/Bassoon/vib/PSBassoon_C3_v1_1.wav
+  soft     64.01 [0] Woodwinds/Bassoon/vib/PSBassoon_E3_v1_1.wav
+  soft     66.99 [0] Woodwinds/Bassoon/vib/PSBassoon_G3_v1_1.wav
+  soft     69.00 [0] Woodwinds/Bassoon/vib/PSBassoon_A3_v1_1.wav
+
+11.mp3
+  main     54.00 [2] samples/saxophone/Fs3.wav
+  main     56.00 [2] samples/saxophone/Gs3.wav
+  main     58.00 [2] samples/saxophone/As3.wav
+  main     60.00 [2] samples/saxophone/C4.wav
+  main     61.99 [2] samples/saxophone/D4.wav
+  main     64.01 [2] samples/saxophone/E4.wav
+  main     66.00 [2] samples/saxophone/Fs4.wav
+  main     68.00 [2] samples/saxophone/Gs4.wav
+  main     70.00 [2] samples/saxophone/As4.wav
+  main     72.00 [2] samples/saxophone/C5.wav
+  main     74.00 [2] samples/saxophone/D5.wav
+
+12.mp3
+  main     56.98 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_A2_v3_rr1.wav
+  main     63.00 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_D#3_v3_rr1.wav
+  main     67.08 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v3_rr1.wav
+  main     74.08 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_D4_v3_rr1.wav
+  main     77.02 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_F4_v3_rr1.wav
+  short    60.05 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_C3_v2_rr1.wav
+  short    60.05 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_C3_v2_rr2.wav
+  short    62.97 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_D#3_v2_rr1.wav
+  short    63.00 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_D#3_v2_rr2.wav
+  short    65.02 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_F3_v2_rr1.wav
+  short    64.98 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_F3_v2_rr2.wav
+  short    67.05 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_G3_v2_rr1.wav
+  short    67.04 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_G3_v2_rr2.wav
+  short    70.02 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_A#3_v2_rr1.wav
+  short    70.03 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_A#3_v2_rr2.wav
+  short    74.01 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_D4_v2_rr1.wav
+  short    74.01 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_D4_v2_rr2.wav
+  short    77.03 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_F4_v2_rr1.wav
+  short    76.98 [0] Brass/Trumpet/stac/Sum_SHTrumpet_stac_F4_v2_rr2.wav
+  soft     59.94 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_C3_v1_rr1.wav
+  soft     63.05 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_D#3_v1_rr1.wav
+  soft     67.07 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_G3_v1_rr1.wav
+  soft     70.02 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_A#3_v1_rr1.wav
+  soft     73.99 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_D4_v1_rr1.wav
+  soft     77.02 [0] Brass/Trumpet/sus/Sum_SHTrumpet_sus_F4_v1_rr1.wav
+
+13.mp3
+  main     41.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_F1_v2_1.wav
+  main     46.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_A#1_v2_1.wav
+  main     49.99 [0] Brass/Tenor Trombone/sus/tenortbn_sus_D2_v2_1.wav
+  main     53.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_F2_v2_1.wav
+  main     61.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_C#3_v2_1.wav
+  short    45.96 [0] Brass/Tenor Trombone/stac/tenortbn_stac_A#1_v2_rr1.wav
+  short    45.97 [0] Brass/Tenor Trombone/stac/tenortbn_stac_A#1_v2_rr2.wav
+  short    53.06 [0] Brass/Tenor Trombone/stac/tenortbn_stac_F2_v2_rr1.wav
+  short    52.97 [0] Brass/Tenor Trombone/stac/tenortbn_stac_F2_v2_rr2.wav
+  short    58.01 [0] Brass/Tenor Trombone/stac/tenortbn_stac_A#2_v2_rr1.wav
+  short    58.00 [0] Brass/Tenor Trombone/stac/tenortbn_stac_A#2_v2_rr2.wav
+  short    62.01 [0] Brass/Tenor Trombone/stac/tenortbn_stac_D3_v2_rr1.wav
+  short    62.00 [0] Brass/Tenor Trombone/stac/tenortbn_stac_D3_v2_rr2.wav
+  soft     45.99 [0] Brass/Tenor Trombone/sus/tenortbn_sus_A#1_v1_1.wav
+  soft     50.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_D2_v1_1.wav
+  soft     53.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_F2_v1_1.wav
+  soft     60.01 [0] Brass/Tenor Trombone/sus/tenortbn_sus_C3_v1_1.wav
+  soft     61.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_C#3_v1_1.wav
+  soft     63.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_D#3_v1_1.wav
+  soft     65.01 [0] Brass/Tenor Trombone/sus/tenortbn_sus_F3_v1_1.wav
+
+14.mp3
+  main     42.96 [0] Brass/F Horn/sus/MOHorn_sus_G1_v2_1.wav
+  main     45.97 [0] Brass/F Horn/sus/MOHorn_sus_A#1_v2_1.wav
+  main     52.92 [0] Brass/F Horn/sus/MOHorn_sus_F2_v2_1.wav
+  main     57.00 [0] Brass/F Horn/sus/MOHorn_sus_A2_v2_1.wav
+  main     59.97 [0] Brass/F Horn/sus/MOHorn_sus_C3_v2_1.wav
+  short    45.96 [0] Brass/F Horn/stac/MOHorn_stac_A#1_v2_rr1.wav
+  short    46.03 [0] Brass/F Horn/stac/MOHorn_stac_A#1_v2_rr2.wav
+  short    50.04 [0] Brass/F Horn/stac/MOHorn_stac_D2_v2_rr1.wav
+  short    50.01 [0] Brass/F Horn/stac/MOHorn_stac_D2_v2_rr2.wav
+  short    52.98 [0] Brass/F Horn/stac/MOHorn_stac_F2_v2_rr1.wav
+  short    52.98 [0] Brass/F Horn/stac/MOHorn_stac_F2_v2_rr2.wav
+  short    56.98 [0] Brass/F Horn/stac/MOHorn_stac_A2_v2_rr1.wav
+  short    57.06 [0] Brass/F Horn/stac/MOHorn_stac_A2_v2_rr2.wav
+  short    60.08 [0] Brass/F Horn/stac/MOHorn_stac_C3_v2_rr1.wav
+  short    60.07 [0] Brass/F Horn/stac/MOHorn_stac_C3_v2_rr2.wav
+  soft     43.16 [0] Brass/F Horn/sus/MOHorn_sus_G1_v1_1.wav
+  soft     46.03 [0] Brass/F Horn/sus/MOHorn_sus_A#1_v1_1.wav
+  soft     50.04 [0] Brass/F Horn/sus/MOHorn_sus_D2_v1_1.wav
+  soft     52.95 [0] Brass/F Horn/sus/MOHorn_sus_F2_v1_1.wav
+  soft     56.93 [0] Brass/F Horn/sus/MOHorn_sus_A2_v1_1.wav
+  soft     59.99 [0] Brass/F Horn/sus/MOHorn_sus_C3_v1_1.wav
+
+15.mp3
+  main     43.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_F1_v2_1.wav
+  main     46.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_A#1_v2_1.wav
+  main     47.99 [0] Brass/Tenor Trombone/sus/tenortbn_sus_D2_v2_1.wav
+  main     49.99 [0] Brass/Tenor Trombone/sus/tenortbn_sus_D2_v2_1.wav
+  main     53.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_F2_v2_1.wav
+  main     55.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_F2_v2_1.wav
+  main     57.00 [0] Brass/Tenor Trombone/sus/tenortbn_sus_C#3_v2_1.wav
+
+16.mp3
+  main     34.03 [0] Brass/Tuba/sus/Tuba3_sus_A#0_v2_rr1_Mid.wav
+  main     39.04 [0] Brass/Tuba/sus/Tuba3_sus_D#1_v2_rr1_Mid.wav
+  main     46.04 [0] Brass/Tuba/sus/Tuba3_sus_A#1_v2_rr1_Mid.wav
+  main     49.93 [0] Brass/Tuba/sus/Tuba3_sus_D2_v2_rr1_Mid.wav
+  short    33.99 [0] Brass/Tuba/stac/Tuba3_stac_A#0_v2_rr1_Sum.wav
+  short    33.88 [0] Brass/Tuba/stac/Tuba3_stac_A#0_v2_rr2_Sum.wav
+  short    33.93 [0] Brass/Tuba/stac/Tuba3_stac_A#0_v2_rr4_Sum.wav
+  short    39.02 [0] Brass/Tuba/stac/Tuba3_stac_D#1_v2_rr1_Sum.wav
+  short    39.04 [0] Brass/Tuba/stac/Tuba3_stac_D#1_v2_rr2_Sum.wav
+  short    38.98 [0] Brass/Tuba/stac/Tuba3_stac_D#1_v2_rr3_Sum.wav
+  short    38.99 [0] Brass/Tuba/stac/Tuba3_stac_D#1_v2_rr4_Sum.wav
+  short    41.05 [0] Brass/Tuba/stac/Tuba3_stac_F1_v2_rr1_Sum.wav
+  short    41.18 [0] Brass/Tuba/stac/Tuba3_stac_F1_v2_rr2_Sum.wav
+  short    41.14 [0] Brass/Tuba/stac/Tuba3_stac_F1_v2_rr3_Sum.wav
+  short    41.11 [0] Brass/Tuba/stac/Tuba3_stac_F1_v2_rr4_Sum.wav
+  short    45.98 [0] Brass/Tuba/stac/Tuba3_stac_A#1_v2_rr1_Sum.wav
+  short    45.98 [0] Brass/Tuba/stac/Tuba3_stac_A#1_v2_rr2_Sum.wav
+  short    45.96 [0] Brass/Tuba/stac/Tuba3_stac_A#1_v2_rr3_Sum.wav
+  short    45.95 [0] Brass/Tuba/stac/Tuba3_stac_A#1_v2_rr4_Sum.wav
+  soft     33.95 [0] Brass/Tuba/sus/Tuba3_sus_A#0_v1_rr1_Mid.wav
+  soft     39.05 [0] Brass/Tuba/sus/Tuba3_sus_D#1_v1_rr1_Mid.wav
+  soft     40.90 [0] Brass/Tuba/sus/Tuba3_sus_F1_v1_rr1_Mid.wav
+  soft     45.96 [0] Brass/Tuba/sus/Tuba3_sus_A#1_v1_rr1_Mid.wav
+
+17.mp3
+  main     41.49 [0] Percussion/Timpani/Timpani1_Hit_v3_rr1_Sum.wav
+  main     41.49 [0] Percussion/Timpani/Timpani1_Hit_v3_rr2_Sum.wav
+  main     46.79 [0] Percussion/Timpani/Timpani2_Hit_v3_rr1_Sum.wav
+  main     46.79 [0] Percussion/Timpani/Timpani2_Hit_v3_rr2_Sum.wav
+  main     49.50 [0] Percussion/Timpani/Timpani3_Hit_v3_rr1_Sum.wav
+  main     49.50 [0] Percussion/Timpani/Timpani3_Hit_v3_rr2_Sum.wav
+  main     52.43 [0] Percussion/Timpani/Timpani4_Hit_v3_rr1_Sum.wav
+  main     52.43 [0] Percussion/Timpani/Timpani4_Hit_v3_rr2_Sum.wav
+
+18.mp3
+  main     60.00 [0] Percussion/Snare2-HitSN_v5_rr1_Sum.wav
+  main     60.00 [0] Percussion/Snare2-HitSN_v5_rr2_Sum.wav
+
+19.mp3
+  main     60.00 [0] Percussion/BDrumNewhit_v4_rr1_Sum.wav
+  main     60.00 [0] Percussion/BDrumNewhit_v4_rr2_Sum.wav
+
+20.mp3
+  main     60.00 [0] Percussion/cymbal-crash1_mp_rr1.wav
+  main     60.00 [0] Percussion/cymbal-crash1_mp_rr2.wav
+
+21.mp3
+  main     60.00 [0] Percussion/Triangle3-Hit_v1_rr1_Sum.wav
+  main     60.00 [0] Percussion/Triangle3-Hit_v1_rr2_Sum.wav
+
+22.mp3
+  main     67.13 [0] Percussion/Xylo/Xylo_Medium_G3_ff_01_far.wav
+  main     72.12 [0] Percussion/Xylo/Xylo_Medium_C4_ff_01_far.wav
+  main     79.14 [0] Percussion/Xylo/Xylo_Medium_G4_ff_01_far.wav
+  main     84.15 [0] Percussion/Xylo/Xylo_Medium_C5_ff_01_far.wav
+  main     91.16 [0] Percussion/Xylo/Xylo_Medium_G5_ff_01_far.wav
+  soft     67.13 [4] Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_G3_pp_01_far.wav
+  soft     72.12 [4] Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_C4_pp_01_far.wav
+  soft     79.14 [4] Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_G4_pp_01_far.wav
+  soft     84.15 [4] Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_C5_pp_01_far.wav
+  soft     91.16 [4] Idiophones/Struck Idiophones/Xylophone/Soft Mallets/Xylo_Soft_G5_pp_01_far.wav
+
+23.mp3
+  main     60.00 [0] Percussion/Tamb1-Hit_v1_rr1_Sum.wav
+  main     60.00 [0] Percussion/Tamb1-Hit_v1_rr2_Sum.wav
+
+24.mp3
+  main     36.00 [4] Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v7_rr1_Sum.wav
+  main     36.00 [4] Membranophones/Struck Membranophones/Bass Drum 1/BDrumNew_hit_v7_rr2_Sum.wav
+  main     38.00 [4] Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v5_rr1_Mid.wav
+  main     38.00 [4] Membranophones/Struck Membranophones/Snare Drum, Modern 1/Snare2_HitSN_v5_rr2_Mid.wav
+  main     42.00 [4] Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v2_rr1_Mid.wav
+  main     42.00 [4] Idiophones/Struck Idiophones/Hi-Hat Cymbal/HiHat_HitC_v2_rr2_Mid.wav
+
+25.mp3
+  main     47.93 [1] salamander/C3.mp3
+  main     50.98 [1] salamander/Ds3.mp3
+  main     53.97 [1] salamander/Fs3.mp3
+  main     57.00 [1] salamander/A3.mp3
+  main     59.99 [1] salamander/C4.mp3
+  main     63.01 [1] salamander/Ds4.mp3
+  main     65.98 [1] salamander/Fs4.mp3
+  main     69.03 [1] salamander/A4.mp3
+  main     72.03 [1] salamander/C5.mp3
+  main     75.03 [1] salamander/Ds5.mp3
+  main     78.05 [1] salamander/Fs5.mp3
+  main     81.07 [1] salamander/A5.mp3
+  main     84.08 [1] salamander/C6.mp3
+
+26.mp3
+  main     63.940 [3] celeste-e4-hard.flac
+  main     67.969 [3] celeste-g#4-hard.flac
+  main     72.033 [3] celeste-c5-hard.flac
+  main     76.061 [3] celeste-e5-hard.flac
+  main     80.035 [3] celeste-g#5-hard.flac
+  main     84.037 [3] celeste-c6-hard.flac
+  main     88.052 [3] celeste-e6-hard.flac
+  main     92.276 [3] celeste-g#6-hard.flac
+  soft     63.960 [3] celeste-e4-soft.flac
+  soft     67.977 [3] celeste-g#4-soft.flac
+  soft     72.037 [3] celeste-c5-soft.flac
+  soft     76.065 [3] celeste-e5-soft.flac
+  soft     80.037 [3] celeste-g#5-soft.flac
+  soft     84.039 [3] celeste-c6-soft.flac
+  soft     88.054 [3] celeste-e6-soft.flac
+  soft     92.278 [3] celeste-g#6-soft.flac
