@@ -35,3 +35,41 @@ describe('Moon Lake musical contours', () => {
     }
   })
 })
+
+import { sanitizeMoon, finishCrossing, moonDeck, variations } from '../src/places/crossing'
+
+describe('Moon Lake repeat crossings', () => {
+  it('keeps old best scores while rejecting invalid checkpoints', () => {
+    const state = sanitizeMoon({ best: [4, 2, -1], index: 99, level: 4, clean: 4, seed: 42 })
+    expect(state).toMatchObject({ best: [4, 2, -1], index: 0, level: 0, clean: 0, seed: 42 })
+    expect(sanitizeMoon(JSON.parse(JSON.stringify(state)))).toEqual(state)
+  })
+
+  it('continues at the selected variation and offers a suggestion only after two steady trips', () => {
+    let state = sanitizeMoon({ level: 1, variation: 2 })
+    state = finishCrossing(state, 4)
+    expect(state.streak[5]).toBe(1)
+    state = finishCrossing(state, 3)
+    expect(state.streak[5]).toBe(2)
+    for (let i = 0; i < 20; i++) state = finishCrossing(state, 2)
+    expect(state).toMatchObject({ level: 1, variation: 2, points: 135 })
+    expect(state.rounds[5]).toBe(22)
+    expect(state.streak[5]).toBe(0)
+    expect(state.best[1]).toBe(4)
+  })
+
+  it('rebuilds the same puzzle from a checkpoint and rotates instruments on each trip', () => {
+    for (const level of courses.keys()) {
+      for (const variation of variations.keys()) {
+        const first = moonDeck(level, variation, 1, 8)
+        expect(first).toEqual(moonDeck(level, variation, 1, 8))
+        expect(first[0].instrument).not.toBe(moonDeck(level, variation, 2, 8)[0].instrument)
+        expect(new Set(first.map((q) => q.contour))).toEqual(new Set(choices[level]))
+        for (const q of first) {
+          expect(q.notes.every(Number.isFinite)).toBe(true)
+          if (variation && level) expect(Math.abs(q.notes[0] - q.notes[1])).toBeLessThanOrEqual(2)
+        }
+      }
+    }
+  })
+})

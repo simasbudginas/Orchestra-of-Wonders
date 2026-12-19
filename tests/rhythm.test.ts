@@ -120,3 +120,67 @@ describe('timing and scoring', () => {
     expect(judge.streak).toBe(0)
   })
 })
+
+import {
+  sanitizePractice,
+  lessonTempos,
+  lessonSizes,
+  lessonChart,
+  practiceScore,
+  finishLesson,
+} from '../src/rhythm'
+
+describe('Introductory lane practice', () => {
+  it('fits a slow, sparse, forgiving single input before adding new lanes', () => {
+    for (const step of lessonSizes.keys()) {
+      for (const tempo of lessonTempos.keys()) {
+        let p = sanitizePractice({ step, tempo })
+        for (let turn = 0; turn < 8; turn++) {
+          const song = practiceScore(p)
+          const chart = lessonChart(song, step)
+          expect(chart).toHaveLength(lessonSizes[step])
+          expect(new Set(chart.flatMap((note) => note.lanes)).size).toBe(step + 1)
+          const judge = new RhythmJudge(chart, 0, step)
+          expect(judge.lanes).toBe(step + 1)
+          chart.forEach((note, i) => {
+            expect(note.time).toBe(song.parts[0].notes[i].time)
+            expect(note.lanes).toHaveLength(1)
+            expect(note.hold).toBe(0)
+            if (i) expect(note.time - chart[i - 1].time).toBeGreaterThan(1.3)
+            judge.press(note.lanes[0], note.time + 0.29)
+            judge.release(note.lanes[0], note.time + 0.4)
+          })
+          expect(judge.result().combo).toBe(chart.length)
+          p = finishLesson(p, judge.result())
+        }
+        expect(p).toMatchObject({ step, tempo })
+        expect(p.streak[step * 3 + tempo]).toBe(2)
+        expect(sanitizePractice(JSON.parse(JSON.stringify(p)))).toEqual(p)
+      }
+    }
+  })
+
+  it('starts on the first player even after an odd number of solo rounds', () => {
+    const score = { score: 400, combo: 4, accuracy: 100, medal: 3 } as const
+    const solo = finishLesson(sanitizePractice({}), score)
+    const pair = { ...solo, turns: true }
+    const first = finishLesson(pair, score)
+    const second = finishLesson(first, score)
+    expect(solo.teamTurns[0]).toBe(0)
+    expect(first.teamTurns[0]).toBe(1)
+    expect(practiceScore(pair)).toEqual(practiceScore(first))
+    expect(practiceScore(second)).not.toEqual(practiceScore(first))
+    expect(second.points).toBe(1200)
+  })
+
+  it('offers the same music to both partners and protects results on replay', () => {
+    const p = sanitizePractice({ turns: true, rounds: ['8'], step: 7, tempo: 1.5 })
+    const first = finishLesson(p, { score: 400, combo: 4, accuracy: 100, medal: 3 })
+    expect(practiceScore(p)).toEqual(practiceScore(first))
+    const second = finishLesson(first, { score: 0, combo: 0, accuracy: 0, medal: 0 })
+    expect(practiceScore(first)).not.toEqual(practiceScore(second))
+    expect(second.best[0]).toBe(400)
+    expect(second.streak[0]).toBe(0)
+    expect(second.points).toBe(400)
+  })
+})

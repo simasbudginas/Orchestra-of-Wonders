@@ -5,7 +5,19 @@ import { read, save } from '../save'
 import { AcademySound } from '../academy/sound'
 import { noteName } from '../academy/notes'
 import useSequence from '../family/useSequence'
-import { choices, contours, courses, crossing, crossings, type Contour, type Puzzle } from './crossing'
+import {
+  choices,
+  contours,
+  courses,
+  crossings,
+  variations,
+  finishCrossing,
+  sanitizeMoon,
+  moonDeck,
+  moonSeed,
+  type Contour,
+  type Puzzle,
+} from './crossing'
 import { Journey } from './LakeScene'
 import type { ActivityProps } from './Places'
 import './crossing.css'
@@ -66,12 +78,13 @@ function Notes({ puzzle, show, step }: { puzzle: Puzzle; show: boolean; step: nu
 export default function Crossing({ blocked, onComplete, continuePath, rest, setRest }: Props) {
   const { s, t, set, musician } = useGame()
   const key = 'moon.' + musician
-  const [best, record] = useState(() => read(key, { best: [-1, -1, -1] }).best)
-  const [level, choose] = useState(0)
-  const [deck, deal] = useState(() => crossing(0))
-  const [index, advance] = useState(0)
-  const [clean, score] = useState(0)
-  const [assisted, hint] = useState(false)
+  const [progress, record] = useState(() => sanitizeMoon(read(key, {})))
+  const { level, variation, best, rounds, streak, points } = progress
+  const stage = level * variations.length + variation
+  const [deck, deal] = useState(() => moonDeck(level, variation, rounds[stage], progress.seed))
+  const [index, advance] = useState(progress.index)
+  const [clean, score] = useState(progress.clean)
+  const [assisted, hint] = useState(progress.assisted)
   const [heard, listen] = useState(false)
   const [wrong, miss] = useState<Contour>()
   const [solved, solve] = useState(false)
@@ -97,6 +110,11 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
     }
   }, [sound])
 
+  function persist(values: Partial<typeof progress>) {
+    const next = { ...progress, ...values }
+    record(next)
+    save(key, next)
+  }
   function start(i: number) {
     stop()
     listen(false)
@@ -105,15 +123,16 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
     miss(undefined)
     advance(i)
   }
-  function reset(course: number) {
-    choose(course)
-    deal(crossing(course))
+  function reset(course: number, step = 0) {
+    const seed = moonSeed()
+    persist({ level: course, variation: step, seed, index: 0, clean: 0, assisted: false })
+    deal(moonDeck(course, step, rounds[course * variations.length + step], seed))
     score(0)
     start(0)
   }
   function hear(target: Puzzle, slow = false) {
     const { notes, instrument } = target
-    const gap = slow ? 0.85 : level === 2 ? 0.52 : 0.64
+    const gap = slow ? 0.9 : variation === 2 ? 0.46 : 0.68
     void play(
       notes.length,
       gap,
@@ -126,8 +145,7 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
     if (!canAnswer) return
     if (option !== question.contour) {
       miss(option)
-      hint(true)
-      hear(question, true)
+      giveHint()
       return
     }
     solve(true)
@@ -136,12 +154,12 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
     score(correct)
     stop()
     if (index === crossings - 1) {
-      const latest = best.map((n, i) => (i === level ? Math.max(n, correct) : n))
-      record(latest)
-      save(key, { best: latest })
-      onComplete('crossing-' + level)
+      persist(finishCrossing(progress, correct))
+      onComplete('crossing-' + level + (variation ? '-' + variation : ''))
+    } else {
+      persist({ index: index + 1, clean: correct, assisted: false })
     }
-    // The celesta cadence only plays after solving, never over the listening question.
+    // The piano cadence only plays after solving, never over the listening question.
     const chord = index === crossings - 1 ? [60, 64, 67, 72, 76] : [67, 72]
     chord.forEach((n, i) => sound.note(n, 25, 0.45, 0.12 * i, 0.6 * s.effectsVolume))
   }
@@ -154,7 +172,7 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
     if (solved) {
       if (final) {
         if (continuePath) return continuePath()
-        reset((level + 1) % courses.length)
+        reset(level, variation)
         return
       }
       start(index + 1)
@@ -162,13 +180,14 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
     } else hear(question, assisted)
   }
   function giveHint() {
+    persist({ assisted: true })
     hint(true)
     hear(question, true)
   }
   useEffect(() => {
     if (paused) return
     function keypress(e: KeyboardEvent) {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat) return
+      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || e.target instanceof HTMLSelectElement) return
       if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) {
         e.preventDefault()
         action()
@@ -181,6 +200,9 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
   })
 
   const finalCourse = level === courses.length - 1
+  const nextLevel = variation === variations.length - 1 ? level + 1 : level
+  const nextVariation = (variation + 1) % variations.length
+  const suggest = streak[stage] === 2 && nextLevel < courses.length
   const label = muted
     ? t('Įjungti garsą', 'Turn on sound')
     : playing
@@ -188,9 +210,7 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
       : final && continuePath
         ? t('Mano kelias', 'My journey')
         : final
-          ? finalCourse
-            ? t('Nauja kelionė', 'New journey')
-            : t('Kitas lygis', 'Next level')
+          ? t('Plaukti vėl', 'Play again')
           : solved
             ? t('Kita žvaigždė', 'Next star')
             : heard
@@ -273,6 +293,17 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
               <div className="lk-progress">
                 <Star fill="currentColor" />
                 {count}/4
+                <select
+                  aria-label={t('Pratimas', 'Exercise')}
+                  value={variation}
+                  onChange={(event) => reset(level, Number(event.currentTarget.value))}
+                >
+                  {variations.map((name, i) => (
+                    <option key={i} value={i}>
+                      {name[s.lang]}
+                    </option>
+                  ))}
+                </select>
               </div>
               <div role="status" className="lk-question">
                 <h2>{heading}</h2>
@@ -302,6 +333,13 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
                 ))}
               </div>
             )}
+            {final && (
+              <div className="lk-total">
+                <Star fill="currentColor" />
+                {t('Taškai', 'Points')} {points} · {t('Kelionės', 'Trips')}{' '}
+                {rounds.reduce((sum, n) => sum + n, 0)}
+              </div>
+            )}
             <div className="lk-actions">
               <button className="btn primary" disabled={playing || paused} onClick={action}>
                 {muted ? (
@@ -316,10 +354,21 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
                 {label}
               </button>
               {final ? (
-                <button className="btn" onClick={() => reset(level)}>
-                  <RotateCcw />
-                  {t('Plaukti vėl', 'Play again')}
-                </button>
+                <>
+                  {continuePath && (
+                    <button className="btn" onClick={() => reset(level, variation)}>
+                      <RotateCcw />
+                      {t('Plaukti vėl', 'Play again')}
+                    </button>
+                  )}
+                  {suggest && (
+                    <button className="btn" onClick={() => reset(nextLevel, nextVariation)}>
+                      <Star />
+                      {t('Išbandyk', 'Try')} ·{' '}
+                      {nextLevel === level ? variations[nextVariation][s.lang] : courses[nextLevel][s.lang]}
+                    </button>
+                  )}
+                </>
               ) : (
                 !solved &&
                 heard &&

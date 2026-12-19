@@ -91,15 +91,46 @@ export function drawMouse(
     line(light, width, a, b)
   }
   const soft = [edge, fur, fur, edge]
-  const satin = [fold, silk, shine, silk, fold]
+  // A continuous, softly tapered silhouette avoids visible seams at the
+  // joints. Build nested strokes along each link, using the same rig and
+  // camera projection as the turns, the foot contacts and the hands.
+  function limb(a: Vector3, b: Vector3, d: Vector3, width: number) {
+    for (const [color, padding] of [
+      [edge, 0.01],
+      ['#f5c4aa', 0],
+      [fur, -0.014],
+      [pearl, -0.059],
+    ] as const) {
+      const first = width + padding,
+        second = width * 0.82 + padding
+      const inner = b.clone().lerp(a, 0.2)
+      line(color, first, a, inner)
+      line(color, (first + second) / 2, inner, b)
+      line(color, second, b, d)
+    }
+  }
+  // The heel follows the ankle. Taper the shoe to a rounded satin point.
+  function slipper(a: Vector3, b: Vector3) {
+    const length = Math.hypot(b.x - a.x, b.y - a.y)
+    c.save()
+    c.translate(a.x, a.y)
+    c.rotate(Math.atan2(b.y - a.y, b.x - a.x))
+    const light = stops(c.createLinearGradient(0, -0.065, 0, 0.065), [fold, silk, shine, silk, fold])
+    c.beginPath()
+    c.moveTo(-0.035, 0)
+    c.bezierCurveTo(-0.035, -0.077, length * 0.4, -0.062, length, -0.047)
+    c.quadraticCurveTo(length + 0.086, 0, length, 0.047)
+    c.bezierCurveTo(length * 0.4, 0.025, -0.035, 0.084, -0.035, 0)
+    fill(light, fold)
+    line(shine, 0.012, v(length * 0.72, 0.008), v(length, 0.012))
+    c.restore()
+  }
   function leg({ hip, knee, ankle, toe }: Pose['legs'][number]) {
     const a = project(hip),
       b = project(knee),
       d = project(ankle),
       e = project(toe)
-    segment(a, b, 0.136, soft, edge)
-    segment(b, d, 0.11, soft, edge)
-    oval(b, 0.068, 0.07, velvet(b, 0.077, fur, fur, edge))
+    limb(a, b, d, 0.128)
     const around = (f: number, side: number) => {
       const x = b.x - d.x,
         y = b.y - d.y
@@ -112,25 +143,34 @@ export function drawMouse(
       line(shine, 0.008, ...points)
     }
     line(silk, 0.026, around(0.37, -1), around(0.37, 1))
-    segment(d, e, 0.102, satin, fold)
-    line(shine, 0.014, d.clone().lerp(e, 0.78), e)
-    oval(d, 0.059, 0.055, velvet(d, 0.055, shine, silk, fold))
-    oval(d, 0.018, 0.018, gold)
+    slipper(d, e)
+    const bow = around(0.13, 0)
+    for (const i of [-1, 1]) oval(v(bow.x + i * 0.032, bow.y + 0.014), 0.033, 0.018, shine, i * 0.56, silk)
+    oval(bow, 0.018, 0.018, gold)
   }
   function arm({ shoulder, elbow, wrist, tip }: Pose['arms'][number]) {
     const a = project(shoulder),
       b = project(elbow),
       d = project(wrist),
       e = project(tip)
-    segment(a, b, 0.105, soft, edge)
-    segment(b, d, 0.091, soft, edge)
-    oval(b, 0.052, 0.054, velvet(b, 0.063, fur, fur, edge))
-    segment(d, e, 0.099, soft, edge)
+    limb(a, b, d, 0.099)
+    const paw = d.clone().lerp(e, 0.51)
+    oval(
+      paw,
+      Math.max(0.047, 0.025 + 0.49 * Math.hypot(e.y - d.y, e.x - d.x)),
+      0.047,
+      velvet(paw, 0.1, pearl, fur, edge),
+      Math.atan2(e.y - d.y, e.x - d.x),
+      edge,
+    )
     const thumb = d.clone().lerp(e, 0.33)
     thumb.y += 0.035
     oval(thumb, 0.031, 0.03, fur)
-    oval(d, 0.052, 0.051, velvet(d, 0.05, pearl, gold, silk))
-    oval(a, 0.076, 0.068, velvet(a, 0.077, shine, silk, fold))
+    const cuff = Math.atan2(d.y - b.y, d.x - b.x)
+    oval(d, 0.016, 0.05, gold, cuff, fold)
+    oval(d, 0.009, 0.04, pearl, cuff)
+    oval(a, 0.082, 0.071, velvet(a, 0.09, shine, silk, fold))
+    for (const i of [-1, 0, 1]) oval(v(a.x + i * 0.038, a.y - 0.032), 0.03, 0.018, shine, i * 0.4, silk)
   }
   function dress() {
     const neck = body(0, 0.53)
@@ -215,6 +255,20 @@ export function drawMouse(
   function portrait() {
     for (const s of sides) ear(s)
     oval(head, 0.339, 0.321, velvet(head, 0.36, '#fffdf3', fur, fur, edge), 0, edge)
+    if (face(0, 0, 0.31).z > head.z) {
+      // A sweep of fur follows the head through its spotting turn.
+      for (const n of [-1, 0, 1]) {
+        const a = face(n * 0.047, 0.298, 0.125)
+        const b = face(0.105 + n * 0.079, 0.237 - 0.021 * n, 0.189)
+        c.beginPath()
+        c.moveTo(a.x, a.y)
+        const middle = face(0.012 + n * 0.059, 0.201, 0.221)
+        c.quadraticCurveTo(middle.x, middle.y, b.x, b.y)
+        const back = face(0.073 + n * 0.059, 0.258, 0.169)
+        c.quadraticCurveTo(back.x, back.y, a.x, a.y)
+        fill(fur, edge + '75', 0.004)
+      }
+    }
     const blink = Math.min(1, Math.abs(((time + variant * 0.83) % 3.79) - 2) * 12)
     for (const s of sides) {
       const eye = face(s * 0.144, 0.005, 0.292)
@@ -235,8 +289,21 @@ export function drawMouse(
         )
       }
     }
+    if (face(0, 0, 0.32).z < head.z - 0.05) {
+      const bow = face(0, 0.05, -0.33)
+      for (const s of [-1, 1])
+        oval(
+          v(bow.x + s * 0.1, bow.y + 0.017),
+          0.092,
+          0.062,
+          velvet(bow, 0.18, pearl, silk, fold),
+          s * 0.23,
+          gold,
+        )
+      sparkle(bow, 0.061, 5)
+    }
     const muzzle = face(0, -0.106, 0.324)
-    oval(muzzle, 0.131, 0.102, velvet(muzzle, 0.136, pearl, '#fff2e4', fur))
+    if (muzzle.z >= head.z - 0.03) oval(muzzle, 0.131, 0.102, velvet(muzzle, 0.136, pearl, '#fff2e4', fur))
     const a = face(-0.058, -0.134, 0.4),
       b = face(0.058, -0.134, 0.4),
       mouth = face(0, -0.19, 0.408)
@@ -263,7 +330,7 @@ export function drawMouse(
       oval(point, 0.032, 0.048, silk, 0, gold)
     }
     sparkle(tip, 0.077, 5)
-    const rose = face(-0.202, 0.202, 0.16)
+    const rose = face(variant === 2 ? 0.202 : -0.202, 0.202, 0.16)
     if (rose.z >= head.z) {
       for (let i = 0; i < 6; i++)
         oval(

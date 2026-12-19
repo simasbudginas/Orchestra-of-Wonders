@@ -33,7 +33,7 @@ export function hasNotes(piece: Piece) {
   return piece.tracks.some((track) => track.notes.some((n) => n.pitch !== null))
 }
 
-function valid(piece: Piece) {
+export function valid(piece: Piece) {
   return (
     piece &&
     typeof piece.id === 'string' &&

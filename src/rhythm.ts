@@ -79,6 +79,7 @@ type Feedback = { time: number; lanes: number[]; kind: 'perfect' | 'good' | 'mis
  * dependencies are needed in this class. */
 export class RhythmJudge {
   readonly chart: Note[]
+  readonly lanes: number
   readonly level: Difficulty
   readonly window: number
   readonly down = new Set<number>()
@@ -93,10 +94,11 @@ export class RhythmJudge {
   private hit = 0
   private graceUntil = -Infinity
 
-  constructor(chart: Note[], level: Difficulty) {
+  constructor(chart: Note[], level: Difficulty, lesson?: number) {
     this.chart = chart
     this.level = level
-    this.window = windows[level]
+    this.lanes = lesson === undefined ? level + 3 : lesson + 1
+    this.window = lesson === undefined ? windows[level] : [0.48, 0.4, 0.32][lesson]
   }
 
   get current(): Note | undefined {
@@ -175,4 +177,104 @@ export class RhythmJudge {
     const accuracy = this.base / Math.max(this.chart.length, 1)
     return { score: this.score, combo: this.longest, accuracy, medal: medal(accuracy) }
   }
+}
+
+// Rhythm starters use a short original call above a steady piano pulse.
+// The score is rendered at the chosen tempo instead of transposing a recording.
+export const lessonTempos = [60, 76, 92]
+export const lessonSizes = [4, 6, 8]
+
+export function sanitizePractice(value: unknown) {
+  const v = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>
+  const count = (raw: unknown, max: number) =>
+    typeof raw === 'number' && Number.isSafeInteger(raw) && raw >= 0 && raw <= max ? raw : 0
+  const list = (raw: unknown, max: number) =>
+    Array.from({ length: lessonTempos.length * lessonSizes.length }, (_, i) =>
+      count(Array.isArray(raw) ? raw[i] : undefined, max),
+    )
+  return {
+    version: 1,
+    step: count(v.step, lessonSizes.length - 1),
+    tempo: count(v.tempo, lessonTempos.length - 1),
+    turns: v.turns === true,
+    rounds: list(v.rounds, 1000000),
+    teamTurns: list(v.teamTurns, 1000000),
+    streak: list(v.streak, 2),
+    best: list(v.best, 800),
+    points: count(v.points, 8000000000),
+  }
+}
+
+export type PracticeProgress = ReturnType<typeof sanitizePractice>
+
+export function lessonSlot(progress: PracticeProgress) {
+  return progress.step * lessonTempos.length + progress.tempo
+}
+
+export function finishLesson(progress: PracticeProgress, result: Result) {
+  const slot = lessonSlot(progress)
+  return {
+    ...progress,
+    rounds: progress.rounds.map((n, i) => (i === slot ? n + 1 : n)),
+    teamTurns: progress.teamTurns.map((n, i) => (i === slot && progress.turns ? n + 1 : n)),
+    streak: progress.streak.map((n, i) =>
+      i === slot ? (result.accuracy >= 70 && result.combo >= 2 ? Math.min(n + 1, 2) : 0) : n,
+    ),
+    best: progress.best.map((n, i) => (i === slot ? Math.max(result.score, n) : n)),
+    points: progress.points + result.score,
+  }
+}
+
+export function practiceScore(progress: PracticeProgress) {
+  const { step, tempo, rounds } = progress
+  const round = rounds[lessonSlot(progress)]
+  const bpm = lessonTempos[tempo]
+  const beat = 60 / bpm
+  // Each pair gets the same music in turn-taking mode.
+  const variant = progress.turns ? Math.floor(progress.teamTurns[lessonSlot(progress)] / 2) : round
+  const root = [60, 65, 62, 67, 63][variant % 5]
+  const count = lessonSizes[step]
+  const patterns = [
+    [0, 1, 2, 1],
+    [0, 0, 1, 2],
+    [0, 2, 1, 2],
+    [2, 1, 0, 1],
+  ]
+  const lead = variant % 2 ? 4 : 26
+  const times = Array.from({ length: count }, (_, i) => 1 + i * 2)
+  const part = times.map((pulse, i) => {
+    const lane = step === 2 ? patterns[variant % patterns.length][i % 4] : i % (step + 1)
+    const pitch = root + (step ? [0, 4, 7][lane] : [0, 4, 7, 12][i])
+    return { time: pulse * beat, pitch, velocity: 0.85, duration: 0.75 * beat }
+  })
+  const pulse = Array.from({ length: count * 2 + 1 }, (_, i) => ({
+    time: i * beat,
+    pitch: root + (i % 2 ? -5 : -12),
+    duration: beat * (i % 2 ? 0.32 : 0.52),
+    velocity: i % 2 ? 0.43 : 0.68,
+  }))
+  const song: Song = {
+    id: 'pulse',
+    title: ['Pirmieji žingsniai', 'First steps'],
+    composer: 'Orchestra of Wonders',
+    world: ['Žvaigždžių takas', 'Star trail'],
+    ensemble: ['Duetas', 'Duet'],
+    bpm,
+    duration: beat * (count * 2 + 1.3),
+    parts: [
+      { id: lead, notes: part },
+      { id: 25, notes: pulse },
+    ],
+  }
+  return song
+}
+
+export function lessonChart(song: Song, step: number): Note[] {
+  const notes = song.parts[0].notes
+  const pitches = [...new Set(notes.map((note) => note.pitch))].sort((a, b) => a - b)
+  return notes.map(({ time, pitch }) => ({
+    time,
+    lanes: [step === 0 ? 0 : pitches.indexOf(pitch)],
+    hold: 0,
+  }))
 }
