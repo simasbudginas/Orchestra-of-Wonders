@@ -1,7 +1,7 @@
 {
   "garden": [
-    "Labas! Pradėkime nuo natų sodo. Paliesk visas septynias gėlytes ir paklausyk jų vardų.",
-    "Welcome! Let's start in the note garden. Touch all seven flowers to hear their names."
+    "Labas, aš dirigentė Rūta! Paliesk visas septynias gėlytes. Iš jų garsų galėsime sudėti melodiją.",
+    "Hello, I'm Rūta, your conductor! Tap all seven flowers. We can make a tune from their sounds."
   ],
   "lake": [
     "Padėk kiškiui perplaukti ežerą. Klausykis, ar garsas kyla, ar leidžiasi.",
@@ -38,5 +38,21 @@
   "profile": [
     "Pasirink draugą. Jei nori, įrašyk savo vardą. Tavo žvaigždutės liks čia.",
     "Choose a friend. You can type a name if you like. Your stars will stay here."
+  ],
+  "trail": [
+    "Padėk pelytei surinkti natas. Šok per akmenukus ir paklausyk, kaip melodija kyla ir leidžiasi.",
+    "Help the mouse collect notes. Jump over the stones and listen to the tune rise and fall."
+  ],
+  "beat": [
+    "Muzika turi pulsą, kaip tavo širdelė. Kai skritulys pasieks liniją, paliesk tokį pat ženklą.",
+    "Music has a pulse, like your heartbeat. Tap the matching shape when the circle reaches the line."
+  ],
+  "dance": [
+    "Muziką galima parodyti judesiu. Stebėk šokėją ir kartu su ja pašok.",
+    "You can show music through movement. Watch the dancer and try dancing along."
+  ],
+  "compose": [
+    "Dabar tavo eilė kurti! Pagrok kelias natas, paklausyk, kaip jos skamba kartu, ir išsaugok melodiją.",
+    "Now it's your turn to compose! Play a few notes, hear them together and save your tune."
   ]
 }

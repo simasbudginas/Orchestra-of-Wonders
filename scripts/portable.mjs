@@ -72,24 +72,25 @@ function encode85(bytes) {
 }
 const encoded = {}
 for (const [path, bytes] of Object.entries(files)) {
-  if (path.endsWith('.woff2') || path === '/forest.webp' || path === '/rhythm.webp') continue
+  if (path.endsWith('.woff2') || path === '/quick/forest.webp' || path === '/forest.webp') continue
   // Each standalone activity includes only the sound and images it can use.
   if (
     karaokeOnly &&
     !path.startsWith('/karaoke/') &&
-    !/^\/worlds\/(bells|wish|tree|halls|silent|joycarol)\.webp$/.test(path) &&
+    !path.startsWith('/quick/songs/') &&
+    !/^\/worlds\/(bells|wish|tree|halls|silent|joycarol|fairy|night)\.webp$/.test(path) &&
     !path.endsWith('.txt')
   )
     continue
   if (
     academyOnly &&
-    !/^\/(academy\/|worlds\/|music\/(0|2|4|5|7|25|26)\.mp3$)/.test(path) &&
+    !/^\/(academy\/|worlds\/|music\/(0|2|4|5|7|25|26|29)\.mp3$)/.test(path) &&
     !path.endsWith('.txt')
   )
     continue
   if (
     composerOnly &&
-    !/^\/(academy\/voice-(lt|en)\.mp3$|worlds\/(spring|night|king|joy)\.webp$|theatre\.webp$|thumbs\/|music\/(0|2|4|5|7|9|12|25|26)\.mp3$)/.test(
+    !/^\/(academy\/voice-(lt|en)\.mp3$|worlds\/(spring|night|king|joy)\.webp$|theatre\.webp$|thumbs\/|music\/(0|2|4|5|7|9|12|25|26|29)\.mp3$)/.test(
       path,
     ) &&
     !path.endsWith('.txt')

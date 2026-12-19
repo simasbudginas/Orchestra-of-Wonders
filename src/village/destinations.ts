@@ -10,6 +10,7 @@ import {
   MoonStar,
   Piano,
   Tent,
+  Footprints,
   type LucideIcon,
 } from 'lucide-react'
 import type { Place, Journey } from './players'
@@ -23,6 +24,7 @@ export type Landmark = {
   original?: number
 }
 export const stops: Record<Place, Landmark> = {
+  trail: { name: ['Rasos takas', 'Dewdrop trail'], x: 41, y: 40, icon: Footprints, color: '#086b62' },
   library: { name: ['Pelėdos biblioteka', 'Owl’s Library'], x: 21, y: 30, icon: BookOpen, color: '#166361' },
   orchestra: {
     name: ['Magiškasis orkestras', 'Magical Orchestra'],

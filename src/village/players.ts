@@ -13,7 +13,7 @@ export const journeys = [
   'karaoke',
 ] as const
 export type Journey = (typeof journeys)[number]
-export type Place = Journey | 'family' | 'cottage'
+export type Place = Journey | 'family' | 'cottage' | 'trail'
 export type Award = Place | 'note' | 'quiz'
 export type Player = {
   id: string

@@ -19,9 +19,12 @@ describe('Personal learning path', () => {
     p = award(award(p, 'academy', '1-3'), 'family', 'rhythm')
     p = award(award(p, 'library', 'story-spring'), 'academy', '4-0')
     p = award(award(p, 'workshop', 'order-4'), 'academy', '5-12')
+    expect(journey(p)).toMatchObject({ count: 8, current: { voice: 'trail' } })
+    p = award(award(p, 'trail', 'meadow'), 'beat', 'lesson-1')
+    p = award(award(p, 'studio', 'recital'), 'composer', 'theme')
     expect(journey(p)).toMatchObject({
       next: -1,
-      count: 8,
+      count: 12,
       current: { voice: 'done', entry: { game: 'duet' } },
     })
   })

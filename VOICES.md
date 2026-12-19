@@ -1,36 +1,30 @@
-# Instrumentų pristatymai ir balsai
+# Instrument narration
 
-Žaidime yra 27 lietuviški ir 27 angliški instrumentų pristatymai. Tekstus rasite `src/instruments.ts`. Lietuviškai juos skaito „Reginutė“, angliškai – keli „Kokoro“ balsai. Visi balsai sugeneruoti dirbtiniu intelektu. [Šaltiniai, autoriai ir licencijos](public/voices/CREDITS.txt) taip pat pateikiami žaidimo pagalbos lange.
+The 27 orchestral introductions in src/instruments.ts each have a Lithuanian and an English track. Reginutė and several Kokoro speakers are synthetic voices. Pronunciation and stress can be imperfect, particularly for proper names. See [model and data credits](public/voices/CREDITS.txt). The guitar and singing lessons also have playable recorded notes, documented in [lesson audio](docs/audio.md).
 
-Klausantis paryškinamas skaitomas sakinys. Mygtukas „Pakartoti sakinį“ grąžina į jo pradžią. Skiltyje „Balso greitis“ galima pasirinkti nuo 0,8 iki 1,2 karto įprasto greičio. Naršyklė pasirinkimą išsaugo ir pritaiko kitiems pristatymams. Solo ir orkestro tempas lieka toks pat. Tarimas ir kirčiavimas kartais gali būti netikslūs, ypač tariant asmenvardžius.
+## Tracks and sentence markers
 
-## Įrašai ir laiko žymos
+The game uses local mono 64 kb/s MP3 recordings under public/voices/lt and public/voices/en. Instrument IDs 0 through 26 correspond to the numbered filenames. Lithuanian audio uses 22.05 kHz and English 24 kHz. The target level is −18 LUFS. The current sentence is highlighted and can be replayed. A stored narration rate from 0.8× to 1.2× leaves music tempo unchanged.
 
-Žaidimui nereikia internetinio kalbos sintezatoriaus. Įrašai saugomi `public/voices/lt/` ir `public/voices/en/`, nuo `0.mp3` iki `26.mp3`. Kiekvienas numeris atitinka instrumento ID. MP3 įrašai yra vieno kanalo, 64 kbit/s. Lietuviškų įrašų dažnis 22,05 kHz, angliškų 24 kHz. Siekiamas garsumas –18 LUFS. Įrašas trunka apie 18–22 sekundes.
+The matching arrays in src/content/lt.json and src/content/en.json hold sentence start times in seconds. Each begins at zero. To replace a track with a human recording, keep its ID and update the script, marks and attribution.
 
-`src/content/lt.json` ir `src/content/en.json` saugo kiekvieno sakinio pradžią sekundėmis nuo įrašo pradžios. Pirmoji žyma visada lygi nuliui. Galite pakeisti bet kurį įrašą savo įgarsinimu išlaikydami failo vardą. Atnaujinkite jo laiko žymas, tekstą ir autorystės informaciją.
+The Academy uses public/academy/voice-lt.mp3 and voice-en.mp3 at 24 kHz, 80 kb/s mono. Each holds seven 0.8-second slots, including trailing silence. The seventh syllable is SI in Lithuanian and TI in English. Preserve the spacing or adjust voiceSlot in src/academy/sound.ts.
 
-## Natų pavadinimai
+## Reproduction
 
-„Reginutė“ lietuviškai taria „do, re, mi, fa, sol, la, si“ (`public/academy/voice-lt.mp3`). „Kokoro“ balsas Nr. 2 angliškai taria „do, re, mi, fa, sol, la, ti“ (`public/academy/voice-en.mp3`). Įrašai veikia ir atsisiųstoje žaidimo versijoje.
-
-Kiekviename faile iš eilės sudėti septyni skiemenys. Kiekvienam skirta po 0,8 sekundės, įskaitant tylą skiemens pabaigoje. Keičiant įrašus reikia išlaikyti šiuos tarpus arba pakoreguoti `voiceSlot` reikšmę faile `src/academy/sound.ts`. Abu failai yra vieno kanalo, 24 kHz, 80 kbit/s.
-
-## Kaip atnaujinti instrumentų pristatymus
-
-Generuoti įrašus reikia tik keičiant pristatymus. Naudota „Node.js“ 24, „Python“ 3.12 ir „FFmpeg“ 7.1.5 su „libmp3lame“. Iš projekto šakninio katalogo sukurkite atskirą „Python“ aplinką.
+The generator uses Node.js 24, Python 3.12 and FFmpeg 7.1.5 with libmp3lame. No speech engine is needed at runtime.
 
 ```sh
 python3 -m venv /tmp/orkestras-tts
 /tmp/orkestras-tts/bin/python -m pip install piper-tts==1.9.1 onnxruntime==1.32.0 sherpa-onnx==1.12.29 numpy==2.5.5
 ```
 
-Pasirinktame modelių aplanke, pavyzdžiui, `/tmp/balsai`, paruoškite šiuos failus.
+Place the following in a model folder such as /tmp/balsai.
 
-- Iš [„Reginutės“ v1.0.0](https://github.com/RobertasTa/reginute/releases/tag/v1.0.0) atsisiųskite `lt_LT-reginute1-medium.onnx` ir `lt_LT-reginute1-medium.onnx.json`. Programa naudoja „Piper“ lietuvių kalbos fonetinio perrašymo modulį ir kirčiavimo žodyną.
-- Iš [„sherpa-onnx“ modelių rinkinio](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2) išskleiskite aplanką `kokoro-multi-lang-v1_0`. Naudoto archyvo SHA-256 yra `60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4`. Prieš sintezę programa patikrina abiejų modelių pagrindinių failų SHA-256 reikšmes.
+- [Reginutė 1.0.0](https://github.com/RobertasTa/reginute/releases/tag/v1.0.0) provides lt_LT-reginute1-medium.onnx and its .onnx.json configuration. The renderer uses the Lithuanian Piper phonemizer and accent dictionary.
+- Extract the [Kokoro model bundle](https://github.com/k2-fsa/sherpa-onnx/releases/download/tts-models/kokoro-multi-lang-v1_0.tar.bz2) as kokoro-multi-lang-v1_0. The archive SHA-256 is 60703707bc05ccd48d60e1eb723f38b07d6e474795a0b6a588d7220400e0f7a4. The renderer checks the main files for both models.
 
-Šios komandos perrašo atitinkamos kalbos MP3 failus ir sakinių laiko žymas. Pridėkite `--ids 0 7`, jei reikia atnaujinti tik smuiko ir klarneto įrašus. Norėdami išbandyti sintezę atskirai pridėkite `--dest /tmp/perklausa --timings /tmp/perklausa`.
+These commands overwrite instrument tracks and their timing data. Append --ids 0 7 to restrict the render to violin and clarinet. Use --dest /tmp/listen --timings /tmp/listen for an isolated render.
 
 ```sh
 /tmp/orkestras-tts/bin/python src/content/render.py lt /tmp/balsai
@@ -38,4 +32,4 @@ Pasirinktame modelių aplanke, pavyzdžiui, `/tmp/balsai`, paruoškite šiuos fa
 npm test -- src/content/voices.test.ts
 ```
 
-Žaidimas platinamas be modelių ir jų mokymo duomenų. Prieš skelbdami pakeistus pristatymus perklausykite įrašus, patikrinkite terminus, tarimą ir naudojimo teises.
+The distribution excludes models and training data. Review sound, terminology, pronunciation and usage rights after rendering. See [story production](docs/voices.md) for additional tracks.

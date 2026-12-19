@@ -99,8 +99,8 @@ a {
 .app {
   isolation: isolate;
   position: relative;
-  background: #0d1133 url(/forest.webp) center center/cover fixed;
-  min-height: 100dvh;
+  background: #0d1133 url(/quick/forest.webp) center center/cover fixed;
+  min-height: var(--play-height, 100dvh);
   overflow: hidden;
 }
 .app:before,
@@ -244,7 +244,7 @@ a {
   background: #ffffff15;
 }
 .menu {
-  min-height: 100dvh;
+  min-height: var(--play-height, 100dvh);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -660,7 +660,7 @@ a {
   text-shadow: 0 1px #ffdb7c;
 }
 .centered {
-  min-height: 100dvh;
+  min-height: var(--play-height, 100dvh);
   display: grid;
   place-items: center;
   padding: 20px;
@@ -679,7 +679,7 @@ a {
   overflow: hidden;
 }
 .select-screen {
-  height: 100dvh;
+  height: var(--play-height, 100dvh);
   min-height: 630px;
   width: min(92vw, 1170px);
   margin: auto;
@@ -963,7 +963,7 @@ kbd,
 @media (max-width: 680px) {
   .select-screen {
     height: auto;
-    min-height: 100dvh;
+    min-height: var(--play-height, 100dvh);
     justify-content: flex-start;
   }
   .songbook {

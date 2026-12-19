@@ -1,7 +1,14 @@
 import type { Place, Player } from './players'
 import type { GameId } from '../family/games'
 
-export type Entry = { place: Place; lesson?: number; game?: GameId; solo?: boolean }
+export type Entry = {
+  place: Place
+  conduct?: string
+  discovery?: 'trail:meadow'
+  lesson?: number
+  game?: GameId
+  solo?: boolean
+}
 export const route = [
   {
     voice: 'garden',
@@ -66,6 +73,38 @@ export const route = [
     entry: { place: 'academy', lesson: 5 },
     target: 'academy:5-',
     art: 5,
+  },
+  {
+    voice: 'trail',
+    title: ['Rasos takas', 'Dewdrop trail'],
+    hint: ['Šok su pelyte ir surink natas.', 'Jump with the mouse and collect notes.'],
+    entry: { place: 'trail' },
+    target: 'trail:meadow',
+    art: 'worlds/spring',
+  },
+  {
+    voice: 'beat',
+    title: ['Ritmo nuotykis', 'Rhythm adventure'],
+    hint: ['Pajusk pulsą ir paliesk ženklą.', 'Feel the pulse and tap the shape.'],
+    entry: { place: 'beat' },
+    target: 'beat:',
+    art: 'rhythm',
+  },
+  {
+    voice: 'dance',
+    title: ['Šokių studija', 'Dance Studio'],
+    hint: ['Parodyk ritmą judesiu.', 'Show the beat with a movement.'],
+    entry: { place: 'studio' },
+    target: 'studio:',
+    art: 'dancer',
+  },
+  {
+    voice: 'compose',
+    title: ['Mano melodija', 'My melody'],
+    hint: ['Sukurk ir išsaugok savo kūrinį.', 'Write and save your tune.'],
+    entry: { place: 'composer' },
+    target: 'composer:',
+    art: 'worlds/joy',
   },
 ] as const
 export const encore = {
