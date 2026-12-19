@@ -1,6 +1,6 @@
 import { songs, type Song } from './music/scores'
-import { moreCarols } from './music/christmas'
-import type { Lang } from './save'
+import { moreCarols, winterSongs } from './music/christmas'
+
 export { carolTonic } from './music/christmas'
 
 // Hyphens split sung syllables, while spaces separate the displayed words.
@@ -64,7 +64,51 @@ const joyVerse = (opening: string, response: string, bridge: string, refrain: st
   ending,
 ]
 
-const words: Record<string, [string[], string[]]> = {
+const words: Record<string, [string[], string[], string[]?]> = {
+  snowflake: [
+    [
+      'Krin-ta snai-gė,',
+      'Lei-džia-si.',
+      'Ant ma-no del-no',
+      'Su-ka-si.',
+      'Šo-kim drau-ge,',
+      'Tu ir aš!',
+      'Viens, du, trys,',
+      'Viens, du, trys!',
+    ],
+    [
+      'See the snow-flake',
+      'Drift-ing down,',
+      'Here on my mit-ten,',
+      'Spin-ning round.',
+      'Waltz to-geth-er,',
+      'You and me!',
+      'One, two, three,',
+      'One, two, three!',
+    ],
+  ],
+  lantern: [
+    [
+      'Ži-bu-rė-li,',
+      'Šviesk nak-čia!',
+      'Vesk ma-ne',
+      'Jau na-mo.',
+      'Pro eg-ly-ną,',
+      'Per pus-nis,',
+      'Ten, kur de-ga',
+      'Ži-di-nys!',
+    ],
+    [
+      'Lit-tle lan-tern,',
+      'Warm and bright,',
+      'Light my way',
+      'Through the night.',
+      'Past the fir trees,',
+      'Through the snow,',
+      'Home for Christ-mas,',
+      'Here we go!',
+    ],
+  ],
   bells: [bellsLt, bellsEn],
   wish: [
     [
@@ -108,6 +152,16 @@ const words: Record<string, [string[], string[]]> = {
       'Ho-ly In-fant so ten-der and mild,',
       'Sleep in heav-en-ly peace~,',
       'Sleep in heav-en-ly peace~.',
+    ],
+    [
+      'Stil~-le Nacht,',
+      'Hei-li-ge Nacht,',
+      'Al-les schläft,',
+      'Ein-sam wacht',
+      'Nur das trau-te hoch-hei-li-ge Paar.',
+      'Hol-der Kna-be im lo-cki-gen Haar,',
+      'Schlaf in himm-li-scher Ruh~!',
+      'Schlaf in himm-li-scher Ruh~!',
     ],
   ],
   halls: [
@@ -161,6 +215,20 @@ const words: Record<string, [string[], string[]]> = {
         'In homes a-glow on Christ-mas night!',
       ),
     ],
+    [
+      ...treeVerse(
+        'O Tan-nen-baum, o Tan-nen-baum,',
+        'Wie treu sind dei-ne Blät-ter!',
+        'Du grünst nicht nur zur Som-mer-zeit,',
+        'Nein, auch im Win-ter, wenn es schneit.',
+      ),
+      ...treeVerse(
+        'O Tan-nen-baum, o Tan-nen-baum,',
+        'Du kannst mir sehr ge-fal-len!',
+        'Wie oft hat nicht zur Weih-nachts-zeit',
+        'Ein Baum von dir mich hoch er-freut!',
+      ),
+    ],
   ],
   joycarol: [
     [
@@ -212,10 +280,51 @@ const words: Record<string, [string[], string[]]> = {
   ],
 }
 
+// The score determines all attack times. A lyric version adds one text
+// and its provenance, independently of the player's interface language.
+export const languages = ['lt', 'en', 'de'] as const
+export type LyricLanguage = 0 | 1 | 2
+type Edition = {
+  original: LyricLanguage
+  art?: string
+  historic: Partial<Record<LyricLanguage, string>>
+}
+const editions: Record<string, Edition> = {
+  bells: { original: 1, historic: { 1: 'James Lord Pierpont, 1857' } },
+  wish: { original: 1, historic: { 1: 'Traditional' } },
+  silent: { original: 2, historic: { 1: 'John Freeman Young, 1859', 2: 'Joseph Mohr, 1816' } },
+  halls: { original: 1, historic: { 1: 'Thomas Oliphant, 1862' } },
+  tree: { original: 2, historic: { 2: 'Ernst Anschütz, 1824' } },
+  joycarol: { original: 1, historic: { 1: 'Isaac Watts, 1719' } },
+  snowflake: { original: 0, historic: {}, art: 'fairy' },
+  lantern: { original: 1, historic: {}, art: 'night' },
+}
+
+function songbookEntry(song: Song) {
+  const { original, art, historic } = editions[song.id]
+  const versions = words[song.id].map((lines, index) => {
+    const lang = index as LyricLanguage
+    return {
+      lang,
+      code: languages[lang],
+      credit: historic[lang] ?? 'Stebuklų orkestras',
+      rights: historic[lang] ? 'public-domain' : 'project-lyrics',
+      lines: sync(song, lines!),
+    }
+  })
+  return { ...song, original, art: art ?? song.id, versions, name: song.title[1] }
+}
+
 export const carols = [
   ...songs.filter((song) => Object.prototype.hasOwnProperty.call(words, song.id)),
   ...moreCarols,
-]
+  ...winterSongs,
+].map(songbookEntry)
+export type Carol = (typeof carols)[number]
+
+export function lyrics(song: Carol, lang: LyricLanguage) {
+  return song.versions[lang].lines
+}
 // The first three chimes are in the MP3 itself. Two quarter beats per chime.
 export function countIn(song: Song) {
   return (6 * 60) / song.bpm
@@ -225,11 +334,11 @@ export function carolTrack(song: Song, guide: boolean) {
   return '/karaoke/' + song.id + (guide ? '' : '-backing') + '.mp3'
 }
 
-export function lyrics(song: Song, lang: Lang) {
+function sync(song: Song, text: string[]) {
   const melody = song.melody
-  if (!melody || !Object.prototype.hasOwnProperty.call(words, song.id)) throw new Error('No karaoke score')
+  if (!melody) throw new Error('No karaoke score')
   let index = 0
-  const lines = words[song.id][lang].map((line) => {
+  const lines = text.map((line) => {
     const syllables = line.split(' ').flatMap((word, i) =>
       word.split('-').map((part, j) => {
         const note = melody[index]

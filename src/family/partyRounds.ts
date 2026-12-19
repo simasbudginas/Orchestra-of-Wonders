@@ -1,8 +1,6 @@
-import { repertoire } from '../academy/repertoire'
-import { carolTrack, countIn } from '../carols'
-import { moreCarols } from '../music/christmas'
-import { songs } from '../music/scores'
 import type { Player } from './games'
+import { works, type Work } from '../catalog/works'
+import { workTitle } from '../catalog/title'
 
 type Level = Player['level']
 
@@ -15,81 +13,27 @@ function shuffled<T>(items: readonly T[], random: () => number) {
   return output
 }
 
-// Start inside a clear phrase rather than the quiet lead-in of the recordings.
-const cue: Record<string, number> = {
-  spring: 0.3,
-  night: 0.2,
-  joy: 0.2,
-  bells: 13,
-  wish: 2,
-  cancan: 17.2,
-  king: 102.3,
-  tell: 15.5,
-  birthday: 1.9,
-  fairy: 8.7,
-}
-
 export const collections = [
   ['Visi', 'Mix'],
   ['Orkestras', 'Orchestra'],
-  ['Dainelės', 'Little tunes'],
+  ['Solo', 'Solo'],
 ] as const
 
-// Jingle Bells, Ode to Joy and Happy Birthday already have orchestral
-// recordings. Keep one identity per tune across both listening games.
-type Title = [string, string]
+// Keep one identity per tune, even if it is also in the Academy.
 export type GuessSong = {
   id: string
-  title: Title
+  title: [string, string]
   art: string
-} & (
-  | { kind: 'recording'; file: string; start: number; composer: string }
-  | { kind: 'melody'; score: (typeof repertoire)[number] }
-)
-const orchestra: GuessSong[] = [
-  ...songs.map((song) => ({
-    id: song.id,
-    title: song.title,
-    art: song.id,
-    kind: 'recording' as const,
-    file: '/recordings/' + song.id + '.mp3',
-    start: cue[song.id],
-    composer: song.composer,
-  })),
-  ...moreCarols.map((song) => ({
-    id: song.id,
-    title: song.title,
-    art: song.id,
-    kind: 'recording' as const,
-    file: carolTrack(song, true),
-    start: countIn(song),
-    composer: song.composer,
-  })),
-]
-const pictures: Record<string, string> = {
-  'Žiba žiba žvaigždelė': 'night',
-  'Du gaideliai': 'spring',
-  'Keturinė polka': 'cancan',
-  'Šiaudų batai': 'joy',
-  'Plaukė žąselė': 'wish',
-  'Ant kalno gluosnys': 'tree',
-  'Karštos bandelės': 'halls',
-  'Brolis Jokūbas': 'bells',
-  'Merės ėriukas': 'fairy',
-  'Londono tiltas': 'king',
-  'Irkluok lengvai': 'tell',
-}
-const nursery: GuessSong[] = repertoire
-  .filter((score) => !orchestra.some((song) => song.title[0] === score.title[0]))
-  .map((score) => ({
-    id: score.title[0],
-    title: score.title,
-    kind: 'melody',
-    art: pictures[score.title[0]],
-    score,
-  }))
+  composer: string
+  pack: number
+} & ({ kind: 'recording'; file: string; start: number } | { kind: 'melody'; score: Work })
 
-export const guessSongs = [...orchestra, ...nursery]
+export const guessSongs: GuessSong[] = works.map((work) => {
+  const { id, art, composer, pack, recording } = work
+  const info = { id, art, composer, pack, title: workTitle(work.title) }
+  return recording ? { ...info, kind: 'recording', ...recording } : { ...info, kind: 'melody', score: work }
+})
+
 export type GuessRound = {
   song: GuessSong
   choices: GuessSong[]
@@ -98,8 +42,17 @@ export type GuessRound = {
   instrument: number
 }
 
-export function guessDeck(levels: Level[], random = Math.random, collection = 0): GuessRound[] {
-  const decks = [shuffled(orchestra, random), shuffled(nursery, random)]
+export function guessDeck(
+  levels: Level[],
+  random = Math.random,
+  collection = 0,
+  pack = Infinity,
+): GuessRound[] {
+  const available = guessSongs.filter((song) => song.pack <= pack)
+  const orchestra = available.filter((song) => song.kind === 'recording')
+  const nursery = available.filter((song) => song.kind === 'melody')
+  let previous: GuessSong | undefined
+  const decks: GuessSong[][] = [shuffled(orchestra, random), shuffled(nursery, random)]
   const first = random() < 0.5 ? 0 : 1
   const rounds = levels.length === 1 ? 4 : 2
   // Each child gets the same number of recordings and acoustic solo
@@ -108,8 +61,15 @@ export function guessDeck(levels: Level[], random = Math.random, collection = 0)
     const level = levels[index % levels.length]
     const lap = Math.floor(index / levels.length)
     const group = collection ? collection - 1 : (lap + first) % 2
+    const pool: GuessSong[] = group ? nursery : orchestra
+    // A group of four may request eight recordings from a five-work
+    // starter deck. Exhaust it first and never repeat across the seam.
+    if (!decks[group].length) {
+      decks[group] = shuffled(pool, random)
+      if (decks[group].at(-1) === previous) decks[group].reverse()
+    }
     const song = decks[group].pop()!
-    const pool = group ? nursery : orchestra
+    previous = song
     const others = shuffled(
       pool.filter((piece) => piece !== song),
       random,

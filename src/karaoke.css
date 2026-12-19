@@ -1,6 +1,6 @@
 .sing {
   position: relative;
-  min-height: 100dvh;
+  min-height: var(--play-height, 100dvh);
   isolation: isolate;
   background: center / cover;
   padding: clamp(12px, 2.8vh, 44px) clamp(10px, 3vw, 60px) 3vh;
@@ -423,5 +423,161 @@
   }
   .lyric-display p {
     margin-top: 0;
+  }
+}
+
+/* Each line keeps its own space as the lyrics change. */
+.sing .lyric-credit {
+  margin-top: 3px;
+  max-width: 100%;
+  color: #fff3d4;
+  font-size: clamp(12px, 1.3vw, 16px);
+  text-shadow: 0 1px 5px #080320;
+  padding: 2px 9px;
+  border-radius: 12px;
+  background: #100d3078;
+}
+.lyric-display .on,
+.party-stage h2 .hot {
+  text-decoration: underline;
+  text-underline-offset: 0.1em;
+  text-decoration-thickness: 0.055em;
+}
+.sing .lyric-display {
+  width: 100%;
+  max-width: 1240px;
+}
+.sing.performing .lyric-display h2,
+.sing.performing .lyric-display p {
+  min-height: 2.4em;
+  align-content: center;
+}
+.sing .lyric-picker button,
+.party-karaoke .lyric-picker button {
+  min-width: 42px;
+  min-height: 39px;
+}
+.sing .sing-songs,
+.party-karaoke .sing-songs {
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+}
+@media (max-width: 1050px) {
+  .sing .sing-songs,
+  .party-karaoke .sing-songs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 6px;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  .sing .sing-songs,
+  .party-karaoke .sing-songs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .sing-songs button,
+  .party-karaoke .sing-songs button {
+    min-height: 44px;
+    font-size: clamp(12px, 3.4vw, 16px);
+  }
+  .sing-songs button > span,
+  .party-karaoke .sing-songs button > span {
+    padding: 3px 4px;
+  }
+  .sing-songs img,
+  .party-karaoke .sing-songs img {
+    width: 29%;
+    height: clamp(41px, 6.6vh, 60px);
+  }
+  .sing .round,
+  .sing .guide {
+    width: 44px;
+    height: 44px;
+  }
+}
+@media (max-height: 745px) {
+  .sing {
+    padding-block: 8px;
+    gap: 5px;
+  }
+  .sing-stage {
+    padding-top: 0;
+  }
+  .sing-player,
+  .sing-controls {
+    gap: 6px;
+  }
+  .sing .lyric-display {
+    padding: 6px 0;
+  }
+  .sing .sing-indicator {
+    height: 24px;
+  }
+}
+@media (max-width: 330px) {
+  .sing .lyric-picker button {
+    min-width: 37px;
+  }
+  .sing .row {
+    gap: 3px;
+  }
+  .sing header .round {
+    width: 39px;
+    height: 39px;
+  }
+}
+@media (max-height: 760px), (max-width: 680px) {
+  .sing.performing .sing-songs {
+    display: none;
+  }
+  .sing.performing .lyric-display {
+    font-size: clamp(24px, min(8.7vw, 10vh), 64px);
+  }
+  .sing.performing .lyric-display p {
+    min-height: 2.9em;
+  }
+}
+@media (max-height: 615px) and (orientation: portrait) {
+  .sing:not(.performing) .lyric-display p {
+    display: none;
+  }
+  .sing:not(.performing) .sing-indicator:has(i) {
+    display: none;
+  }
+  .sing .lyric-credit {
+    font-size: 11px;
+    max-width: 290px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .sing.performing .lyric-credit,
+  .sing:not(.performing) .lyric-display,
+  .sing:not(.performing) .sing-indicator:has(i) {
+    display: none;
+  }
+  .sing .sing-songs img {
+    height: 38px;
+  }
+  .sing .sing-songs button {
+    min-height: 42px;
+  }
+  .sing .sing-songs {
+    margin: 0;
+  }
+  .sing.performing .lyric-display h2 {
+    min-height: 1.15em;
+  }
+  .sing.performing .lyric-display p {
+    min-height: 1.45em;
+  }
+  .sing .lyric-picker button {
+    min-height: 32px;
+  }
+  .sing .sing-controls > .row {
+    justify-content: center;
+  }
+  .sing .sing-controls {
+    grid-template-columns: 1fr auto 1fr;
+  }
+  .sing .sing-controls > .row {
+    grid-area: auto;
   }
 }

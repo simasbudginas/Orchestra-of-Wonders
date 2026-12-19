@@ -24,7 +24,7 @@ const firChords = 'C G7,C,C C G7,G7,C C'
 const settings: Setting[] = [
   {
     id: 'silent',
-    title: ['Tyli naktis', 'Silent Night'],
+    title: ['Stille Nacht, heilige Nacht', 'Stille Nacht, heilige Nacht'],
     composer: 'Franz Xaver Gruber',
     tonic: 58,
     bpm: 76,
@@ -43,7 +43,7 @@ const settings: Setting[] = [
   },
   {
     id: 'halls',
-    title: ['Puoškim salę', 'Deck the Halls'],
+    title: ['Deck the Halls', 'Deck the Halls'],
     composer: 'Nos Galan',
     tonic: 60,
     bpm: 116,
@@ -59,7 +59,7 @@ const settings: Setting[] = [
   },
   {
     id: 'tree',
-    title: ['O eglute', 'O Christmas Tree'],
+    title: ['O Tannenbaum', 'O Tannenbaum'],
     composer: 'O Tannenbaum',
     tonic: 63,
     bpm: 109,
@@ -76,7 +76,7 @@ const settings: Setting[] = [
   },
   {
     id: 'joycarol',
-    title: ['Džiaugsmas žemei', 'Joy to the World'],
+    title: ['Joy to the World', 'Joy to the World'],
     composer: 'Antioch · Lowell Mason',
     tonic: 60,
     bpm: 104,
@@ -92,12 +92,45 @@ const settings: Setting[] = [
   },
 ]
 
+// Short original rounds. Each line is a single bar. The final two bars of
+// the waltz put one syllable on each beat to teach the count in both languages.
+const originals: Setting[] = [
+  {
+    id: 'snowflake',
+    title: ['Snaigių valsas', 'Snaigių valsas'],
+    composer: 'Stebuklų orkestras',
+    tonic: 60,
+    bpm: 112,
+    meter: 3,
+    verses: 1,
+    lead: 5,
+    melody: `
+      G2 E D E2 F2 E2 D2 D E F G A2 G2 E2 C2
+      G2 A B C'2 B2 A2 G2 A2 F2 D2 E2 D2 C2`,
+    chords: 'C G7 Dm C C G Dm C',
+  },
+  {
+    id: 'lantern',
+    title: ['Little Lantern', 'Little Lantern'],
+    composer: 'Stebuklų orkestras',
+    tonic: 58,
+    bpm: 126,
+    meter: 4,
+    verses: 1,
+    lead: 7,
+    melody: `
+      C2 E2 E2 G2 A2 G2 E4 F2 F2 A4 G2 F2 D4
+      E2 G2 G2 C'2 B2 A2 G4 A2 G2 F2 D2 G2 E2 C4`,
+    chords: 'C Am F G7 C G F,G7 C',
+  },
+]
+
 const steps: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
 
 function arrange(s: Setting): Song {
   const pulse = 30 / s.bpm
   const silent = s.id === 'silent'
-  const tree = s.id === 'tree'
+  const tree = s.id === 'tree' || s.id === 'snowflake'
   const joy = s.id === 'joycarol'
   const halls = s.id === 'halls'
   const pickup = s.pickup ?? 0
@@ -224,6 +257,7 @@ function arrange(s: Setting): Song {
 }
 
 export const moreCarols = settings.map(arrange)
+export const winterSongs = originals.map(arrange)
 export function carolTonic(song: Song) {
-  return settings.find((s) => s.id === song.id)?.tonic ?? (song.id === 'bells' ? 60 : 65)
+  return [...settings, ...originals].find((s) => s.id === song.id)?.tonic ?? (song.id === 'bells' ? 60 : 65)
 }

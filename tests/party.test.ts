@@ -6,8 +6,8 @@ import waves from '../src/music/waves.json'
 
 const levels = [0, 1, 2, 1] as const
 describe('Family Festival rounds', () => {
-  it('uses 25 individual tunes in both languages and keeps every picture and recording playable', () => {
-    expect(guessSongs).toHaveLength(25)
+  it('uses 30 individual tunes in both languages and keeps every picture and recording playable', () => {
+    expect(guessSongs).toHaveLength(30)
     for (const lang of [0, 1] as const) {
       expect(new Set(guessSongs.map((song) => song.title[lang])).size).toBe(guessSongs.length)
     }

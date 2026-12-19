@@ -1,3 +1,5 @@
+import { workTitle } from '../catalog/title'
+
 // Short original instrumental variations on public-domain melodies, not editions
 // of the full scores. Each bar starts with its chord (optional second chord
 // after '/', a bass inversion after ':'). A pitch is followed by a count in
@@ -67,7 +69,7 @@ B7 D#2 F#2 D#2 C2 | B7 D#2 F#2 D#2 C2 | B7 D# F# D# C D# F# D# C | B7/Em B,2 D#2
 const scores: Arrangement[] = [
   {
     id: 'spring',
-    title: ['Pavasaris', 'Spring'],
+    title: workTitle('La primavera'),
     composer: 'Antonio Vivaldi',
     world: ['Žydintis miškas', 'Blooming Forest'],
     ensemble: strings,
@@ -93,7 +95,7 @@ const scores: Arrangement[] = [
   },
   {
     id: 'joy',
-    title: ['Odė džiaugsmui', 'Ode to Joy'],
+    title: workTitle('An die Freude'),
     composer: 'Ludwig van Beethoven',
     world: ['Džiaugsmo rūmai', 'Palace of Joy'],
     ensemble: full,
@@ -119,7 +121,7 @@ const scores: Arrangement[] = [
   },
   {
     id: 'bells',
-    title: ['Skamba varpeliai', 'Jingle Bells'],
+    title: workTitle('Jingle Bells'),
     composer: 'James Lord Pierpont',
     world: ['Kalėdų miestelis', 'Christmas Village'],
     ensemble: mixed,
@@ -143,7 +145,7 @@ const scores: Arrangement[] = [
   },
   {
     id: 'king',
-    title: ['Kalnų karaliaus oloje', 'In the Hall of the Mountain King'],
+    title: workTitle('I Dovregubbens hall'),
     composer: 'Edvard Grieg',
     world: ['Magiški požemiai', 'Magic Caverns'],
     ensemble: full,
@@ -171,7 +173,7 @@ const scores: Arrangement[] = [
   },
   {
     id: 'night',
-    title: ['Mažoji nakties muzika', 'Eine kleine Nachtmusik'],
+    title: workTitle('Eine kleine Nachtmusik'),
     composer: 'Wolfgang Amadeus Mozart',
     world: ['Nakties pilis', 'Night Castle'],
     ensemble: strings,
@@ -196,7 +198,7 @@ const scores: Arrangement[] = [
   },
   {
     id: 'wish',
-    title: ['Linksmų Kalėdų', 'We Wish You a Merry Christmas'],
+    title: workTitle('We Wish You a Merry Christmas'),
     composer: 'Tradicinė',
     world: ['Žaislų karalystė', 'Toy Kingdom'],
     ensemble: winds,
@@ -224,7 +226,7 @@ const scores: Arrangement[] = [
   },
   {
     id: 'cancan',
-    title: ['Kankanas', 'Can-Can'],
+    title: workTitle('Galop infernal'),
     composer: 'Jacques Offenbach',
     world: ['Karnavalas', 'Carnival'],
     ensemble: mixed,
@@ -249,7 +251,7 @@ const scores: Arrangement[] = [
   },
   {
     id: 'tell',
-    title: ['Viliamas Telis', 'William Tell'],
+    title: workTitle('Guillaume Tell'),
     composer: 'Gioachino Rossini',
     world: ['Kalnų paradas', 'Mountain Parade'],
     ensemble: winds,
@@ -275,7 +277,7 @@ const scores: Arrangement[] = [
   },
   {
     id: 'birthday',
-    title: ['Su gimimo diena', 'Happy Birthday'],
+    title: workTitle('Happy Birthday to You'),
     composer: 'M. J. Hill & P. S. Hill',
     world: ['Gimtadienio pilis', 'Birthday Castle'],
     ensemble: mixed,
@@ -299,7 +301,7 @@ const scores: Arrangement[] = [
   },
   {
     id: 'fairy',
-    title: ['Cukrinių slyvų fėjos šokis', 'Dance of the Sugar Plum Fairy'],
+    title: workTitle('Танец Феи Драже'),
     composer: 'Piotr Tchaikovsky',
     world: ['Saldumynų rūmai', 'Candy Palace'],
     ensemble: full,
@@ -354,7 +356,16 @@ function voice(part: Part, base: number, tone: number) {
   return fit(tone, Math.max(base - 2, Math.min(base + 3, Math.round(centre) - 6)))
 }
 
-function arrange({ players, bars, replies, dynamics, verses, meter = 4, shift = 0, ...info }: Arrangement): Song {
+function arrange({
+  players,
+  bars,
+  replies,
+  dynamics,
+  verses,
+  meter = 4,
+  shift = 0,
+  ...info
+}: Arrangement): Song {
   const pulse = 60 / info.bpm
   const lines = splitBars(bars)
   const answers = splitBars(replies)
@@ -441,16 +452,17 @@ function arrange({ players, bars, replies, dynamics, verses, meter = 4, shift = 
               if (!fairy || strong || variation)
                 add(i, b + 0.5, at(tone), fairy ? 0.27 : 0.38, fairy ? 0.34 : 0.45)
             } else if (meter === 3) {
-              if (b) add(i, b, at(b === 1 ? third : seventh ?? fifth), 0.65, 0.42)
+              if (b) add(i, b, at(b === 1 ? third : (seventh ?? fifth)), 0.65, 0.42)
             } else if (strong || variation) {
               // Leave the dominant seventh to the pedal and avoid doubling
               // its dissonance. In the Ode, D minor supports a rising ninth.
-              const inner = change && (seventh != null || (info.id === 'joy' && third === root + 3)) ? fifth : tone
+              const inner =
+                change && (seventh != null || (info.id === 'joy' && third === root + 3)) ? fifth : tone
               add(i, b, at(inner), variation ? 0.8 : 1.84, 0.4)
             }
           } else if (role === 'pedal') {
             if (strong || (change && last)) {
-              const tone = resolve ? root : seventh ?? (b === 0 ? fifth : root)
+              const tone = resolve ? root : (seventh ?? (b === 0 ? fifth : root))
               add(i, b, at(tone), Math.min(1.86, meter - b - 0.1), id === 12 ? 0.32 : 0.45)
             }
           } else if (role === 'ripple') {
@@ -469,8 +481,7 @@ function arrange({ players, bars, replies, dynamics, verses, meter = 4, shift = 
               if (last && cadence) add(i, b + 0.75, 60, 0.15, 0.31)
             }
             if (id === 19 && strong) add(i, b, 60, 0.73, 0.68)
-            if (id === 20 && (b === 0 || (b === 2 && verse > 0)))
-              add(i, b, 60, 1.25, cadence ? 0.25 : 0.09)
+            if (id === 20 && (b === 0 || (b === 2 && verse > 0))) add(i, b, 60, 1.25, cadence ? 0.25 : 0.09)
             if (id === 21 && (strong || (last && cadence))) add(i, b, 60, 0.63, cadence ? 0.16 : 0.1)
             if (id === 23) {
               add(i, b, 60, 0.32, strong ? 0.16 : 0.26)

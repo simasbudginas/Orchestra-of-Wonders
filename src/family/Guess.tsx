@@ -185,7 +185,7 @@ const symbols: Record<string, typeof Bell | typeof Lamb> = {
 
 export default function Guess({ question, chosen, choose, blocked, sound }: Props) {
   const { t, s } = useGame()
-  const { song, choices, answer, instrument } = question
+  const { song, choices, answer } = question
   const [heard, listened] = useState(false)
   const current = useRef<(() => void) | null>(null)
   const clip = { sound, question, blocked, current }
@@ -235,7 +235,7 @@ export default function Guess({ question, chosen, choose, blocked, sound }: Prop
       {chosen !== null && (
         <p className="guess-name">
           {song.title[s.lang]} ·{' '}
-          {song.kind === 'recording' ? song.composer : instruments[instrument].name[s.lang]}
+          {song.composer === 'Traditional' ? t('Liaudies melodija', 'Traditional') : song.composer}
         </p>
       )}
     </>

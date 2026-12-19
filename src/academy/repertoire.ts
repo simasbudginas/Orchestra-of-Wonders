@@ -1,3 +1,5 @@
+import { workTitle } from '../catalog/title'
+
 // Short classroom arrangements. The traditional Lithuanian tunes, transposed
 // from G to C, were checked against Du_gaideliai, Polka_Keturinė,
 // Šiaudų_batai, Plaukė_žąselė and Ant_Kalno_Gluosnys at
@@ -6,6 +8,7 @@
 // the accompaniment chord, optionally changing at beat three. A lowercase
 // note is in octave five. A suffix gives the length in quarter notes.
 type Score = {
+  id: string
   title: [string, string]
   bpm: number
   meter: 2 | 3 | 4
@@ -17,19 +20,22 @@ const fall = 'F/C F F E E | G/C D D C2'
 const echo = 'C/F G G F F | C/G E E D2'
 const tunes: Score[] = [
   {
-    title: ['Žiba žiba žvaigždelė', 'Twinkle, Twinkle, Little Star'],
+    id: 'twinkle',
+    title: workTitle('Ah ! vous dirai-je, maman'),
     bpm: 84,
     meter: 4,
     lines: [twinkle, fall, echo, echo, twinkle, fall],
   },
   {
-    title: ['Du gaideliai', 'Two Little Roosters'],
+    id: 'roosters',
+    title: workTitle('Du gaideliai'),
     bpm: 96,
     meter: 4,
     lines: ['C G G E C | C G G E C', 'F F A c A | C G2 G2', 'F F A A F | C E G G E', 'G D F E D | C C2 C2'],
   },
   {
-    title: ['Keturinė polka', 'Keturinė Polka'],
+    id: 'polka',
+    title: workTitle('Keturinė polka'),
     bpm: 76,
     meter: 2,
     lines: [
@@ -40,7 +46,8 @@ const tunes: Score[] = [
     ],
   },
   {
-    title: ['Skamba varpeliai', 'Jingle Bells'],
+    id: 'bells',
+    title: workTitle('Jingle Bells'),
     bpm: 98,
     meter: 4,
     lines: [
@@ -52,7 +59,8 @@ const tunes: Score[] = [
     ],
   },
   {
-    title: ['Odė džiaugsmui', 'Ode to Joy'],
+    id: 'joy',
+    title: workTitle('An die Freude'),
     bpm: 82,
     meter: 4,
     lines: [
@@ -63,7 +71,8 @@ const tunes: Score[] = [
     ],
   },
   {
-    title: ['Su gimimo diena', 'Happy Birthday'],
+    id: 'birthday',
+    title: workTitle('Happy Birthday to You'),
     bpm: 84,
     meter: 3,
     lines: [
@@ -75,7 +84,8 @@ const tunes: Score[] = [
   },
   // Preserve the first six indices. Progress is stored by song number.
   {
-    title: ['Šiaudų batai', 'Straw Shoes'],
+    id: 'shoes',
+    title: workTitle('Šiaudų batai'),
     bpm: 80,
     meter: 2,
     lines: [
@@ -86,7 +96,8 @@ const tunes: Score[] = [
     ],
   },
   {
-    title: ['Plaukė žąselė', 'A Little Goose'],
+    id: 'goose',
+    title: workTitle('Plaukė žąselė'),
     bpm: 100,
     meter: 3,
     lines: [
@@ -98,7 +109,8 @@ const tunes: Score[] = [
     ],
   },
   {
-    title: ['Ant kalno gluosnys', 'The Willow on the Hill'],
+    id: 'willow',
+    title: workTitle('Ant kalno gluosnys'),
     bpm: 94,
     meter: 4,
     lines: [
@@ -109,13 +121,15 @@ const tunes: Score[] = [
     ],
   },
   {
-    title: ['Karštos bandelės', 'Hot Cross Buns'],
+    id: 'buns',
+    title: workTitle('Hot Cross Buns'),
     bpm: 74,
     meter: 4,
     lines: ['C E D C2 | C E D C2', 'C/G C0.5 C0.5 C0.5 C0.5 D0.5 D0.5 D0.5 D0.5', 'C E D C2'],
   },
   {
-    title: ['Brolis Jokūbas', 'Frère Jacques'],
+    id: 'jacques',
+    title: workTitle('Frère Jacques'),
     bpm: 90,
     meter: 4,
     lines: [
@@ -127,13 +141,15 @@ const tunes: Score[] = [
     ],
   },
   {
-    title: ['Merės ėriukas', 'Mary Had a Little Lamb'],
+    id: 'lamb',
+    title: workTitle('Mary Had a Little Lamb'),
     bpm: 96,
     meter: 4,
     lines: ['C E D C D | C E E E2', 'G D D D2 | C E G G2', 'C E D C D | C E E E E', 'G D D E D | C C4'],
   },
   {
-    title: ['Londono tiltas', 'London Bridge'],
+    id: 'bridge',
+    title: workTitle('London Bridge Is Falling Down'),
     bpm: 94,
     meter: 4,
     lines: [
@@ -144,7 +160,8 @@ const tunes: Score[] = [
     ],
   },
   {
-    title: ['Irkluok lengvai', 'Lightly Row'],
+    id: 'row',
+    title: workTitle('Hänschen klein'),
     bpm: 88,
     meter: 4,
     lines: ['C G E E2 | G F D D2', 'C C D E F | C G G G2', 'C G E E2 | G F D D2', 'C C E G G | C C4'],
@@ -176,7 +193,7 @@ type Cue = {
   end: boolean
 }
 
-function arrange({ title, bpm, meter, lines }: Score) {
+function arrange({ id, title, bpm, meter, lines }: Score) {
   let total = 0
   const notes: Cue[] = []
   const staves = lines.map((row, line) => {
@@ -209,7 +226,7 @@ function arrange({ title, bpm, meter, lines }: Score) {
     }
   })
   const low = Math.min(...notes.map((n) => n.pitch))
-  return { title, bpm, meter, total, low, high: low + 12, notes, staves }
+  return { id, title, bpm, meter, total, low, high: low + 12, notes, staves }
 }
 
 export const repertoire = tunes.map(arrange)

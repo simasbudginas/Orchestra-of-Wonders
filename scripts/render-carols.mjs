@@ -111,7 +111,7 @@ try {
           'pipe:0',
           '-c:a',
           'libmp3lame',
-          ...(id === 'fairy' ? ['-ss', '0.1', '-q:a', '1'] : ['-b:a', '192k']),
+          ...(id === 'fairy' ? ['-ss', '0.1', '-q:a', '1'] : ['-b:a', ['lantern', 'snowflake'].includes(id) ? '128k' : '192k']),
           '-metadata',
           'artist=Stebuklų orkestras',
           '-metadata',

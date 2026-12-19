@@ -14,11 +14,10 @@ import {
   Turtle,
 } from 'lucide-react'
 import { useTrack } from './useTrack'
-import { asset } from './assets.ts'
-import { carols, lyrics, lineAt, carolTrack, countIn } from './carols'
+import { carols, lyrics, lineAt, carolTrack, countIn, languages } from './carols'
 import { Fullscreen, SoundButton } from './Menu'
 import { IconButton, modes, time, useGame } from './ui'
-import Songbook from './Songbook'
+import Songbook, { LyricPicker, useSongScene } from './Songbook'
 import './karaoke.css'
 
 type Status = 'idle' | 'preparing' | 'playing' | 'paused' | 'finished' | 'error'
@@ -26,7 +25,7 @@ type Status = 'idle' | 'preparing' | 'playing' | 'paused' | 'finished' | 'error'
 export default function Karaoke({ home }: { home?: () => void }) {
   const { s, t, set, reward } = useGame()
   const [song, choose] = useState(carols[0])
-  const [lang, setLang] = useState<0 | 1>(s.lang === 1 ? 1 : 0)
+  const [lang, setLang] = useState(song.original)
   const [guide, setGuide] = useState(true)
   const [slow, setSlow] = useState(false)
   const [loop, setLoop] = useState<number>()
@@ -39,7 +38,8 @@ export default function Karaoke({ home }: { home?: () => void }) {
   const track = guide ? guided : backing
   const guidedSource = useTrack(carolTrack(song, true))
   const backingSource = useTrack(carolTrack(song, false))
-  const sourceReady = Boolean(guide ? guidedSource : backingSource)
+  const scene = useSongScene(song)
+  const sourceReady = Boolean(scene && (guide ? guidedSource : backingSource))
   const version = useRef(0)
   const delay = Number.isFinite(s.delay) ? s.delay / 1000 : 0
   const volume = Number.isFinite(s.volume) ? Math.min(1, Math.max(0, s.volume)) : 0.78
@@ -94,6 +94,7 @@ export default function Karaoke({ home }: { home?: () => void }) {
     setLoop(undefined)
     setPosition(-countIn(to))
     setStatus('idle')
+    if (to !== song) setLang(to.original)
     choose(to)
   }
 
@@ -228,7 +229,10 @@ export default function Karaoke({ home }: { home?: () => void }) {
     return () => window.removeEventListener('keydown', key)
   }, [status, song, index, track, sourceReady, delay, playing ? 0 : position])
   return (
-    <main className="sing" style={{ backgroundImage: 'url(' + asset('/worlds/' + song.id + '.webp') + ')' }}>
+    <main
+      className={'sing' + (playing || preparing || status === 'paused' ? ' performing' : '')}
+      style={{ backgroundImage: scene ? 'url(' + scene + ')' : undefined }}
+    >
       <audio ref={guided} src={guidedSource} preload="auto" />
       <audio ref={backing} src={backingSource} preload="auto" />
       {s.effects && !s.reduced && <div className="snowfall" aria-hidden />}
@@ -252,22 +256,14 @@ export default function Karaoke({ home }: { home?: () => void }) {
           </h1>
         </div>
         <div className="row">
-          <div className="tabs" role="group" aria-label={t('Dainos žodžių kalba', 'Lyrics language')}>
-            {([0, 1] as const).map((n) => (
-              <button
-                key={n}
-                aria-pressed={lang === n}
-                onClick={() => {
-                  setLang(n)
-                  setLoop(undefined)
-                }}
-                lang={n ? 'en' : 'lt'}
-                title={n ? 'English' : 'Lietuvių'}
-              >
-                {n ? 'EN' : 'LT'}
-              </button>
-            ))}
-          </div>
+          <LyricPicker
+            song={song}
+            lang={lang}
+            choose={(n) => {
+              setLang(n)
+              setLoop(undefined)
+            }}
+          />
           {volume ? (
             <SoundButton />
           ) : (
@@ -278,15 +274,26 @@ export default function Karaoke({ home }: { home?: () => void }) {
           <Fullscreen />
         </div>
       </header>
-      <div className="sing-stage" lang={lang ? 'en' : 'lt'}>
-        <div className="carol-label">
+      <div className="sing-stage" lang={languages[lang]}>
+        <div className="carol-label" lang={languages[song.original]}>
           <Sparkles />
-          {song.title[lang]}
+          {song.name}
           <Sparkles />
         </div>
+        <small className="lyric-credit" lang={s.lang ? 'en' : 'lt'}>
+          {lang === song.original
+            ? t('Originalo kalba', 'Original language')
+            : song.versions[lang].rights === 'project-lyrics'
+              ? t('Žaidimo žodžiai', 'Game lyrics')
+              : t('Vertimas', 'Translation')}{' '}
+          ·{' '}
+          {song.versions[lang].credit === 'Traditional'
+            ? t('Tradicinė daina', 'Traditional song')
+            : song.versions[lang].credit}
+        </small>
         <div className="lyric-display">
           {finished ? (
-            <h2>{lang ? 'Merry Christmas!' : 'Linksmų Kalėdų!'}</h2>
+            <h2>{t('Linksmų Kalėdų!', 'Merry Christmas!')}</h2>
           ) : (
             <h2 aria-label={active.text}>
               {active.syllables.map((syllable, i) => (
@@ -305,9 +312,9 @@ export default function Karaoke({ home }: { home?: () => void }) {
               ))}
             </h2>
           )}
-          <p>{finished ? song.title[lang] : (next?.text ?? '♫')}</p>
+          <p>{finished ? song.name : (next?.text ?? '♫')}</p>
         </div>
-        <div className="sing-indicator" role="status">
+        <div className="sing-indicator" lang={s.lang ? 'en' : 'lt'} role="status">
           {preparing || !sourceReady ? (
             <span>{t('Ruošiama daina…', 'Loading song…')}</span>
           ) : countdown > 0 ? (
@@ -406,7 +413,7 @@ export default function Karaoke({ home }: { home?: () => void }) {
             </button>
           </div>
         </div>
-        <Songbook song={song} lang={lang} choose={(i) => reset(carols[i])} />
+        <Songbook song={song} choose={(i) => reset(carols[i])} />
       </div>
     </main>
   )

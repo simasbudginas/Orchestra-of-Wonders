@@ -11,6 +11,8 @@ const phrases: Record<string, number[]> = {
   halls: repeat(8, [8, 9]),
   tree: repeat(2, [8, 7, 8, 7, 8, 8, 8, 7]),
   joycarol: repeat(3, [8, 6, 8, 8, 8, 10]),
+  snowflake: [4, 3, 5, 3, 4, 3, 3, 3],
+  lantern: [4, 3, 3, 3, 4, 3, 4, 3],
 }
 
 // Zero-based melody indices that continue a syllable rather than start one.
@@ -19,6 +21,7 @@ const holds: Record<string, number[][]> = {
   silent: [
     [38, 45],
     [1, 5, 17, 38, 45],
+    [1, 38, 45],
   ],
   joycarol: [
     [28, 29, 36, 37, 47, 76, 77, 84, 85, 124, 125, 132, 133],
@@ -27,10 +30,20 @@ const holds: Record<string, number[][]> = {
 }
 
 describe('sing-along scores', () => {
-  it('offers six Christmas songs with their own illustrations', () => {
+  it('offers eight illustrated winter songs in their original singing languages', () => {
     expect(carols.map((s) => s.id)).toEqual(Object.keys(phrases))
+    expect(carols.map((s) => s.versions[s.original].code)).toEqual([
+      'en',
+      'en',
+      'de',
+      'en',
+      'de',
+      'en',
+      'lt',
+      'en',
+    ])
     for (const song of carols)
-      expect(statSync('public/worlds/' + song.id + '.webp').size).toBeGreaterThan(5000)
+      expect(statSync('public/worlds/' + song.art + '.webp').size).toBeGreaterThan(5000)
   })
   it.each(carols)('includes synchronized guided and backing mixes of $id', (song) => {
     const mixes = [true, false].map((guide) => readFileSync('public' + carolTrack(song, guide)))
@@ -52,10 +65,16 @@ describe('sing-along scores', () => {
   })
 
   for (const song of carols)
-    for (const lang of [0, 1] as const) {
+    for (const { lang, rights, credit } of song.versions) {
       it(
-        'synchronizes every ' + ['Lithuanian', 'English'][lang] + ' syllable of ' + song.id + ' to the lead',
+        'synchronizes every ' +
+          ['Lithuanian', 'English', 'German'][lang] +
+          ' syllable of ' +
+          song.id +
+          ' to the lead',
         () => {
+          expect(credit.length).toBeGreaterThan(0)
+          expect(['project-lyrics', 'public-domain']).toContain(rights)
           const lines = lyrics(song, lang)
           const melody = song.melody!
           const held = new Set(holds[song.id]?.[lang])

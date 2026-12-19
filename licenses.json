@@ -11,13 +11,35 @@
     "cancan": "Jacques Offenbach (1819–1880), Orphée aux enfers, Galop infernal",
     "tell": "Gioachino Rossini (1792–1868), William Tell overture, finale theme",
     "birthday": "Mildred J. Hill (1859–1916) and Patty S. Hill (1868–1946), Good Morning to All, 1893, melody only",
-    "fairy": "Pyotr Ilyich Tchaikovsky (1840–1893), The Nutcracker, Dance of the Sugar Plum Fairy"
+    "fairy": "Pyotr Ilyich Tchaikovsky (1840–1893), The Nutcracker, Dance of the Sugar Plum Fairy",
+    "roosters": "Du gaideliai, traditional Lithuanian melody",
+    "polka": "Keturinė polka, traditional Lithuanian dance",
+    "shoes": "Šiaudų batai, traditional Lithuanian melody",
+    "goose": "Plaukė žąselė, traditional Lithuanian melody",
+    "willow": "Ant kalno gluosnys, traditional Lithuanian melody",
+    "twinkle": "Ah ! vous dirai-je, maman, traditional French melody",
+    "jacques": "Frère Jacques, traditional French round",
+    "buns": "Hot Cross Buns, traditional English melody",
+    "bridge": "London Bridge Is Falling Down, traditional English game song",
+    "lamb": "Mary Had a Little Lamb, historical American nursery melody, commonly attributed to Lowell Mason (1792–1872)",
+    "row": "Hänschen klein, traditional German melody also known as Lightly Row",
+    "silent": "Franz Xaver Gruber (1787–1863), Stille Nacht, heilige Nacht, 1818",
+    "halls": "Nos Galan, traditional Welsh melody used for Deck the Halls",
+    "tree": "O Tannenbaum, traditional German melody",
+    "joycarol": "Antioch, hymn tune associated with Lowell Mason (1792–1872), used for Joy to the World",
+    "elise": "Ludwig van Beethoven (1770–1827), Für Elise, WoO 59",
+    "prelude": "Johann Sebastian Bach (1685–1750), Praeludium I, BWV 846",
+    "lullaby": "Johannes Brahms (1833–1897), Wiegenlied, op. 49 no. 4",
+    "gymnopedie": "Erik Satie (1866–1925), Gymnopédie no. 1",
+    "chopin": "Fryderyk Chopin (1810–1849), Prélude in E minor, op. 28 no. 4",
+    "snowflake": "Snaigių valsas, original project song",
+    "lantern": "Little Lantern, original project song"
   },
   "arrangements": "New arrangements, scores, rhythm charts, and procedural Three.js models created for this project.",
   "ballet": "Original mouse dancer characters, movement rigs and choreography created for this game.",
   "recordings": {
     "mixes": "public/karaoke/*.mp3 and public/fairy.mp3 were rendered from the game arrangements using the instrument sources below.",
-    "samples": "VSCO 2 CE and VCSL (CC0), Salamander Grand Piano by Alexander Holm and saxophone by Karoryfer (CC BY 3.0), acoustic celesta by stamperadam via Sonatina (CC0), University of Iowa bass clarinet (public domain). Full credits, adaptations, source files and licenses in public/music/CREDITS.txt.",
+    "samples": "VSCO 2 CE and VCSL (CC0), Salamander Grand Piano by Alexander Holm and saxophone by Karoryfer (CC BY 3.0), acoustic celesta by stamperadam via Sonatina (CC0), University of Iowa bass clarinet (public domain), nylon guitar by quartertone via Nicholaus P. Brosowsky (CC BY 3.0), Hadzi-Fia vowel by Karoryfer Samples (CC0), solo violin dynamics from VSCO 2 CE (CC0). Full credits, adaptations, source files and licenses in public/music/CREDITS.txt.",
     "euphonium": "ID 15 is a timbral approximation made using processed VSCO tenor trombone notes.",
     "voices": "AI narration using Reginutė v1.0.0 (CC BY 4.0, LIEPA) and Kokoro-82M v1.0 (Apache 2.0). See public/voices/CREDITS.txt and VOICES.md.",
     "listening": "10 separate listening tracks and excerpts. Performer, source and license for each file provided in public/recordings/CREDITS.txt. CC BY-SA adaptations retain the corresponding licenses.",
@@ -30,5 +52,6 @@
     "Baby Elephant Walk",
     "The Pink Panther"
   ],
-  "lyrics": "Jingle Bells (traditional English refrain after J. L. Pierpont) and We Wish You a Merry Christmas (traditional English text with adaptations). Original Lithuanian sing-along verses written for the game. Syllables synchronized to the score."
+  "lyrics": "Eight songs and eighteen timed lyric versions. Historical public-domain texts, project singing adaptations and two project originals are identified separately in src/carols.ts and docs/sing.md. Recorded mixes use the credited sample libraries.",
+  "scores": "Project teaching arrangements. The five solo studies use four CC0 and one public-domain Mutopia editions. See docs/catalog.md for edition credits, sources and limitations."
 }

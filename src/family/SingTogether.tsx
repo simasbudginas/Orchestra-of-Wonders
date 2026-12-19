@@ -1,20 +1,20 @@
 import { useEffect, useMemo, useState } from 'react'
 import { MicVocal, Music2, Pause, Play, RotateCcw, Trophy } from 'lucide-react'
-import { carols, lyrics, lineAt, countIn, carolTrack } from '../carols'
-import Songbook from '../Songbook'
-import { asset } from '../assets'
+import { carols, lyrics, lineAt, countIn, carolTrack, languages, type LyricLanguage } from '../carols'
+import Songbook, { LyricPicker, useSongScene } from '../Songbook'
 import { time, useGame } from '../ui'
 import { blankScores, type RoundProps } from './games'
 import { singers } from './partyRounds'
 import { usePartyTrack } from './usePartyTrack'
+import './singing.css'
 
 type SingingProps = RoundProps & {
   song: (typeof carols)[number]
   guide: boolean
-  lang: 0 | 1
+  lang: LyricLanguage
   duet: boolean
   onMix: () => void
-  onLanguage: (lang: 0 | 1) => void
+  onLanguage: (lang: LyricLanguage) => void
   onMode: (duet: boolean) => void
   onSong: (index: number) => void
 }
@@ -35,6 +35,7 @@ function Singing({
 }: SingingProps) {
   const { s, t, set } = useGame()
   const intro = countIn(song)
+  const scene = useSongScene(song)
   const { media, source, position, phase, play, stop, running } = usePartyTrack(
     carolTrack(song, guide),
     0,
@@ -52,9 +53,11 @@ function Singing({
   const team = (i: number) => singers(i, lines.length, players.length, duet)
   const current = team(index)
   const label = (i: number) =>
-    team(i)
-      .map((n) => players[n].name)
-      .join(' + ')
+    team(i).length === players.length
+      ? t('Visi kartu', 'All together')
+      : team(i)
+          .map((n) => players[n].name)
+          .join(' + ')
   const turn = finished || current.length > 1 ? -1 : current[0]
   const scores = useMemo(
     () => blankScores(players.length).map(() => (finished ? 200 : 0)),
@@ -62,41 +65,36 @@ function Singing({
   )
   useEffect(() => onScores(scores, turn), [turn, scores, onScores])
   return (
-    <section className="fm-panel party-panel party-karaoke">
+    <section className={'fm-panel party-panel party-karaoke' + (canConfigure ? '' : ' performing')}>
       <audio ref={media} src={source} preload="auto" />
-      {canConfigure && <Songbook song={song} lang={lang} choose={onSong} />}
+      {canConfigure && <Songbook song={song} choose={onSong} />}
       <div className="fm-flow party-toggles">
-        {!canConfigure && <strong lang={lang ? 'en' : 'lt'}>{song.title[lang]}</strong>}
-        <div className="tabs" role="group" aria-label={t('Dainavimo būdas', 'Singing mode')}>
-          <button aria-pressed={!duet} disabled={!canConfigure && duet} onClick={() => onMode(false)}>
-            {t('Paeiliui', 'Take turns')}
-          </button>
-          <button aria-pressed={duet} disabled={!canConfigure && !duet} onClick={() => onMode(true)}>
-            {t('Duetai', 'Duets')}
-          </button>
-        </div>
-        <div className="tabs" role="group" aria-label={t('Žodžių kalba', 'Lyrics language')}>
-          {([0, 1] as const).map((i) => (
-            <button key={i} aria-pressed={lang === i} onClick={() => onLanguage(i)}>
-              {i ? 'EN' : 'LT'}
+        {!canConfigure && <strong lang={languages[song.original]}>{song.name}</strong>}
+        {canConfigure && (
+          <div className="tabs" role="group" aria-label={t('Dainavimo būdas', 'Singing mode')}>
+            <button aria-pressed={!duet} disabled={blocked} onClick={() => onMode(false)}>
+              {t('Paeiliui', 'Take turns')}
             </button>
-          ))}
-        </div>
+            <button aria-pressed={duet} disabled={blocked} onClick={() => onMode(true)}>
+              {t('Duetai', 'Duets')}
+            </button>
+          </div>
+        )}
+        <LyricPicker song={song} lang={lang} choose={onLanguage} />
       </div>
       <div
         className="party-stage"
         style={{
-          backgroundImage:
-            'linear-gradient(#130b3190,#110828cc),url(' + asset('/worlds/' + song.id + '.webp') + ')',
+          backgroundImage: scene ? 'linear-gradient(#130b3190,#110828cc),url(' + scene + ')' : undefined,
         }}
       >
         <strong role="status">
-          <MicVocal />
+          {countdown ? <b className="party-count">{countdown}</b> : <MicVocal />}
           {finished ? t('Bravo! +200 kiekvienam', 'Bravo! +200 each') : label(index)}
         </strong>
-        <h2 lang={lang ? 'en' : 'lt'} aria-label={finished ? song.title[lang] : active.text}>
+        <h2 lang={languages[lang]} aria-label={finished ? song.name : active.text}>
           {finished
-            ? song.title[lang]
+            ? song.name
             : active.syllables.map((syllable, i) => (
                 <span
                   key={i}
@@ -112,10 +110,13 @@ function Singing({
                 </span>
               ))}
         </h2>
-        <p>
+        <p className="party-upcoming">
           {!finished && next ? (
             <>
-              <b>{label(index + 1)}</b> · <span lang={lang ? 'en' : 'lt'}>{next.text}</span>
+              <b>
+                {t('Toliau', 'Next')} · {label(index + 1)}
+              </b>
+              <span lang={languages[lang]}>{next.text}</span>
             </>
           ) : (
             <Music2 />
@@ -148,7 +149,7 @@ function Singing({
         ) : (
           <button
             className="btn primary"
-            disabled={!source || blocked}
+            disabled={!source || !scene || blocked}
             onClick={() => {
               if (running) stop()
               else {
@@ -184,31 +185,29 @@ function Singing({
           {t('Melodija', 'Melody')}
         </button>
       </div>
-      <p>
-        {phase === 'error' ? (
-          t('Nepavyko paleisti dainos. Bandyk dar kartą.', 'Could not play the song. Try again.')
-        ) : phase === 'waiting' || !source ? (
-          t('Ruošiama daina…', 'Preparing the song…')
-        ) : countdown ? (
-          <b className="party-count">{countdown}</b>
-        ) : finished ? (
-          t('Šaunus ansamblis!', 'What a team!')
-        ) : !canConfigure ? (
-          t('Norėdami pakeisti dainą ar režimą, grįžkite į pradžią.', 'Restart to change the song or mode.')
-        ) : (
-          t(
-            'Dainuokite po dvi eilutes. Už visą dainą visi gaus po 200 taškų. Mikrofono nereikia.',
-            'Sing two lines at a time. Everyone earns 200 points for finishing. No microphone needed.',
-          )
-        )}
+      <p className={'party-k-help' + (!canConfigure && phase !== 'waiting' ? ' skip-small' : '')}>
+        {phase === 'error'
+          ? t('Nepavyko paleisti dainos. Bandyk dar kartą.', 'Could not play the song. Try again.')
+          : phase === 'waiting' || !source || !scene
+            ? t('Ruošiama daina…', 'Preparing the song…')
+            : finished
+              ? t('Šaunus ansamblis!', 'What a team!')
+              : !canConfigure
+                ? t(
+                    'Norėdami pakeisti dainą ar režimą, grįžkite į pradžią.',
+                    'Restart to change the song or mode.',
+                  )
+                : t(
+                    'Dainuokite po dvi eilutes. Už visą dainą visi gaus po 200 taškų. Mikrofono nereikia.',
+                    'Sing two lines at a time. Everyone earns 200 points for finishing. No microphone needed.',
+                  )}
       </p>
     </section>
   )
 }
 
 export default function SingTogether(props: RoundProps) {
-  const { s } = useGame()
-  const [lang, setLang] = useState(s.lang)
+  const [lang, setLang] = useState(carols[0].original)
   const [index, choose] = useState(0)
   const [guide, setGuide] = useState(true)
   const [duet, setDuet] = useState(false)
@@ -221,7 +220,10 @@ export default function SingTogether(props: RoundProps) {
       onMix={() => setGuide(!guide)}
       onLanguage={setLang}
       onMode={setDuet}
-      onSong={choose}
+      onSong={(i) => {
+        setLang(carols[i].original)
+        choose(i)
+      }}
     />
   )
 }

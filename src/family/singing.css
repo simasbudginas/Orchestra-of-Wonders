@@ -1,0 +1,83 @@
+.party-karaoke .party-upcoming b,
+.party-karaoke .party-upcoming span {
+  display: block;
+}
+.party-karaoke .party-upcoming b {
+  font-size: clamp(13px, 1.5vw, 19px);
+  padding-bottom: 4px;
+}
+.party-karaoke .party-upcoming span {
+  font-weight: 900;
+  font-size: clamp(18px, 2.4vw, 30px);
+  line-height: 1.14;
+}
+.party-karaoke .party-stage .party-upcoming {
+  border-top: 1px solid #fff4bb66;
+  padding-top: 9px;
+  width: 100%;
+  min-height: 5.1em;
+}
+.party-karaoke.performing .party-stage h2 {
+  min-height: 2.3em;
+  align-content: center;
+}
+.party-karaoke .party-k-controls .btn {
+  min-height: 44px;
+}
+@media (max-height: 690px) {
+  .fm-root:has(.party-karaoke) .fm-scores {
+    display: none;
+  }
+  .party-karaoke .skip-small {
+    display: none;
+  }
+  .party-karaoke .party-k-controls .btn {
+    padding: 7px;
+    gap: 4px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .fm-root:has(.party-karaoke) .fm-scores {
+    display: none;
+  }
+  .party-karaoke .party-stage .party-upcoming {
+    min-height: 0;
+    padding-top: 4px;
+  }
+  .party-karaoke .party-upcoming b {
+    font-size: 13px;
+    padding: 0;
+  }
+  .party-karaoke .party-upcoming span {
+    font-size: 17px;
+  }
+  .party-karaoke.performing .party-stage h2 {
+    min-height: 1.2em;
+  }
+  .party-karaoke .party-stage {
+    gap: 2px;
+    min-height: 0;
+  }
+  .party-karaoke .party-track {
+    font-size: 11px;
+  }
+  .party-karaoke .party-toggles > strong {
+    max-width: 52%;
+  }
+  .party-karaoke .lyric-picker button {
+    min-height: 32px;
+  }
+  .party-karaoke .sing-songs {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .party-karaoke .sing-songs button > span {
+    padding: 2px 3px;
+  }
+  .party-karaoke .sing-songs img {
+    width: 25%;
+    height: 39px;
+  }
+  .party-karaoke .party-k-help:not(:has([role='alert'])) {
+    font-size: 12px;
+  }
+}

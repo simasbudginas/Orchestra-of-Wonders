@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, CheckCircle, Headphones, Play, Square, Trophy } from 'lucide-react'
 import { useGame } from '../ui'
+import { collectionProgress } from '../catalog/works'
 import { asset } from '../assets'
 import { noteName } from '../academy/notes'
 import { instruments } from '../instruments'
@@ -185,11 +186,12 @@ function Mistake({ question, sound, chosen, choose, blocked }: QuestionProps & {
 }
 
 function Quiz({ game, players, onScores, onFinish, blocked, sound }: Props) {
-  const { t, s } = useGame()
+  const { t, s, player } = useGame()
+  const { pack } = collectionProgress(player)
   const levels = players.map((p) => p.level)
   const [collection, setCollection] = useState(0)
   const [questions, deal] = useState(() => {
-    return game === 'guess' ? guessDeck(levels) : mistakeDeck(levels)
+    return game === 'guess' ? guessDeck(levels, Math.random, 0, pack) : mistakeDeck(levels)
   })
   const [scores, score] = useState(() => blankScores(players.length))
   const [index, advance] = useState(0)
@@ -234,7 +236,7 @@ function Quiz({ game, players, onScores, onFinish, blocked, sound }: Props) {
               onClick={() => {
                 if (i !== collection) {
                   setCollection(i)
-                  deal(guessDeck(levels, Math.random, i))
+                  deal(guessDeck(levels, Math.random, i, pack))
                 }
               }}
             >
