@@ -575,3 +575,32 @@ Sprite slots
   soft     84.039 [3] celeste-c6-soft.flac
   soft     88.054 [3] celeste-e6-soft.flac
   soft     92.278 [3] celeste-g#6-soft.flac
+
+Version 9 lesson banks
+    Rebuild with scripts/lesson-samples.py. Each slot contains an excerpt
+    up to 2.84 s long, high-pass filtered below the instrument register,
+    level-matched and faded. Slots have 40 ms of separation and the first
+    100 ms of the file contain a decoder alignment marker, never played.
+    MP3, stereo, 48 kHz. Playback corrects tuning per sample and shapes
+    the duration. Source filenames below are in sprite order.
+
+27.mp3 — Classical guitar, 17.424 s
+    ClassicalGuitar MultiSampled by quartertone, Freesound pack 11573.
+    https://freesound.org/people/quartertone/packs/11573/
+    Via Tone.js Instruments by Nicholaus P. Brosowsky. Sample attribution
+    and CC BY 3.0 terms in sample-source-info.txt and LICENSE.md.
+    https://github.com/nbrosowsky/tonejs-instruments/tree/622c2f1c32c8cfce4158ddc3eb26e518ddef37e5
+    https://creativecommons.org/licenses/by/3.0/
+    samples/guitar-nylon/{E2,A2,D3,G3,B3,E4}.wav
+
+28.mp3 — Sung vowel, 14.544 s
+    Hadzi-Fia by Karoryfer Samples, via Legato Vocal Tutorial.
+    https://github.com/sfzinstruments/legato_vocal_tutorial/tree/fac6461ee4c7f498b23246eced644616fa58d2ec
+    CC0 1.0 Universal per LICENSE, with attribution in readme.txt.
+    https://creativecommons.org/publicdomain/zero/1.0/
+    Samples/vowel_sustain/a/vowel_a_{c4,d4,e4,f4,g4}.wav
+
+29.mp3 — Solo violin, 63.504 s
+    VSCO 2 Community Edition, see [0] above for authors and CC0 terms.
+    Strings/Solo Violin/Arco Vib/LLVln_ArcoVib_{note}_{dynamic}.wav
+    G3 A3 C4 E4 G4 A4 C5 E5 G5 A5 C6, first f then p with trimmed starts.
