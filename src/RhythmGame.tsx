@@ -15,7 +15,15 @@ import {
 } from 'lucide-react'
 import { audio, type Song } from './music'
 import { instruments } from './instruments'
-import { makeChart, scrollSpeed, multiplier, RhythmJudge, type Result, type Difficulty } from './rhythm'
+import {
+  lessonChart,
+  makeChart,
+  scrollSpeed,
+  multiplier,
+  RhythmJudge,
+  type Result,
+  type Difficulty,
+} from './rhythm'
 import './rhythm.css'
 
 type Props = {
@@ -26,6 +34,8 @@ type Props = {
   lang: 0 | 1
   delay: number
   practice: boolean
+  lesson?: number
+  demo?: boolean
   reduced: boolean
   effects: boolean
   onExit: () => void
@@ -71,7 +81,7 @@ function drawTrack(
   }
   c.setTransform(ratio, 0, 0, ratio, 0, 0)
   c.clearRect(0, 0, w, h)
-  const lanes = judge.level + 3,
+  const lanes = judge.lanes,
     width = Math.min(w * 0.9, h * 0.92, 940)
   const cell = width / lanes,
     horizon = h * 0.21,
@@ -250,6 +260,8 @@ export default function RhythmGame({
   lang,
   delay,
   practice,
+  lesson,
+  demo = false,
   reduced,
   effects,
   onExit,
@@ -276,9 +288,14 @@ export default function RhythmGame({
     const labels = lang
       ? { perfect: 'Perfect!', good: 'Good!', miss: 'Miss', hold: 'Hold!' }
       : { perfect: 'Puikiai!', good: 'Gerai!', miss: 'Praleista', hold: 'Laikyk!' }
-    const chart = makeChart(song, id, difficulty).filter((n) => n.time + n.hold <= end - 0.3)
+    const chart =
+      lesson === undefined
+        ? makeChart(song, id, difficulty).filter((n) => n.time + n.hold <= end - 0.3)
+        : lessonChart(song, lesson)
+    const beat = 60 / song.bpm
+    const leadIn = lesson === undefined ? 2.8 : 3 * beat
     const mapping = map.split('|')
-    let judge = new RhythmJudge(chart, difficulty)
+    let judge = new RhythmJudge(chart, difficulty, lesson)
     let frame = 0,
       frozen = false,
       done = false,
@@ -310,8 +327,8 @@ export default function RhythmGame({
       frozen = false
       resumeAt = 0
       setPaused(false)
-      judge = new RhythmJudge(chart, difficulty)
-      audio.play(-2.8, id)
+      judge = new RhythmJudge(chart, difficulty, lesson)
+      audio.play(-leadIn, id)
       frame = requestAnimationFrame(tick)
     }
     const hit = (lane: number, down: boolean) => {
@@ -339,7 +356,7 @@ export default function RhythmGame({
       if (event.code === 'Escape' || (lane < 0 && event.code === 'Space')) {
         event.preventDefault()
         if (event.type === 'keydown') toggle()
-      } else if (lane >= 0 && !frozen) {
+      } else if (lane >= 0 && !frozen && !demo) {
         event.preventDefault()
         hit(lane, event.type === 'keydown')
       }
@@ -358,9 +375,18 @@ export default function RhythmGame({
       }
       const elapsed = resumeAt ? stoppedTime : audio.time()
       const now = elapsed - delay / 1000
-      const remaining = resumeAt ? (resumeAt - timestamp) / 600 : (-elapsed - 0.26) / 0.85
+      const remaining = resumeAt
+        ? (resumeAt - timestamp) / 600
+        : lesson === undefined
+          ? (-elapsed - 0.26) / 0.85
+          : -elapsed / beat
       setCount(Math.min(3, Math.max(0, Math.ceil(remaining))))
       if (!resumeAt) {
+        if (demo && judge.current && judge.current.time <= now) {
+          const note = judge.current
+          hit(note.lanes[0], true)
+          hit(note.lanes[0], false)
+        }
         const before = judge.index
         judge.update(now)
         if (before !== judge.index && judge.feedback?.kind === 'miss') audio.endPhrase()
@@ -369,7 +395,7 @@ export default function RhythmGame({
         setScore(judge.score)
         setCombo(judge.streak)
       }
-      const speed = scrollSpeed(now, end)
+      const speed = lesson === undefined ? scrollSpeed(now, end) : 0.85
       const label = (lang ? speed.toFixed(2) : speed.toFixed(2).replace('.', ',')) + '×'
       if (speedLabel.current && speedLabel.current.textContent !== label)
         speedLabel.current.textContent = label
@@ -380,15 +406,35 @@ export default function RhythmGame({
       if (feedback.current) {
         const cue = judge.feedback
         const show = cue && (judge.holding || now - cue.time < 0.44)
-        const kind = show ? cue.kind : ''
+        const tapNow =
+          lesson !== undefined && judge.current && Math.abs(judge.current.time - now) <= judge.window * 0.8
+        const kind = show ? cue.kind : tapNow && !demo ? 'tap' : ''
         if (feedback.current.dataset.kind !== kind) {
           feedback.current.dataset.kind = kind
-          feedback.current.textContent = kind ? labels[kind] : ''
+          feedback.current.textContent =
+            kind === 'tap'
+              ? t('Spausk!', 'Tap!')
+              : kind === 'miss' && lesson !== undefined
+                ? t('Lauk kito ženklo', 'Wait for the next shape')
+                : kind
+                  ? labels[kind]
+                  : ''
         }
       }
       if (pads.current)
         Array.from(pads.current.children).forEach((el, i) => {
-          el.classList.toggle('is-down', judge.down.has(i))
+          el.classList.toggle(
+            'is-down',
+            judge.down.has(i) ||
+              (demo && judge.feedback?.lanes.includes(i) && now - judge.feedback.time < 0.32),
+          )
+          el.classList.toggle(
+            'rg-ready',
+            lesson !== undefined &&
+              !demo &&
+              !!judge.current?.lanes.includes(i) &&
+              Math.abs(judge.current.time - now) <= judge.window * 0.8,
+          )
         })
       if (elapsed >= end) {
         done = true
@@ -399,33 +445,41 @@ export default function RhythmGame({
       frame = requestAnimationFrame(tick)
     }
     controls.current = { toggle, restart, hit }
-    window.addEventListener('keydown', input)
-    window.addEventListener('keyup', input)
+    window.addEventListener('keydown', input, true)
+    window.addEventListener('keyup', input, true)
     window.addEventListener('blur', pause)
     document.addEventListener('visibilitychange', visibility)
     restart()
     visibility()
     return () => {
       cancelAnimationFrame(frame)
-      window.removeEventListener('keydown', input)
-      window.removeEventListener('keyup', input)
+      window.removeEventListener('keydown', input, true)
+      window.removeEventListener('keyup', input, true)
       window.removeEventListener('blur', pause)
       document.removeEventListener('visibilitychange', visibility)
       audio.stop()
     }
-  }, [song, id, difficulty, map, lang, delay, practice, end, reduced, effects])
+  }, [song, id, difficulty, map, lang, delay, practice, end, reduced, effects, lesson, demo])
 
-  const difficultyName = lang
-    ? ['Easy', 'Medium', 'Hard'][difficulty]
-    : ['Lengvas', 'Vidutinis', 'Sunkus'][difficulty]
-  const hint = matchMedia('(pointer:coarse)').matches
-    ? t('Kai ženklai sutaps, paliesk tokį pat ženklą!', 'Tap the matching shape as it reaches the line!')
-    : t(
-        'Kai nata pasieks liniją, spausk jos klavišą.',
-        'Press the matching key as the note reaches the line.',
-      )
+  const difficultyName =
+    lesson !== undefined
+      ? song.bpm + ' BPM'
+      : lang
+        ? ['Easy', 'Medium', 'Hard'][difficulty]
+        : ['Lengvas', 'Vidutinis', 'Sunkus'][difficulty]
+  const hint = demo
+    ? t('Žiūrėk, kada nušvinta mygtukas.', 'Watch when the button lights up.')
+    : matchMedia('(pointer:coarse)').matches
+      ? t('Kai ženklai sutaps, paliesk tokį pat ženklą!', 'Tap the matching shape as it reaches the line!')
+      : t(
+          'Kai nata pasieks liniją, spausk jos klavišą.',
+          'Press the matching key as the note reaches the line.',
+        )
   return (
-    <section className="rg-game" aria-label={t('Ritmo nuotykis', 'Rhythm Adventure')}>
+    <section
+      className={'rg-game' + (lesson !== undefined ? ' rg-intro' : '')}
+      aria-label={t('Ritmo nuotykis', 'Rhythm Adventure')}
+    >
       <canvas ref={canvas} aria-hidden="true" />
       <div className="rg-hud">
         <div className="rg-song">
@@ -435,7 +489,12 @@ export default function RhythmGame({
           </span>
         </div>
         <div className="rg-stats">
-          {practice ? (
+          {demo ? (
+            <span>
+              <Music2 />
+              {t('Pavyzdys', 'Demo')}
+            </span>
+          ) : practice ? (
             <>
               <Music2 /> {t('Treniruotė', 'Practice')}
             </>
@@ -484,9 +543,11 @@ export default function RhythmGame({
               aria-label={signNames[lane][lang] + ' · ' + key}
               key={key}
               tabIndex={-1}
+              aria-disabled={demo}
               style={{ '--lane': colors[lane] } as CSSProperties}
               onPointerDown={(e) => {
                 e.preventDefault()
+                if (demo) return
                 e.currentTarget.setPointerCapture(e.pointerId)
                 controls.current.hit(lane, true)
               }}
@@ -526,7 +587,9 @@ export default function RhythmGame({
             </button>
             <button onClick={onExit}>
               <ArrowLeft />
-              {t('Grįžti į kūrinius', 'Back to songs')}
+              {lesson === undefined
+                ? t('Grįžti į kūrinius', 'Back to songs')
+                : t('Grįžti į pamoką', 'Back to lesson')}
             </button>
           </div>
         </div>

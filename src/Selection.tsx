@@ -1,6 +1,7 @@
 import Recording from './Recording'
+import { SceneLoading } from './village/readiness'
 import { asset } from './assets.ts'
-import { useEffect, useRef } from 'react'
+import { lazy, useEffect, useRef, useState, Suspense } from 'react'
 import {
   ArrowLeft,
   ChevronLeft,
@@ -23,24 +24,44 @@ import { instruments } from './instruments'
 import { type Result, type Difficulty } from './rhythm'
 import { scoreKey } from './save'
 import { SettingsButton, SoundButton } from './Menu'
-import { useGame, IconButton, levels, medals, modes, Tabs, time } from './ui'
+import { useGame, IconButton, levels, medals, modes, Tabs, time, Modal } from './ui'
 
-export type SelectionState = { index: number; id: number; difficulty: Difficulty; rhythm: boolean }
+const Collection = lazy(() => import('./catalog/Collection'))
+const RhythmPractice = lazy(() => import('./RhythmPractice'))
+export type SelectionState = {
+  full?: boolean
+  index: number
+  id: number
+  difficulty: Difficulty
+  rhythm: boolean
+}
 const picture = (id: string) => asset('/worlds/' + id + '.webp')
-export function Selection({
-  overlay,
-  choice,
-  setChoice,
-  home,
-  start,
-}: {
+type SelectionProps = {
+  guided?: boolean
   overlay: boolean
   choice: SelectionState
   setChoice: (selection: SelectionState) => void
   home: () => void
   start: (practice?: boolean) => void
-}) {
+}
+export function Selection(props: SelectionProps) {
+  const { choice, setChoice, home, guided, overlay } = props
+  if (choice.rhythm && !choice.full)
+    return (
+      <Suspense fallback={<SceneLoading place="beat" />}>
+        <RhythmPractice
+          home={home}
+          guided={guided}
+          overlay={overlay}
+          full={() => setChoice({ ...choice, full: true })}
+        />
+      </Suspense>
+    )
+  return <SongSelection {...props} />
+}
+function SongSelection({ overlay, choice, setChoice, home, start }: SelectionProps) {
   const { s, p, t, open } = useGame()
+  const [collection, browse] = useState(false)
   const { lang: l } = s
   const { index, id, difficulty, rhythm } = choice
   const song = songs[index]
@@ -81,7 +102,10 @@ export function Selection({
   return (
     <main className="select-screen">
       <div className="select-bar">
-        <IconButton title={t('Grįžti į meniu', 'Back to menu')} onClick={home}>
+        <IconButton
+          title={rhythm ? t('Pirmieji žingsniai', 'First steps') : t('Grįžti į meniu', 'Back to menu')}
+          onClick={rhythm ? () => setChoice({ ...choice, full: false }) : home}
+        >
           <ArrowLeft />
         </IconButton>
         <h1>{modes[+rhythm][l]}</h1>
@@ -131,7 +155,7 @@ export function Selection({
                   if (i !== index) chooseSong(i)
                 }}
               >
-                <img src={picture(item.id)} alt="" />
+                <img loading={i === index ? 'eager' : 'lazy'} src={picture(item.id)} alt="" />
                 <span>
                   <b>{item.title[l]}</b>
                   <small>
@@ -212,9 +236,15 @@ export function Selection({
                 </div>
               </>
             ) : (
-              <Recording key={song.id} id={song.id} overlay={overlay} />
+              <Recording key={song.id} id={song.id} overlay={overlay || collection} />
             )}
             <div className="actions row-center">
+              {!rhythm && (
+                <button className="btn pick-browse" onClick={() => browse(true)}>
+                  <ListMusic />
+                  {t('Kolekcija', 'Collection')}
+                </button>
+              )}
               {rhythm && (
                 <button className="btn" onClick={() => start(true)}>
                   <Drum />
@@ -240,6 +270,13 @@ export function Selection({
           </div>
         </section>
       </div>
+      {collection && (
+        <Modal wide title={t('Kūrinių kolekcija', 'Music collection')} onClose={() => browse(false)}>
+          <Suspense fallback={<p role="status">{t('Ruošiame melodijas…', 'Preparing tunes…')}</p>}>
+            <Collection blocked={overlay} />
+          </Suspense>
+        </Modal>
+      )}
     </main>
   )
 }

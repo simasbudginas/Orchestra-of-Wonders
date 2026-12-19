@@ -1,0 +1,210 @@
+.family-how,
+.clap-head,
+.clap-head b,
+.clap-beats,
+.clap-beats i,
+.clap-head button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.family-how {
+  color: #fff1c8;
+  font-size: clamp(12px, 1.6vw, 16px);
+  text-align: center;
+  text-shadow: 0 2px 6px #000;
+  background: #16133cb5;
+  border-radius: 15px;
+  padding: 4px 10px;
+  justify-self: center;
+}
+.clap-echo.fm-panel {
+  text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: auto;
+  width: min(96%, 640px);
+  padding: clamp(10px, 2.4vh, 24px);
+  gap: clamp(7px, 1.8vh, 19px);
+  background:
+    radial-gradient(ellipse at 50% 25%, #674075bf, transparent 65%),
+    linear-gradient(145deg, #322762fa, #19143af5);
+}
+.clap-head {
+  justify-content: space-between;
+  font-size: clamp(14px, 1.6vw, 18px);
+}
+.clap-head button {
+  width: 44px;
+  height: 44px;
+  background: #ffffff1a;
+  border-radius: 22px;
+}
+.clap-head strong {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.clap-head b {
+  color: #b6ffdc;
+  flex: none;
+}
+.clap-echo p {
+  font-size: clamp(15px, 2vw, 20px);
+}
+.clap-echo small {
+  color: #ffe7bd;
+  font-size: 14px;
+}
+.clap-beats {
+  gap: clamp(9px, 2vw, 24px);
+}
+.clap-beats i {
+  background: #160f37;
+  font: 800 24px/1 var(--display);
+  border-radius: 50%;
+  border: 2px solid #a48ad6;
+  width: clamp(40px, 7vw, 68px);
+  aspect-ratio: 1;
+}
+.clap-beats .lit {
+  background: #ffe287;
+  color: #621d28;
+  box-shadow: 0 0 16px #f07d4f8c;
+}
+.clap-timing {
+  background: #110d2c;
+  box-shadow: inset 0 2px 3px #0007;
+  border-radius: 14px;
+  padding: 5px 15px 5px 46px;
+  display: grid;
+  align-content: center;
+  gap: 6px;
+  min-height: 70px;
+}
+.clap-timing > div {
+  position: relative;
+  height: 24px;
+  background: repeating-linear-gradient(90deg, #ffffff38 0 1px, transparent 1px 25%);
+  border-right: 1px solid #ffffff38;
+}
+.clap-timing svg,
+.clap-timing i {
+  position: absolute;
+  top: 50%;
+  translate: -50% -50%;
+}
+.clap-timing svg {
+  left: -24px;
+  width: 20px;
+}
+.clap-timing i {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffe287;
+  box-shadow: 0 0 7px #f90a;
+}
+.clap-timing .tap {
+  background: #86f8ed;
+  box-shadow: 0 0 7px #3cf9;
+}
+.clap-echo .clap-controls .btn,
+.rb-setup .rb-begin .btn {
+  min-height: 44px;
+  font-size: clamp(14px, 1.8vw, 20px);
+  padding: 7px 12px;
+}
+.clap-echo .clap-controls .clap-pad {
+  width: 54%;
+  height: clamp(66px, 13vh, 106px);
+  font-size: 22px;
+  touch-action: none;
+}
+.clap-echo .clap-pad svg {
+  width: 32px;
+  height: 32px;
+}
+@media (max-width: 415px) {
+  .rb-setup .rb-begin {
+    gap: 6px;
+  }
+  .rb-setup .rb-begin .btn {
+    padding: 6px 8px;
+    gap: 4px;
+    font-size: 13px;
+  }
+  .clap-echo .clap-controls .btn {
+    font-size: 14px;
+    padding-inline: 8px;
+    gap: 4px;
+  }
+  .family-how svg {
+    display: none;
+  }
+}
+@media (orientation: landscape) and (max-height: 510px) {
+  .rb-setup .rb-begin {
+    grid-area: 3/2/5/3;
+    gap: 4px;
+  }
+  .rb-setup .rb-begin .btn {
+    font-size: 12px;
+    padding: 4px 6px;
+    gap: 3px;
+  }
+  .clap-echo.fm-panel {
+    grid-template-columns: 1fr 1fr;
+    gap: 5px 10px;
+    align-items: center;
+    padding: 5px 10px;
+  }
+  .clap-echo .clap-head {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .clap-echo h2 {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 20px;
+  }
+  .clap-echo p {
+    grid-column: 1;
+    grid-row: 2;
+    font-size: 14px;
+  }
+  .clap-echo .clap-beats {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .clap-echo .clap-beats i {
+    width: 32px;
+    font-size: 18px;
+  }
+  .clap-echo small {
+    grid-column: 1 / -1;
+    font-size: 12px;
+  }
+  .clap-echo .clap-controls .btn {
+    font-size: 13px;
+    padding: 4px;
+    gap: 3px;
+  }
+  .clap-echo .clap-controls {
+    gap: 4px;
+  }
+  .fm-root:has(.clap-echo) .fm-scores {
+    display: none;
+  }
+}
+.rb-setup .rb-begin .btn {
+  min-width: 0;
+}
+@media (orientation: portrait) and (max-height: 680px) {
+  .fm-root.browsing .fm-shelf button {
+    min-height: clamp(86px, 16.3dvh, 111px);
+  }
+  .fm-root.browsing .fm-lobby {
+    gap: 6px;
+  }
+}

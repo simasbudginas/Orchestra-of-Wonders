@@ -37,9 +37,10 @@ import {
 import RelaySetup, { instructions, titles, timbre, Voice } from './RelaySetup'
 import RelayDrum from './RelayDrum'
 import useSequence from './useSequence'
+import ClapEcho from './ClapEcho'
 import './relay.css'
 
-type Phase = 'setup' | 'create' | 'listen' | 'answer' | 'feedback'
+type Phase = 'clap' | 'setup' | 'create' | 'listen' | 'answer' | 'feedback'
 type Track = 'hint' | 'pattern' | 'answer' | 'tap' | 'lap'
 export default function Rhythm({ players, sound, blocked, onScores, onFinish }: RoundProps) {
   const { t, s } = useGame()
@@ -280,6 +281,10 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
     if (phase === 'answer') return instructions[rule][s.lang]
     return t('Liesk langelius arba rinkis „Grok gyvai“.', 'Tap the pads or choose Play live.')
   }
+  if (phase === 'clap')
+    return (
+      <ClapEcho {...{ players, sound, blocked, onScores, onFinish, kit }} back={() => setPhase('setup')} />
+    )
   if (phase === 'setup')
     return (
       <RelaySetup
@@ -288,6 +293,10 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
         choose={setSteps}
         select={preview}
         start={begin}
+        clap={() => {
+          stop()
+          setPhase('clap')
+        }}
       />
     )
   return (

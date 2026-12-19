@@ -22,6 +22,8 @@ import { journey, route, type Entry } from './path'
 import type { Player } from './players'
 import Avatar from './Avatar'
 import Guide from './Guide'
+import { preloadArt, sceneArt } from './readiness'
+import { Guitar, MicVocal, Footprints, Drum, MoonStar, Music, Waves } from 'lucide-react'
 import './start.css'
 
 type Item = { title: readonly [string, string]; entry: Entry; art: number | string }
@@ -29,6 +31,7 @@ const groups: { name: [string, string]; items: Item[] }[] = [
   {
     name: ['Žaisk', 'Play'],
     items: [
+      route[8],
       route[3],
       {
         title: ['Atspėk kūrinį', 'Name that tune'],
@@ -77,6 +80,7 @@ const groups: { name: [string, string]; items: Item[] }[] = [
     items: [
       { title: ['Magiškasis orkestras', 'Magical orchestra'], entry: { place: 'orchestra' }, art: 'fox' },
       route[7],
+      { title: ['Diriguok', 'Conduct'], entry: { place: 'library', conduct: 'joy' }, art: 'worlds/joy' },
       { title: ['Kalėdinė karaokė', 'Christmas karaoke'], entry: { place: 'karaoke' }, art: 'carol' },
       { title: ['Šokių studija', 'Dance Studio'], entry: { place: 'studio' }, art: 'dancer' },
     ],
@@ -88,11 +92,20 @@ const tiles = [
   { name: ['Istorijos', 'Stories'], image: 4, icon: BookOpen, color: '#6542ab' },
   { name: ['Žemėlapis', 'Map'], image: 'village/valley', icon: Map, color: '#33753e' },
 ]
+const featured = [
+  { icon: Footprints, entry: route[8].entry, name: route[8].title },
+  { icon: MoonStar, entry: route[1].entry, name: route[1].title },
+  { icon: Drum, entry: route[9].entry, name: route[9].title },
+  { icon: Waves, entry: { place: 'family', game: 'rhythm' }, name: ['Ritmas dviese', 'Rhythm for two'] },
+  { icon: Music, entry: { place: 'studio', solo: false }, name: ['Šokime kartu', 'Dance together'] },
+] as const
 function artStyle(id: number | string): CSSProperties {
+  if (typeof id === 'string' && ['fox', 'rabbit', 'carol', 'dancer', 'village/valley'].includes(id))
+    id = 'quick/' + id.split('/').pop()
   return typeof id === 'string'
     ? { backgroundImage: 'url(' + asset('/' + id + '.webp') + ')' }
     : {
-        backgroundImage: 'url(' + asset('/academy/cards.webp') + ')',
+        backgroundImage: 'url(' + asset('/quick/cards.webp') + ')',
         backgroundSize: '303% auto',
         backgroundPosition: [0, 50, 100][id % 3] + '% ' + (id < 3 ? '1%' : '99%'),
       }
@@ -113,6 +126,26 @@ export default function Start({ player, anonymous, launch, map, blocked, categor
   const group = groups[category]
   const lang = s.lang
   const trail = t('Mano kelias', 'My journey')
+  useEffect(() => {
+    // Defer a single next scene until the shell has settled. Respect
+    // metered connections and avoid extra work in the offline edition.
+    const network = (navigator as Navigator & { connection?: { saveData?: boolean; effectiveType?: string } })
+      .connection
+    if (
+      category >= 0 ||
+      'orchestraAssets' in globalThis ||
+      network?.saveData ||
+      /2g/.test(network?.effectiveType ?? '')
+    )
+      return
+    const picture =
+      current.entry.place === 'academy' && current.entry.lesson === 0
+        ? '/worlds/spring.webp'
+        : sceneArt[current.entry.place]
+    if (!picture) return
+    const timer = setTimeout(() => void preloadArt(picture).catch(() => {}), 2500)
+    return () => clearTimeout(timer)
+  }, [category, current])
   function navigate(i: number) {
     if (i === 0) choose(0)
     if (i === 1) launch({ place: 'family' })
@@ -143,7 +176,7 @@ export default function Start({ player, anonymous, launch, map, blocked, categor
         </button>
         <h1>
           <img
-            src={asset(lang ? '/english.webp' : '/logo.webp')}
+            src={asset(lang ? '/quick/english.webp' : '/quick/logo.webp')}
             alt={t('Stebuklų orkestras', 'Orchestra of Wonders')}
           />
         </h1>
@@ -169,6 +202,16 @@ export default function Start({ player, anonymous, launch, map, blocked, categor
             ))}
           </nav>
           <div className="solo8-list">
+            {category === 1 &&
+              (['guitar', 'voice', 'catalog'] as const).map((id, i) => (
+                <button className="sound-door" key={id} onClick={() => open(id)}>
+                  <div style={artStyle(['village/workshop', 'carol', 'fox'][i])} />
+                  <strong>
+                    {i === 0 ? <Guitar /> : i === 1 ? <MicVocal /> : <Music />}
+                    {[t('Gitara', 'Guitar'), t('Balsas', 'Voice'), t('Instrumentai', 'Instruments')][i]}
+                  </strong>
+                </button>
+              ))}
             {group.items.map(({ title, art, entry }) => (
               <button
                 key={title[0]}
@@ -236,6 +279,14 @@ export default function Start({ player, anonymous, launch, map, blocked, categor
                   <Icon />
                   {name[lang]}
                 </strong>
+              </button>
+            ))}
+          </nav>
+          <nav className="favorites9" aria-label={t('Išbandyk', 'Try these')}>
+            {featured.map(({ icon: Icon, name, entry }) => (
+              <button key={name[0]} onClick={() => launch(entry)}>
+                <Icon />
+                {name[lang]}
               </button>
             ))}
           </nav>

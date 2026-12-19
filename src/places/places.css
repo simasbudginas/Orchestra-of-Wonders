@@ -5,7 +5,7 @@
   flex-direction: column;
   align-items: center;
   width: 100%;
-  min-height: 100dvh;
+  min-height: var(--play-height, 100dvh);
   background: center / cover fixed;
   padding: clamp(14px, 2.7vh, 30px) 2.5vw clamp(22px, 4.7vh, 60px);
   gap: clamp(18px, 3.8vh, 42px);

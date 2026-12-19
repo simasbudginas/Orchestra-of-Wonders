@@ -1,4 +1,13 @@
-import { ArrowLeftRight, ArrowRight, Ear, Infinity, Repeat2, Rewind, type LucideIcon } from 'lucide-react'
+import {
+  ArrowLeftRight,
+  ArrowRight,
+  Ear,
+  Infinity,
+  Repeat2,
+  Rewind,
+  Hand,
+  type LucideIcon,
+} from 'lucide-react'
 import { asset } from '../assets'
 import { instruments } from '../instruments'
 import { useGame } from '../ui'
@@ -41,6 +50,7 @@ type SetupProps = {
   limit: number
   setLimit: (n: number) => void
   start: () => void
+  clap: () => void
   blocked: boolean
 }
 export { titles, instructions }
@@ -55,6 +65,7 @@ export default function RelaySetup({
   limit,
   setLimit,
   start,
+  clap,
   blocked,
 }: SetupProps) {
   const { t, s } = useGame()
@@ -112,19 +123,25 @@ export default function RelaySetup({
           ))}
         </div>
       </div>
-      <button className="btn primary" disabled={blocked} onClick={start}>
-        {solo ? (
-          <>
-            <Ear />
-            {t('Klausytis', 'Listen')}
-          </>
-        ) : (
-          <>
-            {t('Kurti ritmą', 'Make a beat')}
-            <ArrowRight />
-          </>
-        )}
-      </button>
+      <div className="fm-flow rb-begin">
+        <button className="btn" disabled={blocked} onClick={clap}>
+          <Hand />
+          {t('Plojimų aidas', 'Clap echo')}
+        </button>
+        <button className="btn primary" disabled={blocked} onClick={start}>
+          {solo ? (
+            <>
+              <Ear />
+              {t('Klausytis', 'Listen')}
+            </>
+          ) : (
+            <>
+              {t('Kurti ritmą', 'Make a beat')}
+              <ArrowRight />
+            </>
+          )}
+        </button>
+      </div>
     </section>
   )
 }

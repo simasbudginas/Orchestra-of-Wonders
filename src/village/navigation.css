@@ -1,0 +1,83 @@
+.app {
+  --dock: 0px;
+  --play-height: calc(100dvh - var(--dock));
+}
+.app.has-dock {
+  --dock: calc(46px + env(safe-area-inset-bottom, 0px));
+  padding-bottom: var(--dock);
+}
+.travel {
+  position: fixed;
+  inset: auto 0 0;
+  height: var(--dock);
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  padding: 0 max(4px, env(safe-area-inset-right)) env(safe-area-inset-bottom)
+    max(4px, env(safe-area-inset-left));
+  background: linear-gradient(180deg, #292251, #141334);
+  border-top: 1px solid #ffdc8c91;
+  box-shadow: 0 -3px 20px #120f324a;
+  z-index: 100;
+}
+.travel button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  max-width: 180px;
+  flex: 1;
+  font-size: 15px;
+  font-weight: 900;
+  color: #fff6e3;
+  border-radius: 12px;
+}
+.travel button svg {
+  width: 21px;
+  height: 21px;
+  color: var(--gold);
+}
+.travel button:hover {
+  background: #fff1;
+}
+.travel button.forward {
+  background: #35625b;
+  color: #fff6b8;
+}
+.travel button:focus-visible {
+  outline-offset: -3px;
+}
+.has-dock .concert {
+  bottom: var(--dock);
+}
+.scene-loading {
+  height: var(--play-height);
+  min-height: 215px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse, #4c3675e3, #0b153ce6);
+  text-align: center;
+}
+.scene-loading > div {
+  width: min(92vw, 450px);
+  padding: 20px;
+  color: #fff5d5;
+}
+.scene-loading h2,
+.scene-loading p {
+  margin: 9px auto;
+}
+.scene-loading .btn {
+  margin: auto;
+}
+@media (max-width: 530px) {
+  .travel button {
+    font-size: 12px;
+    gap: 0;
+    flex-direction: column;
+  }
+  .travel button svg {
+    width: 20px;
+    height: 20px;
+  }
+}

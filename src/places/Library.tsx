@@ -5,6 +5,7 @@ import {
   BookOpen,
   Check,
   Headphones,
+  LibraryBig,
   ChevronLeft,
   ChevronRight,
   Ear,
@@ -21,6 +22,7 @@ import { stories, questions } from './book'
 import Teller from './Teller'
 import { loadRoster } from '../village/players'
 import './tales.css'
+import Collection from '../catalog/Collection'
 
 export default function Library({ blocked, onComplete, continuePath }: ActivityProps) {
   const { s, t, musician } = useGame()
@@ -35,6 +37,7 @@ export default function Library({ blocked, onComplete, continuePath }: ActivityP
     ),
   )
   const [reading, read] = useState(false)
+  const [collection, browse] = useState(false)
   const [quiz, start] = useState<ReturnType<typeof questions>>()
   const [step, advance] = useState(0)
   const [picked, pick] = useState<number>()
@@ -43,6 +46,7 @@ export default function Library({ blocked, onComplete, continuePath }: ActivityP
   const story = active?.story ?? stories[page]
   const song = songs.find((entry) => entry.id === story.id)!
   function begin() {
+    browse(false)
     advance(0)
     pick(undefined)
     score(0)
@@ -64,8 +68,9 @@ export default function Library({ blocked, onComplete, continuePath }: ActivityP
     <section className="pl-book">
       <nav className="story-tabs tabs" aria-label={t('Biblioteka', 'Library')}>
         <button
-          aria-pressed={!quiz && !reading}
+          aria-pressed={!collection && !quiz && !reading}
           onClick={() => {
+            browse(false)
             start(undefined)
             read(false)
           }}
@@ -74,8 +79,9 @@ export default function Library({ blocked, onComplete, continuePath }: ActivityP
           {t('Istorijos', 'Stories')}
         </button>
         <button
-          aria-pressed={!quiz && reading}
+          aria-pressed={!collection && !quiz && reading}
           onClick={() => {
+            browse(false)
             start(undefined)
             read(true)
           }}
@@ -84,16 +90,23 @@ export default function Library({ blocked, onComplete, continuePath }: ActivityP
           {t('Knyga', 'Book')}
         </button>
         <button
-          aria-pressed={!!quiz}
+          aria-pressed={!collection && !!quiz}
           onClick={() => {
+            browse(false)
             if (!quiz) begin()
           }}
         >
           <GraduationCap />
           {t('Viktorina', 'Quiz')}
         </button>
+        <button aria-pressed={collection} onClick={() => browse(true)}>
+          <LibraryBig />
+          {t('Kūriniai', 'Music')}
+        </button>
       </nav>
-      {!quiz && !reading ? (
+      {collection ? (
+        <Collection blocked={blocked} />
+      ) : !quiz && !reading ? (
         <Teller
           key={song.id + s.lang}
           {...{ song, blocked, completed, show, page, continuePath }}

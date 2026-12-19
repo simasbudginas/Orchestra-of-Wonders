@@ -59,7 +59,24 @@ export default function Quiz({
   const [press, play] = useState<number>()
   const release = useRef<number>(undefined)
   const closing = useRef(false)
-  const busy = blocked || !!answer
+  const [prepared, ready] = useState(false)
+  const busy = blocked || !!answer || (catchNote && !prepared)
+  useEffect(() => {
+    if (!catchNote) return
+    let current = true
+    setError(false)
+    void sound.prepare().then(
+      () => {
+        if (current) ready(true)
+      },
+      () => {
+        if (current) setError(true)
+      },
+    )
+    return () => {
+      current = false
+    }
+  }, [catchNote, sound, trying])
   const muted = s.mute || !s.volume
   const show = !!answer || hint
   const name = (p: number) => noteName(p, flats, s.lang)
@@ -197,6 +214,18 @@ export default function Quiz({
                 'Kuo aukščiau nata, tuo toliau į dešinę jos klavišas.',
                 'Higher notes are farther to the right.',
               )
+  if (catchNote && !prepared)
+    return (
+      <div className="ak-panel" role="status">
+        {error ? (
+          <button className="btn primary" onClick={() => retry((i) => i + 1)}>
+            {t('Bandyti dar kartą', 'Retry')}
+          </button>
+        ) : (
+          t('Ruošiame garsą…', 'Getting audio ready…')
+        )}
+      </div>
+    )
   return (
     <section className={'ak-quiz ' + (ear ? 'ak-ear' : read ? 'ak-read' : 'ak-catch')}>
       <div className="ak-panel ak-question">

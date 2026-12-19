@@ -5,7 +5,10 @@ import { Game, type GameState, type Panel } from './ui'
 import Karaoke from './Karaoke.tsx'
 import { Menu } from './Menu'
 import Start from './village/Start'
-import type { Entry } from './village/path'
+import { journey, route, type Entry } from './village/path'
+import { useTravel, type Destination } from './village/history'
+import Navigation from './village/Navigation'
+import { ReadyScene, SceneLoading, mapArt, sceneArt, preloadArt } from './village/readiness'
 import World from './village/World'
 import Profiles from './village/Profiles'
 import {
@@ -20,7 +23,7 @@ import {
 } from './village/players'
 import { Results, Selection, type SelectionState } from './Selection'
 import { Settings, Achievements, Help } from './Options'
-import { Profile, Catalog, Quiz } from './Learning'
+import { Profile, Catalog, Quiz, SoundLesson } from './Learning'
 import { defaultSettings, empty, read, save, record, scoreKey } from './save'
 import { audio, songs } from './music'
 import type { Result } from './rhythm'
@@ -36,29 +39,13 @@ const Composer = lazy(() => import('./composer/Composer'))
 const Cottage = lazy(() => import('./cottage/Cottage'))
 const Places = lazy(() => import('./places/Places'))
 const Academy = lazy(() => import('./academy/Academy'))
+const Conduct = lazy(() => import('./places/Conduct'))
+const Trail = lazy(() => import('./trail/Trail'))
 const Studio = lazy(() => import('./Studio'))
 const Concert = lazy(() => import('./Concert'))
 const RhythmGame = lazy(() => import('./RhythmGame'))
-type Screen =
-  | 'home'
-  | 'map'
-  | 'classic'
-  | 'family'
-  | 'composer'
-  | 'cottage'
-  | 'lake'
-  | 'library'
-  | 'workshop'
-  | 'studio'
-  | 'academy'
-  | 'karaoke'
-  | 'select'
-  | 'loading'
-  | 'error'
-  | 'concert'
-  | 'rhythm'
-  | 'results'
-
+type Screen = Destination | 'loading' | 'error' | 'concert' | 'rhythm' | 'results'
+const temporary = ['loading', 'error', 'concert', 'rhythm', 'results']
 function Stars() {
   return (
     <div className="stars" aria-hidden>
@@ -122,6 +109,34 @@ function App() {
     stars: starCount(p),
   }))
   const player = players.find((p) => p.id === active)!
+  const standalone = initialView !== 'home'
+  const inPerformance = temporary.includes(view)
+  const previous = useTravel(
+    {
+      view: inPerformance ? 'select' : (view as Destination),
+      entry,
+      category,
+      guided,
+      fromMap,
+      choice,
+      loadId,
+    },
+    (page) => {
+      show([])
+      setEntry(page.entry)
+      setOrigin(page.fromMap)
+      chooseCategory(page.category)
+      guide(page.guided)
+      select(page.choice)
+      loadPiece(page.loadId)
+      leave(page.view)
+    },
+    !standalone,
+  )
+  const dock = !standalone && view !== 'home' && view !== 'map'
+  const step = route.findIndex((item) => item.entry === entry)
+  const path = journey(player)
+  const place = (view in sceneArt ? view : undefined) as Place | undefined
   function reward(place: Award, key: string, stars = 3, ids = [active]) {
     const day = new Date()
     setRoster((old) => ({
@@ -150,6 +165,8 @@ function App() {
   }
   const ctx: GameState = {
     musician: active,
+    conduct: (id, family = false) => launch({ place: 'library', conduct: id, solo: !family }),
+    player,
     reward,
     s,
     p,
@@ -181,9 +198,22 @@ function App() {
   }, [view])
   useEffect(() => {
     function escape(e: KeyboardEvent) {
-      if (e.key === 'Escape' && panel === undefined) {
+      if (
+        e.key === 'Escape' &&
+        !e.defaultPrevented &&
+        panel === undefined &&
+        !document.querySelector('dialog[open]')
+      ) {
         if (view === 'map' && !document.querySelector('dialog[open]')) front()
-        if (view === 'classic' || view === 'select' || view === 'karaoke' || view === 'studio') home()
+        if (
+          view === 'trail' ||
+          view === 'conduct' ||
+          view === 'classic' ||
+          view === 'select' ||
+          view === 'karaoke' ||
+          view === 'studio'
+        )
+          home()
         if (view === 'results' || view === 'error' || view === 'loading') back()
       }
     }
@@ -205,13 +235,20 @@ function App() {
     setOrigin(false)
     setEntry(target)
     guide(guided)
-    visit(target.place)
+    if (target.conduct) leave('conduct')
+    else visit(target.place)
   }
   function showMap() {
+    show([])
+    guide(false)
+    setEntry(undefined)
     setOrigin(true)
     leave('map')
   }
   function front() {
+    show([])
+    guide(false)
+    setEntry(undefined)
     setOrigin(false)
     chooseCategory(-1)
     leave('home')
@@ -231,7 +268,7 @@ function App() {
       .unlock()
       .then(() => audio.chime())
       .catch(() => {})
-    select({ ...choice, rhythm })
+    select({ ...choice, rhythm, full: false })
     change('select')
   }
   async function start(training = false) {
@@ -242,6 +279,7 @@ function App() {
     try {
       await Promise.all([
         audio.prepare(song, setReady),
+        preloadArt(rhythm ? '/rhythm.webp' : '/worlds/' + song.id + '.webp'),
         rhythm ? import('./RhythmGame') : import('./Concert'),
       ])
       if (ticket === run.current) change(rhythm ? 'rhythm' : 'concert')
@@ -283,7 +321,8 @@ function App() {
           'app screen-' +
           view +
           (view === 'home' || view === 'map' || view === 'classic' ? ' home' : '') +
-          (s.reduced ? ' reduced' : '')
+          (s.reduced ? ' reduced' : '') +
+          (dock ? ' has-dock' : '')
         }
       >
         {view === 'home' && (
@@ -295,18 +334,20 @@ function App() {
             launch={launch}
             category={category}
             choose={chooseCategory}
-            blocked={!!panel}
+            blocked={!!panels.length}
           />
         )}
         {view === 'map' && (
-          <World
-            front={front}
-            key={active}
-            player={player}
-            visit={visit}
-            classic={() => change('classic')}
-            blocked={!!panels.length}
-          />
+          <ReadyScene exit={front} picture={mapArt()}>
+            <World
+              front={front}
+              key={active}
+              player={player}
+              visit={visit}
+              classic={() => change('classic')}
+              blocked={!!panels.length}
+            />
+          </ReadyScene>
         )}
         {view === 'classic' && s.effects && !s.reduced && <Stars />}
         {view === 'classic' && (
@@ -319,7 +360,14 @@ function App() {
           />
         )}
         {view === 'select' && (
-          <Selection overlay={!!panels.length} choice={choice} setChoice={select} home={home} start={start} />
+          <Selection
+            guided={guided}
+            overlay={!!panels.length}
+            choice={choice}
+            setChoice={select}
+            home={home}
+            start={start}
+          />
         )}
         {view === 'loading' && loading}
         {view === 'error' && (
@@ -344,77 +392,105 @@ function App() {
             </div>
           </div>
         )}
-        <Suspense fallback={loading}>
-          {view === 'composer' && (
-            <Composer
-              home={composerOnly ? undefined : home}
-              playerId={active}
-              loadId={loadId}
-              blocked={!!panels.length}
-              onSave={() => reward('composer', 'piece')}
-            />
-          )}
-          {view === 'family' && (
-            <Family
-              initialGame={entry?.game}
-              initialSolo={entry?.solo}
-              continuePath={guided ? home : undefined}
-              home={home}
-              playerId={active}
-              players={players}
-              blocked={!!panels.length}
-              onComplete={(ids, game) => reward('family', game, 3, ids)}
-            />
-          )}
-          {view === 'cottage' && (
-            <Cottage
-              key={active}
-              home={home}
-              player={player}
-              profiles={() => ctx.open('musicians')}
-              compose={(id) => visit('composer', id)}
-              listen={() => visit('lake')}
-              blocked={!!panels.length}
-            />
-          )}
-          {(view === 'workshop' || view === 'library' || view === 'lake') && (
-            <Places
-              continuePath={guided ? home : undefined}
-              home={home}
-              place={view}
-              blocked={!!panels.length}
-              onComplete={(task = 'visit') => reward(view, task)}
-            />
-          )}
-          {view === 'academy' && (
-            <Academy
-              lesson={entry?.lesson}
-              guided={guided}
-              home={academyOnly ? undefined : home}
-              blocked={!!panels.length}
-            />
-          )}
-          {view === 'studio' && <Studio home={home} />}
-          {view === 'karaoke' && <Karaoke home={karaokeOnly ? undefined : home} />}
-          {view === 'concert' && <Concert {...{ song, home, back }} overlay={!!panels.length} />}
-          {view === 'rhythm' && (
-            <RhythmGame
-              {...{ song, id, difficulty, practice }}
-              keys={s.keys[difficulty]}
-              lang={s.lang}
-              delay={s.delay}
-              reduced={s.reduced}
-              effects={s.effects}
-              onExit={back}
-              onEnd={complete}
-            />
-          )}
+        <Suspense fallback={<SceneLoading place={place} />}>
+          <ReadyScene
+            place={place}
+            picture={view === 'conduct' ? '/worlds/' + entry!.conduct + '.webp' : place && sceneArt[place]}
+          >
+            {view === 'conduct' && <Conduct id={entry!.conduct!} family={entry?.solo === false} />}
+            {view === 'trail' && (
+              <Trail room={() => launch({ place: 'cottage', discovery: 'trail:meadow' })} />
+            )}
+            {view === 'composer' && (
+              <Composer
+                home={composerOnly ? undefined : home}
+                playerId={active}
+                loadId={loadId}
+                blocked={!!panels.length}
+                onSave={() => reward('composer', 'piece')}
+              />
+            )}
+            {view === 'family' && (
+              <Family
+                dance={() => launch({ place: 'studio', solo: false })}
+                initialGame={entry?.game}
+                initialSolo={entry?.solo}
+                continuePath={guided ? home : undefined}
+                home={home}
+                playerId={active}
+                players={players}
+                blocked={!!panels.length}
+                onComplete={(ids, game) => reward('family', game, 3, ids)}
+              />
+            )}
+            {view === 'cottage' && (
+              <Cottage
+                discovery={entry?.discovery}
+                key={active}
+                home={home}
+                player={player}
+                profiles={() => ctx.open('musicians')}
+                compose={(id) => visit('composer', id)}
+                listen={() => visit('lake')}
+                blocked={!!panels.length}
+              />
+            )}
+            {(view === 'workshop' || view === 'library' || view === 'lake') && (
+              <Places
+                continuePath={guided ? home : undefined}
+                home={home}
+                place={view}
+                blocked={!!panels.length}
+                onComplete={(task = 'visit') => reward(view, task)}
+              />
+            )}
+            {view === 'academy' && (
+              <Academy
+                lesson={entry?.lesson}
+                guided={guided}
+                home={academyOnly ? undefined : home}
+                blocked={!!panels.length}
+              />
+            )}
+            {view === 'studio' && <Studio home={home} family={entry?.solo === false} />}
+            {view === 'karaoke' && <Karaoke home={karaokeOnly ? undefined : home} />}
+            {view === 'concert' && <Concert {...{ song, home, back }} overlay={!!panels.length} />}
+            {view === 'rhythm' && (
+              <RhythmGame
+                {...{ song, id, difficulty, practice }}
+                keys={s.keys[difficulty]}
+                lang={s.lang}
+                delay={s.delay}
+                reduced={s.reduced}
+                effects={s.effects}
+                onExit={back}
+                onEnd={complete}
+              />
+            )}
+          </ReadyScene>
         </Suspense>
+        {dock && (
+          <Navigation
+            home={front}
+            map={showMap}
+            back={inPerformance ? back : () => previous(home)}
+            next={
+              guided && step >= 0 && path.done[step]
+                ? () => (path.next < 0 ? front() : launch(path.current.entry, true))
+                : undefined
+            }
+          />
+        )}
         {view === 'results' && (
           <Results choice={choice} result={result} replay={() => start()} back={back} home={home} />
         )}
         {panel === 'musicians' && (
           <Profiles
+            roster={roster}
+            added={(player) => {
+              setRoster((old) => ({ ...old, players: [...old.players, player] }))
+              switchProfile(player.id)
+            }}
             anonymous={anonymous}
             players={players}
             active={active}
@@ -422,6 +498,7 @@ function App() {
             edit={editProfile}
           />
         )}
+        {(panel === 'guitar' || panel === 'voice') && <SoundLesson mode={panel} />}
         {panel === 'catalog' && <Catalog />}
         {panel === 'trophies' && <Achievements player={player} />}
         {panel === 'settings' && <Settings academy={view === 'academy' || composerOnly} />}

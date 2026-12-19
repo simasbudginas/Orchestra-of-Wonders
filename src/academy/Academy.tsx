@@ -1,3 +1,4 @@
+import { ReadyScene } from '../village/readiness'
 import { useEffect, useState } from 'react'
 import {
   ArrowLeft,
@@ -267,149 +268,158 @@ export default function Academy({
   const props = { sound, blocked: paused, onAttempt, onComplete, level }
   const nextLevel = level < levels.length - 1
   return (
-    <main className={'academy' + (hub ? ' ak-hub' : '')}>
-      <div
-        className="ak-scenery"
-        style={{ backgroundImage: 'url(' + asset('/worlds/' + world + '.webp') + ')' }}
-      />
-      <header className="ak-head">
-        <div className="row">
-          {hub && !home ? (
-            <IconButton title={t('English', 'Lietuvių')} onClick={() => set({ lang: s.lang ? 0 : 1 })}>
-              {s.lang ? 'LT' : 'EN'}
-            </IconButton>
-          ) : (
-            <IconButton
-              title={
-                hub || lesson !== -1
-                  ? t('Pagrindinis meniu', 'Main menu')
-                  : t('Grįžti į akademiją', 'Back to academy')
-              }
-              onClick={back}
-            >
-              {hub ? <Home /> : <ArrowLeft />}
-            </IconButton>
-          )}
-          {hub ? (
-            <button
-              aria-label={t('Pažanga', 'Progress') + ' ★ ' + total}
-              className="btn ak-progress"
-              onClick={() => go(6)}
-            >
-              <ChartNoAxesCombined />
-              <span>{t('Pažanga', 'Progress')}</span> <b>★ {total}</b>
-            </button>
-          ) : (
-            <strong className="ak-score">★ {total}</strong>
-          )}
-        </div>
-        <h1>{name}</h1>
-        <div className="row">
-          <IconButton className="ak-help" title={t('Pagalba', 'Help')} onClick={() => open('help')}>
-            <CircleHelp />
-          </IconButton>
-          <SoundButton />
-          <Fullscreen />
-          <SettingsButton />
-        </div>
-      </header>
-      {multi && result === undefined && (
-        <nav className="ak-levels" aria-label={t('Lygis', 'Level')}>
-          {levels.map((text, i) => (
-            <button
-              key={i}
-              title={text}
-              aria-label={t('Lygis ', 'Level ') + (i + 1) + ' · ' + text}
-              aria-pressed={level === i}
-              disabled={level === i}
-              onClick={() => go(mode, i)}
-            >
-              {i + 1}
-              {!!best(mode, i) && <b>★</b>}
-            </button>
-          ))}
-          <strong>{levels[level]}</strong>
-        </nav>
-      )}
-      {mode >= 0 && mode < 6 && (muted || failed) && (
-        <button
-          className="btn ak-audio"
-          onClick={() => {
-            set({ mute: false, volume: s.volume || 0.78 })
-            unlock()
-          }}
-        >
-          <Volume2 />
-          {muted ? t('Įjungti garsą', 'Turn on sound') : t('Bandyti įjungti garsą iš naujo', 'Retry audio')}
-        </button>
-      )}
-      <div className="ak-content" key={session}>
-        {hub && (
-          <div className="ak-grid">
-            {activities.map((item, i) => {
-              const count = Object.entries(book.stars)
-                .filter(([k]) => k.startsWith(i + '-'))
-                .reduce((a, [, v]) => a + v, 0)
-              return (
-                <button key={i} className={'ak-card lesson-' + i} onClick={() => go(i)}>
-                  <Badge i={i} />
-                  <span className="ak-rank">{i + 1}</span>
-                  {count > 0 && <span className="ak-earned">★ {count}</span>}
-                  <span className="ak-caption">
-                    <strong>{item[s.lang]}</strong>
-                    <span>{item[s.lang + 2]}</span>
-                  </span>
-                </button>
-              )
-            })}
-          </div>
-        )}
-        {progress && (
-          <Progress book={book} total={total} update={(v) => update((old) => ({ ...old, ...v }))} />
-        )}
-        {mode === 0 && <Garden {...props} stars={total} onNext={() => (guided ? home?.() : go(1))} />}
-        {result !== undefined ? (
-          <section className="ak-won ak-panel" role="status">
-            <div className="ak-medal">
-              <Badge i={mode} />
-            </div>
-            <Stars value={result} />
-            <h2>
-              {result > 1 ? t('Puikiai pavyko!', 'Well played!') : t('Pamoka baigta!', 'Lesson complete!')}
-            </h2>
-            <p>
-              {levels[level]} · {t('Geriausias rezultatas', 'Best score')} {best(mode, level)} / 3 ★
-            </p>
-            <div className="row-center">
-              <button className="btn" onClick={() => go(mode, level)}>
-                <RotateCcw />
-                {t('Dar kartą', 'Play again')}
-              </button>
-              <button
-                className="btn primary"
-                onClick={() => (guided && result ? home?.() : nextLevel ? go(mode, level + 1) : go(mode + 1))}
+    <ReadyScene picture={'/worlds/' + world + '.webp'} place="academy">
+      <main className={'academy' + (hub ? ' ak-hub' : '')}>
+        <div
+          className="ak-scenery"
+          style={{ backgroundImage: 'url(' + asset('/worlds/' + world + '.webp') + ')' }}
+        />
+        <header className="ak-head">
+          <div className="row">
+            {hub && !home ? (
+              <IconButton title={t('English', 'Lietuvių')} onClick={() => set({ lang: s.lang ? 0 : 1 })}>
+                {s.lang ? 'LT' : 'EN'}
+              </IconButton>
+            ) : (
+              <IconButton
+                title={
+                  hub || lesson !== -1
+                    ? t('Pagrindinis meniu', 'Main menu')
+                    : t('Grįžti į akademiją', 'Back to academy')
+                }
+                onClick={back}
               >
-                {guided && result
-                  ? t('Mano kelias', 'My journey')
-                  : nextLevel
-                    ? t('Kitas lygis', 'Next level')
-                    : activities[mode + 1][s.lang]}
-                <ChevronRight />
+                {hub ? <Home /> : <ArrowLeft />}
+              </IconButton>
+            )}
+            {hub ? (
+              <button
+                aria-label={t('Pažanga', 'Progress') + ' ★ ' + total}
+                className="btn ak-progress"
+                onClick={() => go(6)}
+              >
+                <ChartNoAxesCombined />
+                <span>{t('Pažanga', 'Progress')}</span> <b>★ {total}</b>
               </button>
-            </div>
-          </section>
-        ) : (
-          <>
-            {mode >= 1 && mode <= 3 && (
-              <Quiz {...props} mode={mode} results={mode === 1 ? book.ear : book.read} costume={book.dress} />
+            ) : (
+              <strong className="ak-score">★ {total}</strong>
             )}
-            {mode === 4 && <Memory {...props} />}
-            {mode === 5 && (
-              <Finale continuePath={guided ? home : undefined} {...props} best={(song) => best(5, song)} />
-            )}
-          </>
+          </div>
+          <h1>{name}</h1>
+          <div className="row">
+            <IconButton className="ak-help" title={t('Pagalba', 'Help')} onClick={() => open('help')}>
+              <CircleHelp />
+            </IconButton>
+            <SoundButton />
+            <Fullscreen />
+            <SettingsButton />
+          </div>
+        </header>
+        {multi && result === undefined && (
+          <nav className="ak-levels" aria-label={t('Lygis', 'Level')}>
+            {levels.map((text, i) => (
+              <button
+                key={i}
+                title={text}
+                aria-label={t('Lygis ', 'Level ') + (i + 1) + ' · ' + text}
+                aria-pressed={level === i}
+                disabled={level === i}
+                onClick={() => go(mode, i)}
+              >
+                {i + 1}
+                {!!best(mode, i) && <b>★</b>}
+              </button>
+            ))}
+            <strong>{levels[level]}</strong>
+          </nav>
         )}
-      </div>
-    </main>
+        {mode >= 0 && mode < 6 && (muted || failed) && (
+          <button
+            className="btn ak-audio"
+            onClick={() => {
+              set({ mute: false, volume: s.volume || 0.78 })
+              unlock()
+            }}
+          >
+            <Volume2 />
+            {muted ? t('Įjungti garsą', 'Turn on sound') : t('Bandyti įjungti garsą iš naujo', 'Retry audio')}
+          </button>
+        )}
+        <div className="ak-content" key={session}>
+          {hub && (
+            <div className="ak-grid">
+              {activities.map((item, i) => {
+                const count = Object.entries(book.stars)
+                  .filter(([k]) => k.startsWith(i + '-'))
+                  .reduce((a, [, v]) => a + v, 0)
+                return (
+                  <button key={i} className={'ak-card lesson-' + i} onClick={() => go(i)}>
+                    <Badge i={i} />
+                    <span className="ak-rank">{i + 1}</span>
+                    {count > 0 && <span className="ak-earned">★ {count}</span>}
+                    <span className="ak-caption">
+                      <strong>{item[s.lang]}</strong>
+                      <span>{item[s.lang + 2]}</span>
+                    </span>
+                  </button>
+                )
+              })}
+            </div>
+          )}
+          {progress && (
+            <Progress book={book} total={total} update={(v) => update((old) => ({ ...old, ...v }))} />
+          )}
+          {mode === 0 && <Garden {...props} stars={total} onNext={() => (guided ? home?.() : go(1))} />}
+          {result !== undefined ? (
+            <section className="ak-won ak-panel" role="status">
+              <div className="ak-medal">
+                <Badge i={mode} />
+              </div>
+              <Stars value={result} />
+              <h2>
+                {result > 1 ? t('Puikiai pavyko!', 'Well played!') : t('Pamoka baigta!', 'Lesson complete!')}
+              </h2>
+              <p>
+                {levels[level]} · {t('Geriausias rezultatas', 'Best score')} {best(mode, level)} / 3 ★
+              </p>
+              <div className="row-center">
+                <button className="btn" onClick={() => go(mode, level)}>
+                  <RotateCcw />
+                  {t('Dar kartą', 'Play again')}
+                </button>
+                <button
+                  className="btn primary"
+                  onClick={() =>
+                    guided && result ? home?.() : nextLevel ? go(mode, level + 1) : go(mode + 1)
+                  }
+                >
+                  {guided && result
+                    ? t('Mano kelias', 'My journey')
+                    : nextLevel
+                      ? t('Kitas lygis', 'Next level')
+                      : activities[mode + 1][s.lang]}
+                  <ChevronRight />
+                </button>
+              </div>
+            </section>
+          ) : (
+            <>
+              {mode >= 1 && mode <= 3 && (
+                <Quiz
+                  {...props}
+                  mode={mode}
+                  results={mode === 1 ? book.ear : book.read}
+                  costume={book.dress}
+                />
+              )}
+              {mode === 4 && <Memory {...props} />}
+              {mode === 5 && (
+                <Finale continuePath={guided ? home : undefined} {...props} best={(song) => best(5, song)} />
+              )}
+            </>
+          )}
+        </div>
+      </main>
+    </ReadyScene>
   )
 }

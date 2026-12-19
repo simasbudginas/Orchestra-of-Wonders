@@ -1,5 +1,6 @@
 import { useId } from 'react'
 import { stock, type Item } from './decor'
+import type { SoloInstrument } from './house'
 
 // Shared pigments keep the storybook illustrations consistent at room and shelf sizes.
 const pigments = {
@@ -56,7 +57,81 @@ function Eyes({ x, y, d, r }: { x: number; y: number; d: number; r: number }) {
   )
 }
 
-function Musician({ id, avatar, paint }: { id: Item; avatar: number; paint: Paint }) {
+type Actor = { id: Item; avatar: number; solo?: SoloInstrument; pitch?: number }
+
+function Solo({
+  solo,
+  pitch,
+  paint,
+  fur,
+  coat,
+}: Pick<Actor, 'solo' | 'pitch'> & { paint: Paint; fur: string; coat: string }) {
+  const pitchX = Math.max(-31, Math.min(42, ((pitch ?? 64) - 65) * 3.2))
+  const gold = paint('gold')
+  const paw = (x: number, y: number, shoulder: number) => (
+    <g>
+      <path
+        d={'M' + shoulder + ' 135 Q' + shoulder * 1.6 + ' 148 ' + x + ' ' + y}
+        stroke={coat}
+        strokeWidth="17"
+        fill="none"
+        strokeLinecap="round"
+      />
+      <ellipse cx={x} cy={y} rx="11" ry="9" fill={fur} />
+      <path d={'M' + (x - 3) + ' ' + (y + 4) + 'v4m6 -4v4'} strokeWidth="1" fill="none" />
+    </g>
+  )
+  if (solo === 'violin')
+    return (
+      <g>
+        <g transform="translate(15 140) rotate(72) scale(.43) translate(-90 -135)">
+          <Instrument paint={paint} id="violin" mounted />
+        </g>
+        {paw(40 + pitchX / 5, 151, 22)}
+        <g className="home-bow">
+          <path d="M-23 181L19 74" stroke="#512323" strokeWidth="5" />
+          <path d="M-20 181L22 74" stroke="#fff1ba" strokeWidth="2" />
+          <path d="M-20 175L-14 160" stroke="#191332" strokeWidth="7" />
+          {paw(-15, 161, -24)}
+        </g>
+      </g>
+    )
+  if (solo === 'harp')
+    return (
+      <g>
+        <g transform="translate(9 103) scale(.51)">
+          <Instrument paint={paint} id="harp" />
+        </g>
+        {paw(33 + pitchX / 4, 164, 25)}
+        {paw(27 + pitchX / 4, 142, -23)}
+      </g>
+    )
+  return (
+    <g>
+      <rect x="-78" y="156" width="156" height="27" rx="4" fill={paint('ebon')} stroke={gold} />
+      {sides.map((side) => (
+        <g key={side} transform={'translate(' + 63 * side + ' 183)'}>
+          <path d="M-9 0 H9 L5 32 H-5Z" fill={paint('ebon')} />
+          <rect x="-7" y="30" width="14" height="5" rx="2" fill={gold} />
+        </g>
+      ))}
+      <rect x="-71" y="160" width="142" height="17" fill={cream} strokeWidth="1" />
+      {Array.from({ length: 19 }, (_, i) => (
+        <g key={i} transform={'translate(' + (i * 7 - 63) + ' 160)'}>
+          <path d="M0 0V17" strokeWidth=".6" />
+          {![2, 6].includes(i % 7) && <path d="M0 0V10" stroke={ink} strokeWidth="4" />}
+        </g>
+      ))}
+      {pitch !== undefined && (
+        <rect x={pitchX - 4} y="160" width="8" height="16" stroke="none" fill="#ffb02c" />
+      )}
+      {paw(Math.min(-10, pitchX - 10), pitchX < 0 ? 162 : 156, -23)}
+      {paw(Math.max(11, pitchX + 7), pitchX > 0 ? 162 : 156, 23)}
+    </g>
+  )
+}
+
+function Musician({ id, avatar, paint, solo, pitch }: Actor & { paint: Paint }) {
   const coat = paint(id === 'velvet' ? 'spruce' : id === 'rose' ? 'silk' : id === 'sky' ? 'dusk' : 'wine')
   const fur = paint((['amber', 'cream', 'honey', 'cloud', 'honey'] as const)[avatar] || 'amber')
   const gold = paint('gold')
@@ -71,8 +146,12 @@ function Musician({ id, avatar, paint }: { id: Item; avatar: number; paint: Pain
             <path d="M14 171V211H37L30 170Z" fill={fur} />
             <path d="M11 202Q24 205 35 199 58 207 48 218H11Z" fill={coat} />
             <path d="M11 217H49" stroke={sun} strokeWidth="3" />
-            <path d="M20 124Q48 128 55 154L43 168Q26 162 12 140Z" fill={coat} />
-            <circle cx="49" cy="158" r="13" fill={fur} />
+            {!solo && (
+              <>
+                <path d="M20 124Q48 128 55 154L43 168Q26 162 12 140Z" fill={coat} />
+                <circle cx="49" cy="158" r="13" fill={fur} />
+              </>
+            )}
           </g>
         ))}
         <path d="M-23 119Q-21 152-42 186Q0 198 42 186Q21 152 23 119Z" fill={coat} />
@@ -97,85 +176,88 @@ function Musician({ id, avatar, paint }: { id: Item; avatar: number; paint: Pain
         {id === 'sky' &&
           [-24, -10, 11, 24].map((x, i) => <Star key={x} x={x} y={i % 2 ? 175 : 181} r={0.43} />)}
         <Bow x={0} y={132} k={0.65} paint={paint} />
-        {sides.map((side) => (
-          <g key={side} transform={'scale(' + side + ' 1)'}>
-            {avatar === 0 ? (
-              <>
-                <path fill={fur} d="M22 62Q37 31 63 20L59 79Z" />
-                <path fill="#fa9478" d="M31 57 56 33 51 74Z" />
-              </>
-            ) : rabbit ? (
-              <>
-                <path fill={fur} d="M8 52C-4 1 36-19 42 29L39 66Z" />
-                <path fill="#fcb0a0" d="M19 54C12 15 34 3 32 39L32 51Z" stroke="none" />
-              </>
-            ) : !owl ? (
-              <>
-                <circle cx="46" cy="52" r={mouse ? 29 : 22} fill={fur} />
-                <circle
-                  cx="46"
-                  cy="52"
-                  r={mouse ? 19 : 13}
-                  fill={mouse ? '#ff9792' : '#aa5743'}
-                  stroke="none"
-                />
-              </>
-            ) : null}
-          </g>
-        ))}
-        <path
-          d={
-            owl
-              ? 'M-54 30Q-25 52 0 39Q25 52 54 30L54 77Q60 128 0 127Q-60 128-54 77Z'
-              : 'M-55 82C-55 24 55 24 55 82Q67 125 0 128Q-67 125-55 82Z'
-          }
-          fill={fur}
-        />
-        {avatar === 0 ? (
+        <g className={solo ? 'home-head' : undefined}>
+          {sides.map((side) => (
+            <g key={side} transform={'scale(' + side + ' 1)'}>
+              {avatar === 0 ? (
+                <>
+                  <path fill={fur} d="M22 62Q37 31 63 20L59 79Z" />
+                  <path fill="#fa9478" d="M31 57 56 33 51 74Z" />
+                </>
+              ) : rabbit ? (
+                <>
+                  <path fill={fur} d="M8 52C-4 1 36-19 42 29L39 66Z" />
+                  <path fill="#fcb0a0" d="M19 54C12 15 34 3 32 39L32 51Z" stroke="none" />
+                </>
+              ) : !owl ? (
+                <>
+                  <circle cx="46" cy="52" r={mouse ? 29 : 22} fill={fur} />
+                  <circle
+                    cx="46"
+                    cy="52"
+                    r={mouse ? 19 : 13}
+                    fill={mouse ? '#ff9792' : '#aa5743'}
+                    stroke="none"
+                  />
+                </>
+              ) : null}
+            </g>
+          ))}
           <path
-            d="M0 94Q35 72 64 79L54 89L64 94Q49 120 0 126Q-49 120-64 94L-54 89L-64 79Q-35 72 0 94Z"
-            fill={cream}
-            stroke="none"
+            d={
+              owl
+                ? 'M-54 30Q-25 52 0 39Q25 52 54 30L54 77Q60 128 0 127Q-60 128-54 77Z'
+                : 'M-55 82C-55 24 55 24 55 82Q67 125 0 128Q-67 125-55 82Z'
+            }
+            fill={fur}
           />
-        ) : owl ? (
-          <>
-            {sides.map((side) => (
-              <circle key={side} fill={cream} cx={side * 25} cy="84" r="25" stroke={gold} strokeWidth="4" />
-            ))}
-          </>
-        ) : (
-          <ellipse cy="102" rx="26" ry="17" fill="#fff0d4" stroke="none" />
-        )}
-        <Eyes x={0} y={84} d={23} r={owl ? 12 : 7.8} />
-        {owl ? (
-          <path fill={gold} d="M-8 100 0 113 8 100 0 96Z" />
-        ) : (
-          <>
-            <path d="M-11 105Q-6 114 0 107Q6 114 11 105M0 106V101" fill="none" />
-            <path fill={mouse || rabbit ? '#e57c81' : ink} d="M-8 97Q0 91 8 97Q5 104 0 104Q-5 104-8 97Z" />
-          </>
-        )}
-        {id === 'rose' ? (
-          <g transform="translate(-36 46)rotate(-30)">
-            <Bow x={0} y={0} k={1} paint={paint} />
-          </g>
-        ) : id === 'sky' ? (
-          <g transform="translate(9 5)rotate(10)">
-            <path d="M-46 51Q-9 17-11-3Q21 4 35 51Z" fill={coat} />
-            <ellipse cx="-5" cy="51" rx="54" ry="6" fill={gold} />
-            <Star x={1} y={31} r={1.2} />
-          </g>
-        ) : id === 'crown' ? (
-          <g fill={gold}>
-            <path d="M-29 49-36 15-15 28 0 4 15 28 36 15 29 49Q0 42-29 49Z" />
-            <path fill={paint('silk')} d="M0 21 9 31 0 41-9 31Z" />
-          </g>
-        ) : (
-          <>
-            <path d="M-26 48Q-12 17 26 31L40 46Q13 42-26 48Z" fill={coat} />
-            <path d="M-35 48Q-13 39 35 45" stroke={gold} fill="none" strokeWidth="5" />
-          </>
-        )}
+          {avatar === 0 ? (
+            <path
+              d="M0 94Q35 72 64 79L54 89L64 94Q49 120 0 126Q-49 120-64 94L-54 89L-64 79Q-35 72 0 94Z"
+              fill={cream}
+              stroke="none"
+            />
+          ) : owl ? (
+            <>
+              {sides.map((side) => (
+                <circle key={side} fill={cream} cx={side * 25} cy="84" r="25" stroke={gold} strokeWidth="4" />
+              ))}
+            </>
+          ) : (
+            <ellipse cy="102" rx="26" ry="17" fill="#fff0d4" stroke="none" />
+          )}
+          <Eyes x={0} y={84} d={23} r={owl ? 12 : 7.8} />
+          {owl ? (
+            <path fill={gold} d="M-8 100 0 113 8 100 0 96Z" />
+          ) : (
+            <>
+              <path d="M-11 105Q-6 114 0 107Q6 114 11 105M0 106V101" fill="none" />
+              <path fill={mouse || rabbit ? '#e57c81' : ink} d="M-8 97Q0 91 8 97Q5 104 0 104Q-5 104-8 97Z" />
+            </>
+          )}
+          {id === 'rose' ? (
+            <g transform="translate(-36 46)rotate(-30)">
+              <Bow x={0} y={0} k={1} paint={paint} />
+            </g>
+          ) : id === 'sky' ? (
+            <g transform="translate(9 5)rotate(10)">
+              <path d="M-46 51Q-9 17-11-3Q21 4 35 51Z" fill={coat} />
+              <ellipse cx="-5" cy="51" rx="54" ry="6" fill={gold} />
+              <Star x={1} y={31} r={1.2} />
+            </g>
+          ) : id === 'crown' ? (
+            <g fill={gold}>
+              <path d="M-29 49-36 15-15 28 0 4 15 28 36 15 29 49Q0 42-29 49Z" />
+              <path fill={paint('silk')} d="M0 21 9 31 0 41-9 31Z" />
+            </g>
+          ) : (
+            <>
+              <path d="M-26 48Q-12 17 26 31L40 46Q13 42-26 48Z" fill={coat} />
+              <path d="M-35 48Q-13 39 35 45" stroke={gold} fill="none" strokeWidth="5" />
+            </>
+          )}
+        </g>
+        {solo && <Solo {...{ solo, pitch, paint, fur, coat }} />}
       </g>
     </g>
   )
@@ -365,7 +447,7 @@ function Furniture({ id, paint }: { id: Item; paint: Paint }) {
   }
 }
 
-function Instrument({ id, paint }: { id: Item; paint: Paint }) {
+function Instrument({ id, paint, mounted }: { id: Item; paint: Paint; mounted?: boolean }) {
   const gold = paint('gold'),
     wood = paint('cherry'),
     ebony = paint('ebon')
@@ -453,8 +535,12 @@ function Instrument({ id, paint }: { id: Item; paint: Paint }) {
               <path d="M2 32V215M5 32V215" stroke={sun} strokeWidth="1.3" />
             </g>
           ))}
-          <path d="M137 38 151 246M137 38Q137 139 143 244" fill="none" stroke={cream} strokeWidth="4" />
-          <path d="M137 38 151 246" fill="none" stroke={ink} strokeWidth="3" />
+          {!mounted && (
+            <>
+              <path d="M137 38 151 246M137 38Q137 139 143 244" fill="none" stroke={cream} strokeWidth="4" />
+              <path d="M137 38 151 246" fill="none" stroke={ink} strokeWidth="3" />
+            </>
+          )}
         </g>
       )
     default:
@@ -695,10 +781,10 @@ function Ornament({ id, paint }: { id: Item; paint: Paint }) {
   }
 }
 
-export default function Craft({ id, avatar }: { id: Item; avatar: number }) {
+export default function Craft({ id, avatar, solo, pitch }: Actor) {
   const code = useId()
   const paint: Paint = (tone) => 'url(#' + code + tone + ')'
-  const props = { id, paint, avatar }
+  const props = { id, paint, avatar, solo, pitch }
   const group = stock[id].group
   return (
     <svg

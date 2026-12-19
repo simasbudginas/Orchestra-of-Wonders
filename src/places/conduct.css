@@ -1,0 +1,119 @@
+.conduct9 {
+  display: grid;
+  place-items: center;
+  min-height: var(--play-height);
+  background: center/cover;
+  padding: 12px;
+}
+.conduct9 section {
+  width: min(97%, 520px);
+  display: grid;
+  gap: clamp(7px, 1.3vh, 16px);
+  text-align: center;
+  text-wrap: balance;
+  padding: clamp(12px, 2vw, 24px);
+  background: var(--sheet);
+  border-radius: 26px;
+  border: 2px solid #ffc67a;
+  box-shadow: var(--lift);
+}
+.conduct9 header,
+.baton-options,
+.baton-count,
+.baton-motion {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.conduct9 header {
+  justify-content: space-between;
+}
+.conduct9 h1 {
+  color: #ffe8b6;
+}
+.baton-options button,
+.conduct9 select,
+.baton-motion {
+  min-height: 44px;
+  background: #120d3055;
+  border: 1px solid var(--edge);
+  border-radius: 16px;
+  flex: 1;
+  align-content: center;
+  padding: 5px;
+  font-weight: 900;
+  font-size: 15px;
+}
+.baton-options button {
+  display: grid;
+  justify-items: center;
+  align-items: center;
+}
+.conduct9 [aria-pressed='true'] {
+  color: var(--gold);
+  background: #56366b;
+  border-color: #ffc37e;
+}
+.conduct9 select {
+  background: #261c4b;
+  text-align: center;
+}
+.baton-options img {
+  width: 52px;
+  height: 48px;
+  object-fit: contain;
+}
+.baton-count i {
+  display: grid;
+  place-items: center;
+  flex: 1;
+  max-width: 40px;
+  aspect-ratio: 1;
+  border: 1px solid var(--edge);
+  border-radius: 50%;
+  font-weight: 900;
+}
+.baton-count .lit {
+  background: #366277;
+}
+.baton-count .now {
+  box-shadow: 0 0 15px #ffd871;
+  background: var(--gold);
+  color: #44193c;
+}
+.conduct9 .cue9 {
+  font-size: 23px;
+  justify-content: center;
+  min-height: 67px;
+}
+.baton-motion {
+  font-size: 14px;
+}
+@media (max-width: 400px) {
+  .baton-options button {
+    font-size: 13px;
+  }
+  .conduct9 section {
+    width: 100%;
+    padding: 10px;
+    font-size: 15px;
+  }
+  .conduct9 {
+    padding: 7px;
+  }
+}
+@media (orientation: landscape) and (max-height: 520px) {
+  .conduct9 section {
+    width: min(100%, 850px);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    font-size: 14px;
+    align-items: center;
+  }
+  .baton-options img {
+    height: 30px;
+  }
+  .conduct9 .cue9 {
+    min-height: 44px;
+  }
+}

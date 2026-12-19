@@ -34,6 +34,7 @@ import './family.css'
 
 type Profile = Omit<Player, 'level'>
 type Props = {
+  dance: () => void
   initialGame?: GameId
   initialSolo?: boolean
   continuePath?: () => void
@@ -52,7 +53,10 @@ const catalog = {
   },
   rhythm: {
     title: ['Ritmo mūšis', 'Rhythm battle'],
-    intro: ['Atkartok ritmą, pakeisk jį ir perduok kitam.', 'Copy, remix and pass the beat.'],
+    intro: [
+      'Perduok ritmą kitam arba plokite paeiliui.',
+      'Copy, remix and pass the beat or take turns clapping.',
+    ],
     icon: Drum,
     art: 'rabbit',
   },
@@ -95,9 +99,9 @@ const catalog = {
 }
 const emptySeat = (i: number): Player => ({ id: '', name: '', avatar: i, level: 0 })
 function artStyle(art: number | string) {
-  if (typeof art === 'string') return { backgroundImage: 'url(' + asset('/' + art + '.webp') + ')' }
+  if (typeof art === 'string') return { backgroundImage: 'url(' + asset('/quick/' + art + '.webp') + ')' }
   return {
-    backgroundImage: 'url(' + asset('/academy/cards.webp') + ')',
+    backgroundImage: 'url(' + asset('/quick/cards.webp') + ')',
     backgroundSize: '306% 204%',
     backgroundPosition: [1, 50, 99][art % 3] + '% ' + (art < 3 ? 1 : 99) + '%',
   }
@@ -118,14 +122,15 @@ function gameInfo(id: GameId, solo: boolean) {
       ...info,
       title: ['Ritmo aidas', 'Rhythm echo'],
       intro: [
-        'Įsiklausyk ir atkartok ritmą. Gali groti būgnais, trikampiu ar net arfa!',
-        'Listen and echo the beat. Try drums, a triangle or even a harp!',
+        'Išgirsk ir atkartok ritmą. Gali groti arba ploti.',
+        'Echo the beat on instruments or clap along.',
       ],
     }
   if (id === 'melody') return { ...info, title: ['Melodijų aidas', 'Melody echo'] }
   return info
 }
 function Gallery({
+  dance,
   playerId,
   solo,
   changeMode,
@@ -134,9 +139,10 @@ function Gallery({
   playerId: string
   solo: boolean
   changeMode: (solo: boolean) => void
+  dance: () => void
   choose: (game: GameId) => void
 }) {
-  const { s, t } = useGame()
+  const { s, t, conduct } = useGame()
   function section(ids: GameId[], label: string) {
     return (
       <section className="fm-shelf">
@@ -179,11 +185,28 @@ function Gallery({
           {t('Su šeima', 'Together')}
         </button>
       </div>
+      {!solo && (
+        <p className="family-how">
+          <Users size={18} />
+          {t(
+            '2–4 žaidėjai · vienas įrenginys · mikrofono nereikia',
+            '2–4 players · one device · no microphone needed',
+          )}
+        </p>
+      )}
       {solo ? (
         section(soloGames, t('Ką žaisi?', 'Pick a game'))
       ) : (
         <>
           {section(together, t('Kuriame kartu', 'Make music together'))}
+          <div className="fm-ensemble">
+            <button onClick={() => conduct('joy', true)}>
+              {t('Šeimos ansamblis · plok ir niūniuok', 'Ensemble · clap and hum')}
+            </button>
+            <button onClick={dance}>
+              {t('Šokite kartu · reikės vietos', 'Dance together · clear some space')}
+            </button>
+          </div>
           {section(turns, t('Žaidžiame paeiliui', 'Take turns'))}
         </>
       )}
@@ -356,6 +379,7 @@ function Round({ game, ...props }: RoundProps & { game: GameId }) {
 }
 
 export default function Family({
+  dance,
   home,
   blocked,
   players: profiles,
@@ -507,7 +531,7 @@ export default function Family({
       )}
       <div className="fm-content">
         {gallery ? (
-          <Gallery {...{ playerId, solo, changeMode, choose }} />
+          <Gallery {...{ dance, playerId, solo, changeMode, choose }} />
         ) : !playing ? (
           <Setup
             {...{

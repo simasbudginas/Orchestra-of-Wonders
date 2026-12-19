@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Speech, Square } from 'lucide-react'
 import { asset } from '../assets'
 import { useGame } from '../ui'
+import Avatar from './Avatar'
 import prompts from '../content/prompts.json'
 
 export default function Guide({
@@ -65,8 +66,19 @@ export default function Guide({
         onClick={toggle}
         title={prompts[voice][s.lang]}
       >
-        {playing ? <Square fill="currentColor" /> : <Speech />}
-        {playing ? t('Stabdyti', 'Stop') : t('Paaiškink', 'Explain')}
+        {playing ? (
+          <Square fill="currentColor" />
+        ) : voice === 'profile' ? (
+          <Speech />
+        ) : (
+          <span className="maestra">
+            <Avatar avatar={0} />
+          </span>
+        )}
+        <span className="maestra-label">
+          {voice !== 'profile' && <small>{t('Dirigentė Rūta', 'Maestra Rūta')}</small>}
+          {playing ? t('Stabdyti', 'Stop') : t('Paaiškink', 'Explain')}
+        </span>
       </button>
       {error && <small role="alert">{t('Garso paleisti nepavyko.', 'Audio could not start.')}</small>}
     </>

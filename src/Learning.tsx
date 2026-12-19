@@ -1,10 +1,24 @@
 import { asset } from './assets.ts'
 import { lazy, Suspense, useState, useRef, useEffect } from 'react'
-import { Check, ChevronRight, Ear, Gauge, Music, Play, RotateCcw, Square, Volume2 } from 'lucide-react'
+import {
+  Check,
+  ChevronRight,
+  Ear,
+  Gauge,
+  Guitar,
+  MicVocal,
+  Music,
+  Play,
+  RotateCcw,
+  Square,
+  Volume2,
+} from 'lucide-react'
 import { audio } from './music'
 import { families, instruments, narrate, replaySentence, setVoiceSpeed, stopVoice } from './instruments'
 import { narrationLines } from './content/sentences'
 import { Modal, Tabs, useGame } from './ui'
+import { soundLessons } from './content/soundLessons'
+export { SoundLesson } from './SoundLesson'
 const Viewer = lazy(() => import('./Viewer'))
 
 function Thumb({ id }: { id: number }) {
@@ -19,11 +33,27 @@ export function Catalog() {
   return (
     <Modal title={t('Instrumentai', 'Instruments')} wide>
       <div className="library">
-        <button className="btn primary" onClick={() => open('quiz')}>
+        <button
+          className="btn primary"
+          onClick={() => {
+            void audio.unlock().catch(() => {})
+            open('quiz')
+          }}
+        >
           <Ear />
           {t('Klausos iššūkis', 'Listening challenge')}
           <ChevronRight />
         </button>
+        <div className="try-lessons">
+          <button className="btn" onClick={() => open('guitar')}>
+            <Guitar />
+            {soundLessons.guitar.title[l]}
+          </button>
+          <button className="btn" onClick={() => open('voice')}>
+            <MicVocal />
+            {soundLessons.voice.title[l]}
+          </button>
+        </div>
         {families.map((name, i) => (
           <section key={i}>
             <h3>{name[l]}</h3>
@@ -31,7 +61,13 @@ export function Catalog() {
               {instruments
                 .filter((x) => x.family === i)
                 .map((x) => (
-                  <button key={x.id} onClick={() => open(x.id)}>
+                  <button
+                    key={x.id}
+                    onClick={() => {
+                      void audio.unlock().catch(() => {})
+                      open(x.id)
+                    }}
+                  >
                     <Thumb id={x.id} />
                     {x.name[l]}
                   </button>
@@ -49,7 +85,7 @@ export function Profile({ id }: { id: number }) {
   const item = instruments[id]
   const lines = narrationLines(item, s.lang)
   const [sentence, setSentence] = useState(0)
-  const [phase, setPhase] = useState<'voice' | 'solo' | 'off' | 'error'>('off')
+  const [phase, setPhase] = useState<'voice' | 'preparing' | 'solo' | 'off' | 'error'>('off')
   const seq = useRef(0)
   function stop() {
     ++seq.current
@@ -59,6 +95,11 @@ export function Profile({ id }: { id: number }) {
   async function play(voice: boolean) {
     stop()
     const ticket = seq.current
+    // Decode the sample during narration, before handing over to the instrument.
+    const ready = audio.primeLesson(id).then(
+      () => true,
+      () => false,
+    )
     try {
       if (voice && s.voice && !s.mute) {
         setPhase('voice')
@@ -70,6 +111,10 @@ export function Profile({ id }: { id: number }) {
         })
       }
       if (ticket !== seq.current) return
+      setPhase('preparing')
+      const available = await ready
+      if (ticket !== seq.current) return
+      if (!available) return setPhase('error')
       setPhase('solo')
       await audio.soloDemo(id)
       if (ticket === seq.current) setPhase('off')
@@ -80,7 +125,17 @@ export function Profile({ id }: { id: number }) {
   useEffect(() => {
     if (!p.heard.includes(id)) update({ heard: [...p.heard, id] })
     void play(true)
-    return stop
+    const hide = () => {
+      if (document.hidden) {
+        stop()
+        setPhase('off')
+      }
+    }
+    document.addEventListener('visibilitychange', hide)
+    return () => {
+      document.removeEventListener('visibilitychange', hide)
+      stop()
+    }
   }, [id, s.lang])
   return (
     <Modal title={item.name[s.lang]} wide>
@@ -125,7 +180,7 @@ export function Profile({ id }: { id: number }) {
             </button>
           </div>
           <div className="row">
-            {phase === 'voice' || phase === 'solo' ? (
+            {phase === 'voice' || phase === 'solo' || phase === 'preparing' ? (
               <button
                 className="btn"
                 onClick={() => {
@@ -147,6 +202,17 @@ export function Profile({ id }: { id: number }) {
               {phase === 'voice' ? t('Pereiti prie solo', 'Skip to solo') : t('Groti solo', 'Play solo')}
             </button>
           </div>
+          {phase === 'preparing' && (
+            <small role="status">{t('Ruošiame garsą…', 'Getting the sound ready…')}</small>
+          )}
+          {id === 15 && (
+            <small>
+              {t(
+                'Šis pavyzdys sukurtas iš trombono įrašų ir tik primena eufoniją.',
+                'This example approximates the euphonium with processed trombone recordings.',
+              )}
+            </small>
+          )}
           {phase === 'error' && (
             <small role="alert">
               {t('Garso įkelti nepavyko. Bandyk dar kartą.', 'Could not load audio. Please try again.')}
@@ -170,10 +236,13 @@ function mixed(list: number[]) {
   }
   return copy
 }
-const low = [2, 3, 8, 10, 13, 15, 16]
+// Keep the modeled euphonium available in the catalog, but use actual
+// recordings in recognition questions and as distractors.
+const recorded = instruments.map((i) => i.id).filter((id) => id !== 15)
+const low = [2, 3, 8, 10, 13, 16]
 const high = [0, 5, 6, 9, 22, 26]
 function question(mode: number, previous?: number) {
-  const pool = mode === 2 ? [...low, ...high] : instruments.map((i) => i.id)
+  const pool = mode === 2 ? [...low, ...high] : recorded
   const id = sample(pool.filter((i) => i !== previous))
   const correct = mode === 0 ? id : mode === 1 ? instruments[id].family : +high.includes(id)
   const choices =
@@ -190,19 +259,44 @@ export function Quiz() {
   const [mode, choose] = useState(0)
   const [round, change] = useState(() => question(0))
   const [guess, answer] = useState<number>()
-  const [failed, error] = useState(false)
+  const [sound, setSound] = useState<'loading' | 'ready' | 'error' | 'stopped'>('loading')
+  const seq = useRef(0)
+  const replay = useRef<HTMLButtonElement>(null)
   const { id, choices, correct } = round
   const won = correct === guess
   const part = instruments[id]
-  function listen() {
-    error(false)
-    audio.soloDemo(id).catch(() => error(true))
+  async function listen() {
+    const ticket = ++seq.current
+    audio.stopDemo()
+    setSound('loading')
+    try {
+      await audio.primeLesson(id)
+      if (ticket !== seq.current) return
+      setSound('ready')
+      await audio.soloDemo(id)
+    } catch {
+      if (ticket === seq.current) setSound('error')
+    }
   }
   useEffect(() => {
-    listen()
-    return () => audio.stopDemo()
+    if (s.mute || !s.volume) setSound('stopped')
+    else void listen()
+    const hide = () => {
+      if (document.hidden) {
+        seq.current++
+        audio.stopDemo()
+        setSound('stopped')
+      }
+    }
+    document.addEventListener('visibilitychange', hide)
+    return () => {
+      document.removeEventListener('visibilitychange', hide)
+      seq.current++
+      audio.stopDemo()
+    }
   }, [round])
   function next(m: number) {
+    setSound('loading')
     choose(m)
     answer(undefined)
     change(question(m, id))
@@ -226,24 +320,28 @@ export function Quiz() {
           }
         </h3>
         <button
+          ref={replay}
           className="btn"
+          aria-busy={sound === 'loading'}
           onClick={() => {
             if (s.mute || s.volume === 0) set({ mute: false, volume: s.volume || 0.7 })
             listen()
           }}
         >
           <RotateCcw />
-          {failed
-            ? t('Bandyti dar kartą', 'Try again')
-            : s.mute || !s.volume
-              ? t('Įjungti garsą', 'Enable sound')
-              : t('Klausytis dar kartą', 'Listen again')}
+          {sound === 'loading'
+            ? t('Ruošiame garsą…', 'Getting the sound ready…')
+            : sound === 'error'
+              ? t('Bandyti dar kartą', 'Try again')
+              : s.mute || !s.volume
+                ? t('Įjungti garsą', 'Enable sound')
+                : t('Klausytis dar kartą', 'Listen again')}
         </button>
         <div className="answers">
           {choices.map((i) => (
             <button
               key={i}
-              disabled={won}
+              disabled={won || sound !== 'ready'}
               className={'btn ' + (i === guess ? (won ? 'right' : 'wrong') : '')}
               onClick={() => {
                 answer(i)
@@ -277,11 +375,19 @@ export function Quiz() {
                 {part.name[s.lang]} · {families[part.family][s.lang]}
               </h3>
               <p>{part.intro[s.lang].split(/[.!?] /)[1]}.</p>
-              <button className="btn primary" onClick={() => next(mode)}>
+              <button
+                className="btn primary"
+                onClick={() => {
+                  replay.current?.focus({ preventScroll: true })
+                  next(mode)
+                }}
+              >
                 <Play />
                 {t('Kita užduotis', 'Next question')}
               </button>
             </>
+          ) : sound === 'error' ? (
+            t('Patikrink ryšį ir bandyk dar kartą.', 'Check your connection and try again.')
           ) : guess != null ? (
             t('Beveik! Paklausyk ir bandyk dar kartą.', 'Almost! Listen and try again.')
           ) : null}

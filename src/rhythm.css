@@ -359,3 +359,51 @@
     inset: -130% -5px -40%;
   }
 }
+
+.rg-game {
+  bottom: var(--dock, 0px);
+}
+.rg-game .rg-pads {
+  width: min(90vw, calc(var(--play-height, 100dvh) * 0.92), 940px);
+}
+.rg-game .rg-dialog {
+  max-height: calc(var(--play-height, 100dvh) - 12px);
+}
+.rg-intro .rg-pads button {
+  width: min(31%, 180px);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+.rg-intro .rg-pads button svg {
+  display: block;
+  width: min(6vw, 4dvh);
+  height: auto;
+}
+.rg-intro .rg-pads button.rg-ready {
+  outline: 4px solid #fffbd4;
+  outline-offset: 3px;
+  background: var(--lane);
+  box-shadow: 0 0 25px var(--lane);
+  color: #141436;
+}
+.rg-intro .rg-feedback[data-kind='miss'] {
+  color: #fff9de;
+  font-size: min(4.5vh, 7.5vw);
+}
+.rg-intro .rg-feedback[data-kind='tap'] {
+  color: #fff1a7;
+}
+@media (max-height: 460px) {
+  .rg-game .rg-hud {
+    height: 16%;
+  }
+  .rg-game .rg-feedback {
+    top: 16.5%;
+  }
+  .rg-game .rg-timer button {
+    height: 44px;
+    width: 44px;
+  }
+}

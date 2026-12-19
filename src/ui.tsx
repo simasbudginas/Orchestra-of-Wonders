@@ -6,12 +6,23 @@ import {
   type ReactNode,
   type ButtonHTMLAttributes,
 } from 'react'
-import type { Award } from './village/players'
+import type { Award, Player } from './village/players'
 import { X } from 'lucide-react'
 import { defaultSettings, empty, type Settings, type Progress } from './save'
-export type Panel = 'settings' | 'help' | 'trophies' | 'catalog' | 'quiz' | 'musicians' | number
+export type Panel =
+  | 'settings'
+  | 'help'
+  | 'trophies'
+  | 'catalog'
+  | 'quiz'
+  | 'musicians'
+  | 'voice'
+  | 'guitar'
+  | number
 export type GameState = {
   musician: string
+  player: Player
+  conduct: (id: string, family?: boolean) => void
   reward: (place: Award, key: string, stars?: number, ids?: string[]) => void
   s: Settings
   set: (values: Partial<Settings>) => void

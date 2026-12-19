@@ -42,7 +42,7 @@ export default function Teller({
   onFinish,
   continuePath,
 }: Props) {
-  const { s, t, set } = useGame()
+  const { s, t, set, conduct } = useGame()
   const id = song.id as Chapter
   const lines = tales[id]
   const cues = timings[id][s.lang]
@@ -277,6 +277,10 @@ export default function Teller({
           <ChevronRight />
         </IconButton>
       </nav>
+      <button className="btn tale-conduct" onClick={() => conduct(song.id)}>
+        <Music2 />
+        {t('Diriguok šį kūrinį', 'Conduct this piece')}
+      </button>
     </section>
   )
 }

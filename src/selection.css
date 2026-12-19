@@ -397,3 +397,321 @@
     min-height: clamp(125px, calc(100dvh - 550px), 260px);
   }
 }
+
+.rp-school {
+  width: min(94vw, 920px);
+  margin: auto;
+  min-height: var(--play-height, 100dvh);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(10px, 2.4vh, 24px);
+  padding-block: 16px;
+  align-items: stretch;
+}
+.rp-school .select-bar h1 {
+  font-size: clamp(22px, 5vw, 47px);
+}
+.rp-school .select-bar button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.rp-panel {
+  display: grid;
+  grid-template-columns: 45% minmax(0, 1fr);
+  border: 2px solid #ffdc93;
+  overflow: hidden;
+}
+.rp-cover {
+  background-position: 50% 30%;
+  background-size: cover;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  text-shadow: 0 2px 6px #0f0c2d;
+  padding: clamp(14px, 2vw, 24px);
+}
+.rp-cover h2 {
+  text-align: center;
+  font-size: clamp(24px, 3vw, 34px);
+  color: #ffe4a3;
+}
+.rp-stats,
+.rp-stats span,
+.rp-picker,
+.rp-picker button,
+.rp-cues,
+.rp-cues div,
+.rp-actions,
+.rp-turn,
+.rp-turn button,
+.rp-suggestion,
+.rp-full {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.rp-stats {
+  justify-content: space-between;
+  width: 100%;
+}
+.rp-stats span {
+  color: var(--gold);
+  font-size: clamp(14px, 1.8vw, 18px);
+  padding: 5px 12px;
+  background: #161336dd;
+  border: 1px solid #ffdb8880;
+  border-radius: 24px;
+}
+.rp-stats svg {
+  width: 18px;
+  height: 18px;
+}
+.rp-cues {
+  gap: 14px;
+}
+.rp-cues div {
+  font-size: 24px;
+  background: #251643e6;
+  border: 3px solid currentColor;
+  box-shadow:
+    inset 0 2px #ffffff38,
+    0 4px #130a25;
+  border-radius: 18px;
+  padding: 10px 14px;
+}
+.rp-cues kbd {
+  font: 900 1em var(--display);
+}
+.rp-options {
+  display: grid;
+  padding: clamp(16px, 3vw, 36px);
+  gap: clamp(9px, 2vh, 17px);
+  text-align: center;
+  font-size: clamp(16px, 2.2vw, 20px);
+}
+.rp-options p {
+  font-size: 1em;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+.rp-picker button,
+.rp-turn button {
+  min-height: 46px;
+  background: #13102e92;
+  border: 1px solid #f2deff75;
+  border-radius: 14px;
+  font-size: 0.9em;
+  font-weight: 900;
+  gap: 4px;
+  padding: 3px 4px;
+}
+.rp-picker button {
+  flex: 1;
+}
+.rp-picker svg {
+  stroke: #221735;
+  stroke-width: 1.2;
+}
+.rp-picker button[aria-pressed='true'],
+.rp-turn button[aria-pressed='true'] {
+  background: #176263;
+  border-color: #81fbe7;
+  box-shadow: inset 0 -3px #074240;
+}
+.rp-turn {
+  justify-content: space-between;
+}
+.rp-turn button {
+  padding-inline: 10px;
+}
+.rp-turn strong {
+  font-size: 0.84em;
+  color: var(--gold);
+}
+.rp-actions .btn {
+  flex: 1;
+  padding: 8px 6px;
+  font-size: 1em;
+  gap: 4px;
+  min-height: 48px;
+}
+.rp-suggestion,
+.rp-full {
+  color: #ffe69d;
+  font-size: 0.94em;
+  min-height: 44px;
+}
+.rp-full {
+  font-size: clamp(15px, 2vw, 19px);
+  font-weight: 900;
+  align-self: center;
+  padding: 7px 16px;
+  border-radius: 40px;
+  background: var(--glass);
+  border: 1px solid #ffcb7380;
+  box-shadow: var(--lift);
+}
+@media (pointer: coarse) {
+  .rp-cues kbd {
+    display: none;
+  }
+}
+@media (max-width: 740px) and (orientation: portrait) {
+  .rp-school {
+    max-width: 490px;
+    padding-block: 9px;
+  }
+  .rp-panel {
+    grid-template-columns: 100%;
+  }
+  .rp-cover {
+    min-height: clamp(160px, 28vh, 245px);
+    padding: 10px;
+    gap: 4px;
+  }
+  .rp-cover h2 {
+    font-size: 25px;
+  }
+  .rp-cues div {
+    padding: 7px 10px;
+    border-radius: 13px;
+  }
+  .rp-options {
+    padding: 14px 12px 17px;
+    gap: 9px;
+  }
+  .rp-picker button {
+    min-height: 44px;
+  }
+  .rp-actions .btn svg {
+    width: 20px;
+  }
+}
+@media (max-height: 700px) and (orientation: portrait) {
+  .rp-school {
+    gap: 7px;
+    padding-block: 6px;
+  }
+  .rp-cover {
+    min-height: clamp(96px, 19vh, 138px);
+    padding: 7px 10px;
+  }
+  .rp-cover h2 {
+    font-size: 21px;
+  }
+  .rp-options {
+    gap: 6px;
+    padding: 8px 10px 13px;
+  }
+  .rp-cues div {
+    padding: 4px 8px;
+    border-width: 2px;
+  }
+  .rp-stats span {
+    padding: 3px 9px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .rp-school {
+    gap: 5px;
+    padding-block: 5px;
+  }
+  .rp-panel {
+    grid-template-columns: 37% minmax(0, 1fr);
+  }
+  .rp-options {
+    padding: 7px 10px 12px;
+    gap: 4px;
+    font-size: 15px;
+  }
+  .rp-stats {
+    flex-wrap: wrap;
+    gap: 3px;
+  }
+  .rp-stats span {
+    font-size: 12px;
+    padding: 3px 6px;
+  }
+  .rp-cover {
+    gap: 8px;
+    padding: 9px;
+  }
+  .rp-cues div {
+    padding: 5px;
+  }
+  .rp-cues {
+    gap: 6px;
+  }
+  .rp-picker button,
+  .rp-turn button,
+  .rp-actions .btn {
+    min-height: 44px;
+  }
+  .rp-school .select-bar h1 {
+    font-size: 22px;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .rp-school {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: center;
+  }
+  .rp-panel {
+    grid-column: 1/3;
+  }
+  .rp-school .rp-full {
+    grid-area: 1/2;
+    font-size: 14px;
+    padding-inline: 10px;
+  }
+  .rp-school .select-bar h1 {
+    font-size: clamp(16px, 3vw, 24px);
+  }
+  .rp-school .select-bar .row > .round:first-child {
+    display: none;
+  }
+  .rp-options p {
+    font-size: 14px;
+  }
+  .rp-options {
+    padding-top: 5px;
+    gap: 3px;
+  }
+}
+@media (max-height: 420px) and (orientation: landscape) {
+  .select-screen .detail {
+    overflow-y: auto;
+  }
+  .select-screen .banner {
+    flex: none;
+  }
+}
+@media (max-width: 380px) and (orientation: portrait) {
+  .select-screen .actions .btn {
+    padding-inline: 7px;
+    gap: 4px;
+  }
+  .select-screen .actions .btn svg {
+    width: 19px;
+  }
+}
+@media (min-width: 355px) and (max-width: 740px) and (orientation: portrait) {
+  .rp-school .select-bar {
+    grid-template-columns: 46px minmax(0, 1fr) 92px;
+  }
+  .rp-school .select-bar .row > .round:first-child {
+    display: flex;
+  }
+  .rp-school .select-bar .row {
+    gap: 4px;
+  }
+  .rp-school .select-bar .row button {
+    width: 44px;
+    height: 44px;
+  }
+}

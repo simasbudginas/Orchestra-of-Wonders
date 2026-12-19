@@ -1,3 +1,5 @@
+import { carols } from './carols'
+import { journey, route } from './village/path'
 import type { Player } from './village/players'
 import { asset } from './assets.ts'
 import { useEffect, useState } from 'react'
@@ -200,6 +202,21 @@ export function Achievements({ player }: { player: Player & { stars: number } })
   } = useGame()
   const results = Object.entries(p.scores)
   const prizes = [
+    [Map, t('Mano kelias', 'My journey'), journey(player).count, route.length],
+    [Music, t('Rasos tako melodija', 'Dewdrop melody'), Number(!!player.earned['trail:meadow']), 1],
+    [Star, t('Slapta tako žvaigždė', 'Hidden trail star'), Number(!!player.earned['trail:star']), 1],
+    [
+      Headphones,
+      t('Smalsi ausis', 'Curious ear'),
+      keys.filter((key) => key.startsWith('library:listen-')).length,
+      10,
+    ],
+    [
+      Music,
+      t('Pirmoji repeticija', 'First rehearsal'),
+      keys.filter((key) => key.startsWith('beat:lesson-')).length,
+      1,
+    ],
     [Map, t('Septynios natos', 'Seven notes'), count('note'), 7],
     [Piano, t('Mano pirmas kūrinys', 'My first piece'), count('composer'), 1],
     [GraduationCap, t('Natų žinovas', 'Note expert'), count('academy'), 6],
@@ -222,6 +239,7 @@ export function Achievements({ player }: { player: Player & { stars: number } })
       3,
     ],
     [Mic, t('Kalėdų solistas', 'Christmas soloist'), count('karaoke'), 6],
+    [Mic, t('Visa dainų knyga', 'Entire songbook'), count('karaoke'), carols.length],
     [Tent, t('Šeimos čempionas', 'Family champion'), count('family'), 7],
     [House, t('Namų taurė', 'Cottage trophy'), player.stars, 30],
     [Music, t('Pirmas koncertas', 'First concert'), p.concerts.length, 1],
@@ -333,11 +351,24 @@ export function Help({ academy = false }: { academy?: boolean }) {
             'Tap Explain to hear what to do. Finish one step to see the next. Tap My journey to pick any step. Open Solo to play, learn, create or perform.',
           )}
         </p>
+        <h3>{t('Rasos takas', 'Dewdrop trail')}</h3>
+        <p>
+          {t(
+            'Pelytė bėga pati. Prie akmens paliesk ekraną arba spausk rodyklę aukštyn. Surink aštuonias natas. Melodijos ieškok savo namuose.',
+            'Mouse runs on her own. At a stone, tap the screen or press Up. Collect eight notes. Find the tune in your home.',
+          )}
+        </p>
         <h3>{t('Istorijos', 'Stories')}</h3>
         <p>
           {t(
             'Pasirink Pelėdos istoriją. Pažiūrėk, kaip keičiasi scena, įsiklausyk į muziką ir paliesk atsakymą. Visas istorijas gali išgirsti dar kartą.',
             'Choose an owl story. Watch the scene change, listen to the music, and tap your answer. You can play every story again.',
+          )}
+        </p>
+        <p>
+          {t(
+            'Po istorija spausk „Diriguok šį kūrinį“. Liesk delną lėčiau ir greičiau, palygink fleitą su arfa. Skiltyje „Kūriniai“ rask naujų melodijų.',
+            'Choose Conduct this piece below a story. Tap the hand slower or faster and compare flute and harp. Find more tunes in the Music tab.',
           )}
         </p>
         <h3>{t('Žemėlapis', 'Map')}</h3>
@@ -352,6 +383,12 @@ export function Help({ academy = false }: { academy?: boolean }) {
           {t(
             'Paliesk portretą, pasirink draugą ir išsaugok. Vardo įrašyti nebūtina. Kiekvienas turi savo kūrinius, rekordus ir namus šioje naršyklėje. Įveik tris dienos užduotis ir gauk tris papildomas žvaigždutes. Namie už jas atrasi naujų daiktų. Vilk juos kur nori ir išbandyk instrumentus.',
             'Tap your portrait, pick a friend and save. Typing a name is optional. Each has their own music, records and home in this browser. Finish three daily quests for three extra stars. Stars unlock items for your room. Drag them into place and try the instruments.',
+          )}
+        </p>
+        <p>
+          {t(
+            'Kiekviename kambaryje galima pasirinkti kitą muzikantą, instrumentą ir melodiją. Profilio lange spausk „Kopija“, o kitame įrenginyje – „Įkelti“. Bus sukurtas atskiras profilis.',
+            'Pick a different musician, instrument and tune in each room. Choose Export in your profile and Import on the other device. You will get a separate profile.',
           )}
         </p>
         <h3>{t('Kompozitoriaus studija', 'Composer’s Studio')}</h3>
@@ -410,8 +447,8 @@ export function Help({ academy = false }: { academy?: boolean }) {
         <h3>{t('Ritmo nuotykis', 'Rhythm Adventure')}</h3>
         <p>
           {t(
-            'Pradėk nuo A, S ir D. Kai nata pasieks liniją, spausk jos klavišą. Sujungtas natas grok kartu, ilgas laikyk iki galo. Tarpas arba Esc pristabdo žaidimą.',
-            'Start with A, S and D. Press a note’s key as it reaches the line. Play linked notes together and hold long ones to the end. Space or Esc pauses the game.',
+            'Pirmiausia pasirink vieną takelį ir pažiūrėk pavyzdį. Liesk skritulį arba spausk A. Visus kūrinius rasi po pratimais. Kai nata pasieks liniją, spausk jos klavišą. Sujungtas natas grok kartu, ilgas laikyk iki galo. Tarpas arba Esc pristabdo žaidimą.',
+            'Start with one lane and watch the demo. Touch the circle or press A. Find full songs below the exercises. Press a note’s key as it reaches the line. Play linked notes together and hold long ones to the end. Space or Esc pauses the game.',
           )}
         </p>
         <p>
@@ -436,8 +473,8 @@ export function Help({ academy = false }: { academy?: boolean }) {
         <h3>{t('Šokių studija', 'Dance Studio')}</h3>
         <p>
           {t(
-            'Spektaklyje spausk „Mokytis judesio“, kad iš arčiau pamatytum, kaip šoka pagrindinė balerina. Skiltyje „Judesiai“ gali sulėtinti šokį, pasukti pelytę šonu ir slankikliu sustabdyti judesį bet kurioje vietoje. Spėlionėje atpažink devynis baleto judesius.',
-            'During the performance, choose “Learn this move” for a close-up of the lead dancer. In Moves, slow down, switch to a side view or drag the slider to pause at any point. Test yourself on all nine ballet moves in the quiz.',
+            'Stebėk baleriną ir paliesk mygtuką į ritmą. Skiltyje „Kurk“ sudėliok šokį, pasirink muziką ir pakviesk šeimą. 3D spektaklyje spausk „Mokytis judesio“, kad iš arčiau pamatytum, kaip šoka pagrindinė balerina. Skiltyje „Judesiai“ gali sulėtinti šokį, pasukti pelytę šonu ir slankikliu sustabdyti judesį bet kurioje vietoje. Spėlionėje atpažink devynis baleto judesius.',
+            'Watch the dancer and tap along. Choose Create to plan your routine, pick a song and invite the family. During the 3D show, choose “Learn this move” for a close-up of the lead dancer. In Moves, slow down, switch to a side view or drag the slider to pause at any point. Test yourself on all nine ballet moves in the quiz.',
           )}
         </p>
         <h3>{t('Kalėdinė karaokė', 'Christmas Karaoke')}</h3>

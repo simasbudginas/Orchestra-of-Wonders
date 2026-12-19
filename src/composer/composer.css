@@ -1,5 +1,5 @@
 .composer {
-  min-height: 100dvh;
+  min-height: var(--play-height, 100dvh);
   position: relative;
   isolation: isolate;
   padding: clamp(12px, 2.4vh, 24px) 0;

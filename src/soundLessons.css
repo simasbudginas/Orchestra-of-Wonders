@@ -1,0 +1,294 @@
+.try-lessons,
+.sl-levels,
+.sl-actions,
+.sl-sequence,
+.sl-microphone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.try-lessons .btn {
+  flex: 1;
+  max-width: 270px;
+  min-height: 58px;
+  background: linear-gradient(150deg, #944822, #542547);
+  color: #fff1b7;
+}
+.try-lessons .btn + button {
+  background: linear-gradient(150deg, #216a80, #26437a);
+  color: #dbfffa;
+}
+.sound-lesson {
+  display: grid;
+  gap: clamp(8px, 2dvh, 16px);
+  text-align: center;
+}
+.sound-lesson details {
+  background: #03092f50;
+  border-radius: 14px;
+}
+.sound-lesson summary {
+  cursor: pointer;
+  line-height: 44px;
+  color: #ffeaaf;
+}
+.sound-lesson summary:focus-visible {
+  outline: 3px solid var(--gold);
+  border-radius: 14px;
+}
+.sound-lesson details p {
+  padding: 0 12px 14px;
+}
+.sl-prompt {
+  font-size: clamp(15px, 4.2vw, 19px);
+  line-height: 1.25;
+  min-height: 2.5em;
+  font-weight: 850;
+  display: grid;
+  align-items: center;
+  text-wrap: balance;
+}
+.sl-keys {
+  border-radius: 26px;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  box-shadow:
+    inset 0 0 16px #2c0914ad,
+    0 6px 12px #08032069;
+  display: flex;
+  padding: 0 5%;
+  min-height: 150px;
+  height: clamp(150px, 28dvh, 235px);
+}
+.sl-keys.guitar {
+  background:
+    repeating-linear-gradient(88deg, #b9643e33 1px, #ffdb8d1c 2px, #e88e4829 4px),
+    radial-gradient(ellipse at 42% 42%, #ffd980, #c16c26 62%, #7a3115);
+  border: 2px solid #ffc866;
+}
+.sl-keys.guitar::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 10% auto auto 50%;
+  height: 61%;
+  aspect-ratio: 1;
+  transform: translateX(-50%);
+  background-color: #f8cb7c;
+  background-image:
+    radial-gradient(
+      circle,
+      #2a1220 12%,
+      #0d0811 53%,
+      #ffd983 54% 55%,
+      #5f2721 56% 57%,
+      transparent 58% 64%,
+      #5f2721 65% 67%,
+      #ffcd70 68% 69%,
+      #541c13 70%
+    ),
+    repeating-conic-gradient(#64232c 0 2deg, #ffcd77 2deg 4deg);
+  border-radius: 50%;
+  box-shadow: 0 3px 4px #57180666;
+}
+.sl-keys.guitar::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: auto 0 0;
+  height: 52px;
+  border-top: 5px solid #faebb8;
+  box-shadow:
+    0 -4px 0 #411f1f,
+    0 -7px 8px #4012156b;
+  background: linear-gradient(#663929, #2b1020);
+}
+.sl-keys button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: end;
+  flex: 1;
+  min-width: 0;
+  font-weight: 900;
+  font-size: 13px;
+  padding-bottom: 6px;
+}
+.sl-keys button:focus-visible {
+  outline-offset: -3px;
+}
+.sl-keys button:disabled {
+  opacity: 1;
+}
+.sl-keys button strong {
+  color: #fff8de;
+  font-size: clamp(14px, 4.2vw, 19px);
+  font-weight: 950;
+}
+.sl-keys button span {
+  color: #ebcfc6;
+}
+.sl-keys button b {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  top: 4px;
+  width: 29px;
+  height: 29px;
+  background: #3b1a1d;
+  border-radius: 50%;
+  border: 1px solid #ffe895ad;
+  color: #fff1cc;
+  font-size: 15px;
+  z-index: 1;
+}
+.sl-keys.guitar i {
+  position: absolute;
+  top: 0;
+  bottom: 54px;
+  width: calc(6px - var(--i) * 0.75px);
+  background: linear-gradient(90deg, #d9ba84, #fffce1, #dcbe96);
+  box-shadow: 1px 2px 3px #40111bb8;
+}
+.sl-keys.guitar button:nth-child(-n + 3) i {
+  background:
+    repeating-linear-gradient(-5deg, #6a4a2d70 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, #b99868, #fffce1, #d4ad74);
+}
+.sl-keys.voice {
+  border: 2px solid #a48bdf;
+  background:
+    radial-gradient(ellipse at 72% 5%, #8d4e95, transparent 65%),
+    radial-gradient(ellipse at 5% 90%, #106a92, #1a204c);
+}
+.sl-keys.voice button b {
+  background: #221543;
+  border-color: #cdc2ef;
+}
+.sl-keys.voice button span {
+  color: #d9e8ff;
+}
+.sl-keys.voice i {
+  position: absolute;
+  bottom: calc(55px + var(--i) * (15% - 13px));
+  display: grid;
+  place-items: center;
+  width: min(80%, 50px);
+  max-width: clamp(30px, 5dvh, 46px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 2px solid #ffffff96;
+  color: #271534;
+  background: var(--note);
+  box-shadow:
+    inset 0 3px 5px #fff7,
+    0 3px 0 #291b4c,
+    0 6px 16px #1a1338;
+}
+.sl-keys.voice i:before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 1px;
+  height: 90px;
+  top: 100%;
+  background: linear-gradient(#dec6ef85, transparent);
+}
+.sl-keys button:is(.playing, .suggest) {
+  background: #fff7c337;
+}
+.sl-keys button:is(.playing, .suggest) b {
+  background: #fff3b7;
+  border-color: #3e1a20;
+  color: #4e1327;
+  box-shadow: 0 0 18px #ffcd67;
+}
+.sl-keys button.suggest::after {
+  content: '↓';
+  position: absolute;
+  top: 31px;
+  font-size: 24px;
+  text-shadow: 0 2px 2px #190e24;
+}
+.sl-keys button.playing i {
+  box-shadow: 0 0 16px 3px #ffed92;
+}
+.app:not(.reduced) .sl-keys.guitar button.playing i {
+  animation: sl-pluck 0.46s;
+}
+@keyframes sl-pluck {
+  0% {
+    transform: translateX(6px);
+  }
+  8% {
+    transform: translateX(-5px);
+  }
+  16% {
+    transform: translateX(4px);
+  }
+  25% {
+    transform: translateX(-3px);
+  }
+  40% {
+    transform: translateX(2px);
+  }
+  65% {
+    transform: translateX(-1px);
+  }
+}
+.sl-sequence b {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 30px;
+  border-radius: 10px;
+  color: #fff2b0;
+  background: #48376b;
+}
+.sl-levels button {
+  color: white;
+  font-weight: 900;
+  padding: 5px 9px;
+  border-radius: 14px;
+  background: #ffffff0e;
+  min-height: 44px;
+  min-width: 46px;
+}
+.sl-levels button[aria-pressed='true'] {
+  background: #ffe5a0;
+  color: #4b2224;
+}
+.sl-levels button svg {
+  vertical-align: middle;
+}
+.sl-microphone {
+  flex-wrap: wrap;
+}
+.sound-lesson :is(.ak-mic-button, .ak-mic button, .textbtn) {
+  min-height: 44px;
+}
+@media (max-width: 550px) {
+  .try-lessons .btn {
+    font-size: 15px;
+    padding: 4px;
+    gap: 4px;
+    border-radius: 20px;
+  }
+  .sl-keys {
+    padding: 0;
+  }
+  .sl-levels {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .sl-actions .btn {
+    padding: 8px 11px;
+    font-size: 15px;
+  }
+  .sl-microphone {
+    gap: 6px;
+  }
+}

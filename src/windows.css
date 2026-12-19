@@ -294,7 +294,8 @@ body:has(dialog[open]) {
   color: white;
 }
 @media (max-width: 550px) {
-  .profile, .profile section {
+  .profile,
+  .profile section {
     gap: 12px;
   }
   .profile .viewer {
@@ -384,4 +385,132 @@ body:has(dialog[open]) {
 progress {
   accent-color: var(--gold);
   width: 80%;
+}
+
+/* Keep playback, answers and the next question within one viewport. */
+.window:has(.quiz, .sound-lesson) {
+  max-height: 98dvh;
+  width: min(580px, 97vw);
+}
+.window:has(.quiz, .sound-lesson) header {
+  padding: 6px 14px;
+}
+.window:has(.quiz, .sound-lesson) header h2 {
+  font-size: clamp(21px, 4dvh, 30px);
+}
+.window:has(.quiz, .sound-lesson) header .round {
+  width: 44px;
+}
+.window-body:has(.quiz, .sound-lesson) {
+  max-height: calc(98dvh - 60px);
+  padding: clamp(8px, 1.8dvh, 16px) clamp(8px, 3vw, 20px);
+}
+.quiz {
+  gap: clamp(6px, 1.25dvh, 14px);
+}
+.quiz .tabs {
+  flex-wrap: nowrap;
+  padding: 3px;
+}
+.quiz .tabs button {
+  font-size: clamp(14px, 4vw, 16px);
+  min-height: 44px;
+  padding: 4px;
+}
+.quiz h3 {
+  margin-top: 0;
+  font-size: clamp(17px, 3.2dvh, 22px);
+}
+.quiz .answers {
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.quiz .answers .btn {
+  font-size: clamp(14px, 2.4dvh, 17px);
+  line-height: 1.1;
+  gap: 2px;
+  padding: 4px;
+  text-wrap: balance;
+  min-height: 58px;
+}
+.quiz .answers img {
+  height: clamp(44px, 9dvh, 98px);
+}
+.quiz [role='status'] {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+}
+.quiz [role='status'] h3 {
+  font-size: clamp(15px, 2.5dvh, 20px);
+}
+.quiz [role='status'] h3 svg {
+  height: 1em;
+  vertical-align: middle;
+}
+.quiz [role='status'] button {
+  margin: 0;
+}
+.quiz [role='status'] p {
+  margin: 0;
+}
+.quiz > .btn,
+.quiz [role='status'] button {
+  padding: 6px 16px;
+}
+@media (max-height: 749px) {
+  .quiz [role='status'] p {
+    display: none;
+  }
+}
+@media (max-height: 495px) and (min-width: 524px) {
+  .window:has(.quiz) {
+    width: min(770px, 98vw);
+  }
+  .window:has(.quiz) header {
+    padding-block: 1px;
+  }
+  .window-body:has(.quiz) {
+    max-height: calc(98dvh - 50px);
+    padding: 4px 8px;
+  }
+  .quiz {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    grid-template-rows: auto auto auto auto;
+    gap: 4px 9px;
+  }
+  .quiz .tabs {
+    grid-column: 1 / -1;
+  }
+  .quiz .answers {
+    grid-column: 2;
+    grid-row: 2 / 5;
+  }
+  .quiz > .btn {
+    justify-self: center;
+  }
+  .quiz [role='status'] {
+    min-height: 68px;
+    align-content: center;
+    gap: 3px;
+  }
+  .quiz .answers .btn {
+    min-height: 70px;
+  }
+  .quiz .answers img {
+    height: 39px;
+  }
+}
+.quiz [role='status'] {
+  min-height: 84px;
+  align-content: center;
+}
+.quiz [aria-busy='true'] svg {
+  animation: shine 1.2s ease-in-out alternate infinite;
+}
+@media (max-height: 495px) and (min-width: 524px) {
+  .quiz [role='status'] {
+    min-height: 68px;
+  }
 }
