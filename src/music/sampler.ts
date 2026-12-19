@@ -68,13 +68,14 @@ function closest(zones: Zone[], pitch: number) {
 // Balance piercing upper voices against the softer percussion and strings.
 const trim = [
   0.81, 0.93, 0.94, 0.98, 0.95, 1.04, 0.84, 0.9, 1.01, 0.87, 0.99, 0.95, 0.8, 1.02, 1, 1.04, 1.08, 1.3, 1.16,
-  1.38, 1.8, 1.48, 1.24, 0.96, 1.15, 1.02, 1.1,
+  1.38, 1.8, 1.48, 1.24, 0.96, 1.15, 1.02, 1.1, 1.03, 0.93,
 ]
 
 function releaseTime(id: number) {
-  if (id === 4 || id === 25 || id === 26) return 0.92
+  if (id === 4 || id === 25 || id === 26 || id === 27) return 0.92
   if (id === 20 || id === 21) return 0.85
   if (id === 24 || id === 18) return 0.21
+  if (id === 28) return 0.15
   if (id >= 17) return 0.45
   return id <= 3 ? 0.235 : 0.16
 }
@@ -92,7 +93,7 @@ function hermite(wave: Float32Array, n: number, t: number) {
 function writeNote(dest: Float32Array[], note: Note, id: number, sample: Take, gain: number) {
   const start = Math.round(note.time * rate)
   const step = (sample.rate / rate) * 2 ** ((note.pitch - sample.pitch) / 12)
-  const struck = id === 4 || id >= 17
+  const struck = id === 4 || (id >= 17 && id !== 28)
   const attack = rate * (struck ? 0.0007 : 0.008)
   const release = rate * releaseTime(id)
   const level = (note.velocity ?? 1) * gain * trim[id]
@@ -140,7 +141,10 @@ function performance(part: Part, index: number) {
 
 export async function renderPart(ctx: AudioContext, part: Part, seconds: number): Promise<AudioBuffer> {
   const { id, notes } = part
-  const samples = await bank(ctx, id)
+  // Use one physical player in lessons. Section spiccato would otherwise
+  // replace almost every violin note in a typical short classroom phrase.
+  const soloViolin = id === 0 && !part.role
+  const samples = await bank(ctx, soloViolin ? 29 : id)
   const channels = samples.main[0].takes[0].channels.length
   const buffer = ctx.createBuffer(channels, Math.round(seconds * rate), rate)
   const data = Array.from({ length: channels }, (_, c) => buffer.getChannelData(c))
@@ -155,12 +159,16 @@ export async function renderPart(ctx: AudioContext, part: Part, seconds: number)
     }
     const short = samples.short && closest(samples.short, note.pitch)
     const main = closest(samples.main, note.pitch)
-    if (samples.pizz && part.role === 'bass' && note.duration < 0.4) {
+    if (soloViolin) {
+      // Choose a single bow rather than crossfading two independently
+      // vibrating strings, which would turn a solo into a duet.
+      play(samples.soft && (note.velocity ?? 1) < 0.79 ? closest(samples.soft, note.pitch) : main)
+    } else if (samples.pizz && part.role === 'bass' && note.duration < 0.4) {
       play(closest(samples.pizz, note.pitch))
     } else if (
       short &&
       Math.abs(short.key - note.pitch) <= 4 &&
-      note.duration <= (id <= 3 || id === 16 ? 0.39 : 0.265)
+      note.duration <= (id === 0 ? 0.22 : id <= 3 || id === 16 ? 0.39 : 0.265)
     ) {
       play(short)
     } else {
@@ -187,6 +195,26 @@ export async function renderPart(ctx: AudioContext, part: Part, seconds: number)
 
 // The same short motif in register gives listeners a timbre comparison.
 export function soloPart(id: number): Part {
+  if (id === 0 || id === 27 || id === 28) {
+    // Let sustained bows breathe and let the listener compare all six
+    // unfretted strings. The voice stays within a comfortable fifth.
+    const pitches =
+      id === 0
+        ? [67, 69, 72, 76, 72, 69, 67, 64, 67]
+        : id === 27
+          ? [40, 45, 50, 55, 59, 64, 59, 55, 40]
+          : [48, 50, 52, 55, 53, 52, 50, 52, 48]
+    const beats = [0, 1.5, 2, 3, 4.5, 5, 6, 7, 8]
+    return {
+      id,
+      notes: pitches.map((pitch, i) => ({
+        pitch,
+        time: 0.05 + beats[i] * 0.63,
+        duration: i === 8 ? 1.22 : (beats[i + 1] - beats[i]) * 0.63 * (id === 27 ? 0.74 : 0.96),
+        velocity: [0.83, 0.69, 0.78, 0.94, 0.88, 0.72, 0.82, 0.72, 0.68][i],
+      })),
+    }
+  }
   const base = [
     67, 55, 43, 31, 60, 72, 84, 60, 43, 67, 48, 60, 60, 48, 48, 43, 36, 41, 60, 60, 60, 60, 72, 60, 36, 60,
     72,
@@ -202,7 +230,7 @@ export function soloPart(id: number): Part {
     20: 0.49,
     21: 0.52,
     23: 0.66,
-    24: 1.16,
+    24: 0.94,
   }
   const notes = motif.map((v, i) => ({
     pitch: id === 24 ? drum[i] : base + ([18, 19, 20, 21, 23].includes(id) ? 0 : v),

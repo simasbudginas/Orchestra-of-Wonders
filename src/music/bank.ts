@@ -124,4 +124,12 @@ export const samplePitches: Record<number, Slots> = {
     main: [63.94, 67.969, 72.033, 76.061, 80.035, 84.037, 88.052, 92.276],
     soft: [63.96, 67.977, 72.037, 76.065, 80.037, 84.039, 88.054, 92.278],
   },
+  27: { main: [39.99, 45.01, 49.98, 55.02, 59.01, 64] },
+  // These vocal files sound one octave below their filename labels.
+  28: { main: [47.92, 49.49, 51.33, 52.85, 54.69] },
+  // Distinct soft and strong single-player bow strokes, G3–C6.
+  29: {
+    main: [55,57.03,59.94,64.02,67,69.12,71.98,76.18,79.07,81.04,83.99],
+    soft: [54.97,57.05,60.24,64.08,66.98,69.04,71.99,76.05,79.02,80.99,83.99],
+  },
 }

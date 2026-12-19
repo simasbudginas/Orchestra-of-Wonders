@@ -65,7 +65,7 @@ class Orchestra {
   private offset = 0
   private revision = 0
   private soloRevision = 0
-  private demo?: AudioBufferSourceNode
+  private demo?: { source: AudioBufferSourceNode; fade: GainNode }
   private demoStart = 0
   private effectRevision = 0
   private effectSources = new Set<AudioBufferSourceNode>()
@@ -236,19 +236,28 @@ class Orchestra {
     if (node) ramp(node, gain)
   }
 
-  async soloDemo(id: number) {
+  async primeLesson(id: number) {
+    await this.unlock()
+    const { ctx, acoustics } = this.nodes!
+    await Promise.all([renderPart(ctx, { id, notes: [] }, 0.001), acoustics])
+  }
+
+  async soloDemo(id: number, part = soloPart(id), seconds = 7) {
     this.stopDemo()
     const ticket = ++this.soloRevision
     await this.unlock()
     const { ctx, music } = this.nodes!
-    const [buffer] = await Promise.all([renderPart(ctx, soloPart(id), 7), this.nodes!.acoustics])
+    const [buffer] = await Promise.all([renderPart(ctx, part, seconds), this.nodes!.acoustics])
     if (ticket !== this.soloRevision) return
-    const source = (this.demo = ctx.createBufferSource())
+    const source = ctx.createBufferSource()
+    const fade = ctx.createGain()
+    this.demo = { source, fade }
     source.buffer = buffer
-    source.connect(music)
+    source.connect(fade).connect(music)
     return new Promise<void>((resolve) => {
       source.onended = () => {
-        if (source === this.demo) this.demo = undefined
+        if (source === this.demo?.source) this.demo = undefined
+        fade.disconnect()
         source.disconnect()
         resolve()
       }
@@ -263,8 +272,10 @@ class Orchestra {
 
   stopDemo() {
     this.soloRevision++
-    this.demo?.stop()
-    this.demo?.disconnect()
+    if (!this.demo) return
+    const { source, fade } = this.demo
+    ramp(fade, 0, 0.01)
+    source.stop(fade.context.currentTime + 0.01)
     this.demo = undefined
   }
 
