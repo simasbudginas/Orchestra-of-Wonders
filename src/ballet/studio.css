@@ -1,7 +1,7 @@
 .studio {
   position: relative;
   isolation: isolate;
-  height: 100dvh;
+  height: var(--play-height, 100dvh);
   min-height: 510px;
   overflow: hidden;
   --spot: 59%;
@@ -461,5 +461,98 @@
   .ballet-show .backcloth {
     height: clamp(82%, 160vw, 94%);
     mask-image: linear-gradient(black 88%, transparent);
+  }
+}
+/* The global travel bar leaves less height on small phones. Keep the
+   transport inside the usable stage, even in the three-dimensional show. */
+@media (orientation: portrait) and (max-height: 820px) {
+  .studio.ballet-show,
+  .studio.ballet-class {
+    min-height: 510px;
+  }
+  .studio header {
+    padding-block: 7px;
+  }
+  .studio nav {
+    top: 58px;
+  }
+  .ballet-show .dance-stage {
+    top: 5%;
+    height: 75%;
+  }
+  .ballet-dock {
+    padding: 6px 3vw 8px;
+    bottom: 1.5%;
+  }
+  .ballet-progress {
+    margin-bottom: 4px;
+  }
+  .ballet-strip {
+    gap: 5px;
+  }
+  .ballet-class .dance-stage {
+    height: calc(48% - 122px);
+    top: 98px;
+  }
+  .ballet-class .dance-controls {
+    top: calc(48% - 42px);
+    gap: 1px;
+    padding: 2px 6px;
+  }
+  .ballet-class .dance-sheet {
+    top: calc(48% + 24px);
+    bottom: 1%;
+    padding: 6px;
+  }
+  .ballet-class .dance-sheet p {
+    margin-block: 3px;
+  }
+  .ballet-class .dance-grid {
+    min-height: 134px;
+    gap: 4px;
+  }
+  .ballet-class .dance-grid img {
+    height: clamp(24px, 4.1vh, 36px);
+  }
+  .ballet-class .dance-grid button {
+    padding: 0;
+  }
+}
+@media (orientation: landscape) and (max-height: 459px) {
+  .studio {
+    min-height: 270px;
+  }
+  .studio header {
+    padding: 3px 1vw;
+  }
+  .studio .ballet-dock {
+    bottom: 1%;
+    padding: 2px 10px 4px;
+  }
+  .studio .ballet-progress {
+    margin: 0;
+  }
+  .studio .ballet-strip {
+    font-size: 11px;
+  }
+  .studio .ballet-strip .primary {
+    font-size: 12px;
+  }
+  .studio .dance-sheet {
+    top: 45px;
+    bottom: 5px;
+    transform: none;
+    padding: 4px 8px;
+  }
+  .studio .dance-grid img {
+    height: 7vh;
+  }
+  .studio .dance-controls {
+    bottom: 1%;
+    gap: 0;
+    padding: 2px 10px;
+  }
+  .studio nav button {
+    font-size: 12px;
   }
 }

@@ -1,521 +1,362 @@
-import { useEffect, useRef, useState } from 'react'
+import { lazy, useEffect, useMemo, useRef, useState } from 'react'
 import {
   ArrowLeft,
   BookOpen,
   Check,
-  ChevronLeft,
   ChevronRight,
-  CircleHelp,
-  Drama,
+  Hand,
+  Minus,
   Music2,
   Pause,
   Play,
   RotateCcw,
   Rotate3D,
   Sparkles,
-  Trophy,
+  Plus,
+  Turtle,
+  Users,
+  Undo2,
 } from 'lucide-react'
-import { useTrack } from './useTrack'
-import { asset } from './assets.ts'
-import { steps, type Step } from './ballet/motion'
-import { cue, fairy, moves, phraseDuration, routine } from './ballet/score'
-import { theatre, type Frame } from './ballet/render'
-import { Fullscreen, SoundButton } from './Menu'
-import { IconButton, modes, Slider, time, useGame } from './ui'
-import './ballet/studio.css'
+import { SoundButton } from './Menu'
+import { IconButton, modes, useGame } from './ui'
+import { moves } from './ballet/score'
+import { danceSongs, exercises, limit, prompts, readDance } from './ballet/dance'
+import { Dancers, Miniature } from './ballet/Dancers'
+import { useRecital } from './ballet/useRecital'
+import type { Step } from './ballet/motion'
+import { personal } from './village/players'
+import { read, save } from './save'
+import { asset } from './assets'
+import './ballet/dance.css'
 
-type Mode = 'show' | 'lesson' | 'quiz'
-type Transport = Frame & { playing: boolean; slow: boolean }
-function shuffled<T>(values: readonly T[]) {
-  const a = values.slice()
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1))
-    ;[a[i], a[j]] = [a[j], a[i]]
-  }
-  return a
-}
-function questions() {
-  return shuffled(steps).map((answer) => ({
-    answer,
-    options: shuffled([answer, ...shuffled(steps.filter((s) => s !== answer)).slice(0, 2)]),
-  }))
-}
+const Original = lazy(() => import('./ballet/Original'))
 
-export default function Studio({ home }: { home: () => void }) {
-  const { s, t, reward } = useGame()
-  const canvas = useRef<HTMLCanvasElement>(null)
-  const source = useTrack('/fairy.mp3')
-  const [music] = useState(() => new Audio())
-  useEffect(() => {
-    if (source) music.src = source
-  }, [source, music])
-  const [mode, change] = useState<Mode>('show')
-  const [step, choose] = useState<Step>('plie')
-  const [slow, slowDown] = useState(false)
-  const [side, turn] = useState(false)
-  const [playing, setPlaying] = useState(false)
-  const [now, setNow] = useState(0)
-  const [phase, setPhase] = useState(0)
-  const [started, setStarted] = useState(false)
-  const [finished, finish] = useState(false)
-  const [error, setError] = useState(false)
-  const [round, newRound] = useState(questions)
-  const [index, question] = useState(0)
-  const [wrong, mark] = useState<Step[]>([])
-  const [solved, solve] = useState(false)
-  const [points, score] = useState(0)
-  const [complete, done] = useState(false)
-  const { answer, options } = round[index]
-  const show = mode === 'show',
-    lesson = mode === 'lesson'
-  const move = cue(now)
-  const title = moves[step]
-  const [duration, setDuration] = useState(fairy.duration)
-  const scene = useRef<Transport>({ time: 0, phase: 0, ready: true, playing: false, slow: false, angle: 0 })
-  const requestId = useRef(0)
-  const pausedOnExit = useRef(false)
-  const changePlay = (value: boolean) => {
-    scene.current.playing = value
-    setPlaying(value)
-  }
-  useEffect(() => {
-    music.volume = s.volume
-    music.muted = s.mute || s.volume === 0
-  }, [music, s.mute, s.volume])
-  useEffect(() => {
-    const onEnd = () => {
-      changePlay(false)
-      finish(true)
-      reward('studio', 'dance')
-      setNow(music.duration)
-    }
-    function hide() {
-      if (document.hidden && scene.current.playing) {
-        music.pause()
-        changePlay(false)
-      }
-    }
-    const durationChanged = () => {
-      if (Number.isFinite(music.duration)) setDuration(music.duration)
-    }
-    durationChanged()
-    music.addEventListener('durationchange', durationChanged)
-    music.addEventListener('ended', onEnd)
-    document.addEventListener('visibilitychange', hide)
-    return () => {
-      requestId.current++
-      music.pause()
-      music.removeEventListener('ended', onEnd)
-      music.removeEventListener('durationchange', durationChanged)
-      document.removeEventListener('visibilitychange', hide)
-    }
-  }, [music])
+type Mode = 'practice' | 'recital' | 'family'
 
+export default function Studio({ home, family = false }: { home: () => void; family?: boolean }) {
+  const { s, t, musician } = useGame()
+  const key = personal('dance', musician)
+  const [original, switchView] = useState(false)
+  const [plan, edit] = useState(() => readDance(read(key, {})))
+  const [mode, setMode] = useState<Mode>(family ? 'family' : 'practice')
+  const [step, choose] = useState<Step>(plan.steps[0] ?? 'port')
+  const [reduced, still] = useState(s.reduced)
+  const [demo, preview] = useState(true)
+  const timeline = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const el = canvas.current!
-    let dirty = true
-    const stage = theatre(el, s.quality, () => {
-      dirty = true
-    })
-    let id = 0,
-      previous = performance.now(),
-      readout = 0
-    const resize = new ResizeObserver(() => {
-      dirty = true
-    })
-    resize.observe(el)
-    let old = ''
-    function tick(stamp: number) {
-      id = requestAnimationFrame(tick)
-      const frame = scene.current
-      const dt = Math.max(0, stamp - previous)
-      if (dt < (s.quality === 0 ? 32 : 15) && !dirty) return
-      previous = stamp
-      if (frame.lesson) {
-        if (frame.playing)
-          frame.phase = (frame.phase + (dt / (phraseDuration * 1000)) * (frame.slow ? 0.5 : 1)) % 1
-      } else frame.time = music.currentTime
-      if (stamp - readout >= 65) {
-        if (frame.lesson) setPhase(frame.phase)
-        else setNow(frame.time)
-        readout = stamp
-      }
-      const signature = [frame.time, frame.lesson, frame.phase, frame.angle, frame.ready].join('|')
-      if (signature !== old || dirty) {
-        stage.draw(frame)
-        old = signature
-        dirty = false
-      }
-    }
-    id = requestAnimationFrame(tick)
-    return () => {
-      cancelAnimationFrame(id)
-      resize.disconnect()
-      stage.dispose()
-    }
-  }, [music, s.quality])
-
-  function begin() {
-    if (!source) return
-    const id = ++requestId.current
-    if (music.ended || finished) music.currentTime = 0
-    if (error) music.load()
-    finish(false)
-    setError(false)
-    changePlay(true)
-    const timer = window.setTimeout(() => {
-      if (requestId.current !== id) return
-      requestId.current++
-      music.pause()
-      changePlay(false)
-      setError(true)
-    }, 12000)
-    void music
-      .play()
-      .then(() => {
-        if (id !== requestId.current) return
-        setStarted(true)
-        scene.current.ready = false
-      })
-      .catch(() => {
-        if (id !== requestId.current) return
-        changePlay(false)
-        setError(true)
-      })
-      .finally(() => window.clearTimeout(timer))
+    // Keep the new move visible when the sequence fills a narrow phone.
+    const row = timeline.current
+    if (row) row.scrollLeft = row.scrollWidth
+  }, [plan.steps.length])
+  const practice = mode === 'practice',
+    together = mode === 'family'
+  const song = danceSongs.find((song) => song.id === plan.song)!
+  const sequence = useMemo(
+    () => (practice ? [step, step] : together ? plan.steps.flatMap((s) => [s, s]) : plan.steps),
+    [plan, step, practice, together],
+  )
+  const { status, start, pause, resume, reset, clock, hits, tap, loaded } = useRecital(song, sequence, mode)
+  const playing = status === 'playing',
+    finished = status === 'finished'
+  const performing = playing || status === 'paused'
+  const active = status !== 'edit' && status !== 'error'
+  const current = performing ? sequence[clock.index] : step
+  const next = sequence[clock.index + 1]
+  function setPlan(steps: Step[], id = plan.song) {
+    const value = { steps, song: id }
+    edit(value)
+    save(key, value)
   }
-  function toggle() {
-    if (!show) {
-      changePlay(!playing)
-      return
-    }
-    if (!playing) {
-      begin()
-      return
-    }
-    requestId.current++
-    music.pause()
-    changePlay(false)
+  function select(step: Step) {
+    choose(step)
+    preview(true)
+    if (mode === 'recital' && plan.steps.length < limit) setPlan([...plan.steps, step])
   }
-  function seek(value: number) {
-    if (show) {
-      music.currentTime = value
-      setNow(value)
-      scene.current.ready = false
-      setStarted(true)
-      finish(value >= duration)
-    } else {
-      scene.current.phase = value
-      setPhase(value)
-    }
+  function change(mode: Mode) {
+    reset()
+    setMode(mode)
+    choose(plan.steps[0] || step)
+    preview(mode === 'practice')
   }
-  function demonstrate(name: Step, quiz = false) {
-    if (show) pausedOnExit.current = playing
-    requestId.current++
-    music.pause()
-    setError(false)
-    change(quiz ? 'quiz' : 'lesson')
-    choose(name)
-    turn(false)
-    scene.current.lesson = name
-    scene.current.angle = 0
-    scene.current.phase = 0
-    setPhase(0)
-    changePlay(true)
-  }
-  function openShow() {
-    if (show) return
-    delete scene.current.lesson
-    scene.current.angle = 0
-    change('show')
-    changePlay(false)
-    if (pausedOnExit.current) begin()
-  }
-  function skip(by: number) {
-    // Seek a few milliseconds past the boundary so the media clock can round down safely.
-    if (show) seek(0.085 + Math.max(0, Math.min(routine.length - 1, move.index + by)) * phraseDuration)
-    else if (lesson) demonstrate(steps[(steps.indexOf(step) + by + steps.length) % steps.length])
-  }
-  function quiz() {
-    const batch = questions()
-    question(0)
-    newRound(batch)
-    score(0)
-    solve(false)
-    mark([])
-    done(false)
-    demonstrate(batch[0].answer, true)
-  }
-  function guess(option: Step) {
-    if (answer === option) {
-      if (!wrong.length) score(points + 1)
-      solve(true)
-    } else mark([...wrong, option])
-  }
-  function advance() {
-    if (index === round.length - 1) {
-      done(true)
-      reward('studio', 'quiz')
-      changePlay(false)
-      return
-    }
-    solve(false)
-    mark([])
-    question(index + 1)
-    demonstrate(round[index + 1].answer, true)
-  }
-  useEffect(() => {
-    function key(e: KeyboardEvent) {
-      if (e.altKey || e.ctrlKey || e.metaKey || e.repeat || e.target instanceof HTMLInputElement) return
-      if (e.code === 'Space' && !(e.target instanceof HTMLButtonElement)) {
-        e.preventDefault()
-        toggle()
-      }
-      if (e.key === 'ArrowRight') skip(1)
-      if (e.key === 'ArrowLeft') skip(-1)
-    }
-    window.addEventListener('keydown', key)
-    return () => window.removeEventListener('keydown', key)
-  })
-  const toggleLabel = playing
-    ? t('Pristabdyti', 'Pause')
-    : finished && show
-      ? t('Dar kartą', 'Replay')
-      : show && !started
-        ? t('Pradėti baletą', 'Start ballet')
-        : t('Tęsti', 'Resume')
-  const toggleIcon = playing ? <Pause fill="currentColor" /> : <Play fill="currentColor" />
+  const action = practice
+    ? t('Pagauk ritmą', 'Tap the beat')
+    : together
+      ? t('Šokime kartu', 'Dance together')
+      : t('Pradėti šokį', 'Start recital')
+  const title = practice ? t('Mokykis', 'Learn') : together ? t('Su šeima', 'Family') : t('Kurk', 'Create')
+  const songPicker = (
+    <label className="dance-music">
+      <Music2 size={19} />
+      <select
+        value={song.id}
+        onChange={(e) => setPlan(plan.steps, e.target.value)}
+        aria-label={t('Muzikos ištrauka', 'Music excerpt')}
+      >
+        {danceSongs.map((song) => (
+          <option key={song.id} value={song.id}>
+            {song.title[s.lang]} · {song.bpm} BPM · {song.composer}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+  if (original) return <Original home={() => switchView(false)} />
   return (
-    <main className={'studio ' + (show ? 'ballet-show' : 'ballet-class')}>
-      <div className="backcloth" style={{ backgroundImage: 'url(' + asset('/theatre.webp') + ')' }} />
-      <canvas
-        className="dance-stage"
-        ref={canvas}
-        aria-label={
-          show
-            ? t('Trys pelytės balerinos ir orkestras', 'Three ballet mice and an orchestra')
-            : lesson
-              ? title[0]
-              : t('Atspėk judesį', 'Guess the move')
-        }
-      />
+    <main className={'paper-ballet' + (performing ? ' performing' : '')}>
       <header>
-        <div className="row">
-          <IconButton title={t('Grįžti į meniu', 'Back to menu')} onClick={home}>
-            <ArrowLeft />
-          </IconButton>
-          <h1>{modes[3][s.lang]}</h1>
-        </div>
-        <nav className="tabs" aria-label={t('Šokių studijos režimas', 'Dance Studio mode')}>
-          <button aria-pressed={show} onClick={openShow}>
-            <Drama />
-            {t('Spektaklis', 'Performance')}
+        <IconButton title={t('Grįžti', 'Back')} onClick={active ? reset : home}>
+          <ArrowLeft />
+        </IconButton>
+        <h1>{modes[3][s.lang]}</h1>
+        {!active && (
+          <button
+            className="btn"
+            onClick={() => switchView(true)}
+            title={t('3D spektaklis, pamokos ir spėlionė', '3D ballet, lessons and quiz')}
+          >
+            <Rotate3D />
+            3D
           </button>
-          <button aria-pressed={lesson} onClick={() => demonstrate(show && started ? move.step : step)}>
-            <BookOpen />
-            {t('Judesiai', 'Moves')}
-          </button>
-          <button aria-pressed={mode === 'quiz'} onClick={quiz}>
-            <CircleHelp />
-            {t('Spėlionė', 'Quiz')}
-          </button>
-        </nav>
-        <div className="row">
-          <SoundButton />
-          <Fullscreen />
-        </div>
+        )}
+        <IconButton
+          title={t('Rodyti pozas be animacijos', 'Show still poses')}
+          className={reduced ? 'active' : ''}
+          aria-pressed={reduced}
+          onClick={() => still(!reduced)}
+        >
+          <Turtle />
+        </IconButton>
+        <SoundButton />
       </header>
-      {show ? (
-        <>
-          {finished && (
-            <div className="ovation">
-              <Sparkles />
-              Bravo!
-              <Sparkles />
-            </div>
+      <section className="recital-stage">
+        <img className="recital-backdrop" alt="" src={asset('/theatre.webp')} />
+        <Dancers
+          step={step}
+          sequence={sequence}
+          bpm={song.bpm}
+          reduced={reduced}
+          family={together}
+          preview={!active && practice}
+          recital={performing}
+          moving={playing || (!active && practice && demo)}
+          label={
+            (together ? t('Trys pelytės', 'Three mice') : t('Pelytė', 'Dancing mouse')) +
+            ' · ' +
+            moves[current][0]
+          }
+        />
+        <div className="recital-title">
+          {!active && practice && !reduced && (
+            <IconButton
+              title={demo ? t('Sustabdyk judesį', 'Pause move') : t('Parodyk judesį', 'Show move')}
+              onClick={() => preview(!demo)}
+            >
+              {demo ? <Pause /> : <Play />}
+            </IconButton>
           )}
-          {error && (
-            <p role="alert" className="ovation">
-              {t('Muzika nepasileido. Bandyk dar kartą.', 'Music could not start. Tap to retry.')}
-            </p>
-          )}
-          <section className="ballet-dock">
-            <div className="ballet-progress">
-              <span>{time(now)}</span>
-              <Slider
-                label={t('Spektaklio eiga', 'Performance position')}
-                max={duration}
-                value={now}
-                onChange={seek}
+          <div>
+            <b lang="fr">{moves[current][0]}</b>
+            <span>{moves[current][1 + s.lang]}</span>
+          </div>
+        </div>
+      </section>
+      <section className="recital-page">
+        {active ? (
+          status === 'loading' ? (
+            <div className="dance-message">
+              <Music2 />
+              <h2>{t('Ruošiame muziką…', 'Preparing music…')}</h2>
+              <progress
+                max={song.parts.length}
+                value={loaded}
+                aria-label={t('Paruoštos partijos', 'Parts ready')}
               />
-              <span>{time(duration)}</span>
-            </div>
-            <div className="ballet-strip">
-              <div className="piece">
-                <Music2 />
-                <span>
-                  <b>{fairy.title[s.lang]}</b>
-                  <small>{t('Piotras Čaikovskis', 'Pyotr Tchaikovsky')}</small>
-                </span>
-              </div>
-              <div className="row">
-                <IconButton
-                  title={t('Ankstesnis judesys', 'Previous move')}
-                  disabled={!move.index}
-                  onClick={() => skip(-1)}
-                >
-                  <ChevronLeft />
-                </IconButton>
-                <button className="btn primary" onClick={toggle} disabled={!source}>
-                  {toggleIcon}
-                  {toggleLabel}
-                </button>
-                <IconButton
-                  title={t('Kitas judesys', 'Next move')}
-                  disabled={move.index === routine.length - 1}
-                  onClick={() => skip(1)}
-                >
-                  <ChevronRight />
-                </IconButton>
-              </div>
-              <button className="learn-move" onClick={() => demonstrate(started ? move.step : 'passe')}>
-                <span>
-                  <small>{t('Mokytis judesio', 'Learn this move')}</small>
-                  <b lang="fr">{moves[started ? move.step : 'passe'][0]}</b>
-                </span>
-                <BookOpen />
+              <button className="btn" onClick={reset}>
+                {t('Atšaukti', 'Cancel')}
               </button>
             </div>
-          </section>
-        </>
-      ) : (
-        <>
-          <section className="dance-controls">
-            <div className="row">
-              <IconButton
-                title={t('Kartoti nuo pradžios', 'Restart move')}
-                onClick={() => {
-                  seek(0)
-                  changePlay(true)
-                }}
-              >
+          ) : finished ? (
+            <div className="dance-message" role="status">
+              <Sparkles />
+              <h2>{practice ? t('Ritmo pamoka', 'Rhythm lesson') : 'Bravo!'}</h2>
+              <p>
+                {practice
+                  ? hits.size
+                    ? t('Pataikei į ritmą', 'Beats in time') + ' · ' + hits.size + ' / ' + sequence.length * 8
+                    : t('Spausk didelį mygtuką su kiekvienu dūžiu.', 'Tap the big button on each beat.')
+                  : t('Judesiai', 'Moves') + ' · ' + plan.steps.length}
+              </p>
+              <button className="btn primary" onClick={start}>
                 <RotateCcw />
-              </IconButton>
-              <IconButton className="active" title={toggleLabel} onClick={toggle}>
-                {toggleIcon}
-              </IconButton>
-              <button
-                className={'btn' + (slow ? ' active' : '')}
-                aria-pressed={slow}
-                onClick={() => {
-                  scene.current.slow = !slow
-                  slowDown(!slow)
-                }}
-              >
-                {t('Lėčiau', 'Slow')} ½×
+                {t('Dar kartą', 'Replay')}
               </button>
-              <IconButton
-                title={t('Vaizdas iš šono', 'Side view')}
-                aria-pressed={side}
-                className={side ? 'active' : ''}
-                onClick={() => {
-                  scene.current.angle = side ? 0 : Math.PI / 2
-                  turn(!side)
-                }}
-              >
-                <Rotate3D />
-              </IconButton>
+              <button className="btn" onClick={() => change('recital')}>
+                <Plus />
+                {t('Kurk šokį', 'Create a dance')}
+              </button>
             </div>
-            <Slider
-              label={t('Judesio eiga', 'Move position')}
-              step={0.001}
-              value={phase}
-              onChange={(v) => {
-                changePlay(false)
-                seek(v)
-              }}
-            />
-          </section>
-          <section className="dance-sheet sheet">
-            {lesson ? (
-              <>
-                <div className="dance-heading">
-                  <IconButton title={t('Ankstesnis judesys', 'Previous move')} onClick={() => skip(-1)}>
-                    <ChevronLeft />
-                  </IconButton>
-                  <div aria-live="polite">
-                    <h2 lang="fr">{title[0]}</h2>
-                    <strong>{title[1 + s.lang]}</strong>
-                  </div>
-                  <IconButton title={t('Kitas judesys', 'Next move')} onClick={() => skip(1)}>
-                    <ChevronRight />
-                  </IconButton>
+          ) : (
+            <div className="dance-message">
+              <small>
+                {title} · {clock.index + 1} / {sequence.length}
+              </small>
+              <h2 aria-live="polite">
+                {clock.countIn
+                  ? t('Pasiruošk', 'Get ready') + ' · ' + clock.countIn
+                  : practice
+                    ? t('Paliesk kas dūžį', 'Tap on each beat')
+                    : together
+                      ? clock.index % 2 === 0
+                        ? t('Stebėkite', 'Watch')
+                        : t('Visi kartu!', 'All together!')
+                      : moves[current][1 + s.lang]}
+              </h2>
+              <div className="recital-beats" aria-hidden>
+                {Array.from({ length: 8 }, (_, i) => (
+                  <b key={i} className={clock.beat % 8 === i ? 'current' : ''}>
+                    {hits.has(clock.index * 8 + i) ? <Check /> : i + 1}
+                  </b>
+                ))}
+              </div>
+              {practice ? (
+                <button
+                  className="btn primary recital-tap"
+                  disabled={!playing}
+                  onPointerDown={(e) => {
+                    e.preventDefault()
+                    tap()
+                  }}
+                  onClick={(e) => {
+                    if (!e.detail) tap()
+                  }}
+                >
+                  <Hand /> {t('Paliesk!', 'Tap!')} <span>{hits.size}</span>
+                </button>
+              ) : (
+                <p>{prompts[current][s.lang]}</p>
+              )}
+              {!practice && (
+                <small>
+                  {next
+                    ? t('Toliau', 'Next') + ' · ' + moves[next][1 + s.lang]
+                    : t('Paskutinis judesys', 'Last move')}
+                </small>
+              )}
+              <div className="recital-actions">
+                <button className="btn" onClick={playing ? pause : resume}>
+                  {playing ? <Pause /> : <Play />}
+                  {playing ? t('Pauzė', 'Pause') : t('Tęsti', 'Resume')}
+                </button>
+                <IconButton title={t('Iš pradžių', 'Restart')} onClick={start}>
+                  <RotateCcw />
+                </IconButton>
+                <IconButton title={t('Baigti šokį', 'Leave recital')} onClick={reset}>
+                  <ArrowLeft />
+                </IconButton>
+              </div>
+            </div>
+          )
+        ) : (
+          <>
+            <nav aria-label={t('Šokių pamokos', 'Dance lessons')} className="dance-modes">
+              <button aria-pressed={practice} onClick={() => change('practice')}>
+                <BookOpen />
+                {t('Mokykis', 'Learn')}
+              </button>
+              <button aria-pressed={mode === 'recital'} onClick={() => change('recital')}>
+                <Sparkles />
+                {t('Kurk', 'Create')}
+              </button>
+              <button aria-pressed={together} onClick={() => change('family')}>
+                <Users />
+                {t('Su šeima', 'Family')}
+              </button>
+            </nav>
+            {together ? (
+              <div className="dance-family">
+                <h2>{t('Judesio aidas', 'Dance echo')}</h2>
+                <p>
+                  {t(
+                    'Atsistokite saugiu atstumu. Stebėkite vidurinę pelytę, tada visi pakartokite judesį.',
+                    'Space yourselves apart. Watch the middle mouse, then repeat the move together.',
+                  )}
+                </p>
+                <div>
+                  {plan.steps.map((step, i) => (
+                    <Miniature key={i} step={step} />
+                  ))}
                 </div>
-                <p>{title[3 + s.lang]}</p>
-                <div className="dance-grid">
-                  {steps.map((key) => (
-                    <button key={key} aria-pressed={key === step} onClick={() => demonstrate(key)}>
-                      <img src={asset('/ballet/' + key + '.webp')} alt="" />
-                      <span lang="fr">{moves[key][0]}</span>
+                <button className="btn" onClick={() => change('recital')}>
+                  {plan.steps.length ? t('Keisti judesius', 'Edit steps') : t('Pridėk judesį', 'Add a step')}{' '}
+                  <ChevronRight />
+                </button>
+              </div>
+            ) : (
+              <>
+                {practice ? (
+                  <p role="status">{prompts[step][s.lang]}</p>
+                ) : (
+                  <div className="recital-plan">
+                    <div className="recital-slots" ref={timeline}>
+                      {plan.steps.map((move, i) => (
+                        <button
+                          key={i}
+                          onClick={() => setPlan(plan.steps.filter((_, k) => k !== i))}
+                          aria-label={t('Pašalinti', 'Remove') + ' ' + (i + 1) + ' · ' + moves[move][0]}
+                        >
+                          <Miniature step={move} />
+                          <b aria-hidden>{i + 1}</b>
+                          <Minus size={13} />
+                        </button>
+                      ))}
+                      {plan.steps.length < limit && (
+                        <span>
+                          {plan.steps.length
+                            ? plan.steps.length + ' / ' + limit
+                            : t('Pasirink judesius', 'Choose moves')}
+                        </span>
+                      )}
+                    </div>
+                    <IconButton
+                      title={t('Atšaukti paskutinį', 'Undo last step')}
+                      disabled={!plan.steps.length}
+                      onClick={() => setPlan(plan.steps.slice(0, -1))}
+                    >
+                      <Undo2 />
+                    </IconButton>
+                  </div>
+                )}
+                <div className="recital-steps">
+                  {exercises.map((move) => (
+                    <button
+                      key={move}
+                      aria-pressed={practice ? move === step : undefined}
+                      onClick={() => select(move)}
+                      disabled={mode === 'recital' && plan.steps.length === limit}
+                      title={moves[move][1 + s.lang]}
+                    >
+                      <Miniature step={move} />
+                      <span lang="fr">
+                        {moves[move][0].replace('Battement tendu', 'Tendu').replace('Demi-plié', 'Plié')}
+                      </span>
                     </button>
                   ))}
                 </div>
               </>
-            ) : complete ? (
-              <div className="guess">
-                <Trophy size={50} />
-                <h2>{t('Puikus pasirodymas!', 'Lovely performance!')}</h2>
-                <p>
-                  {t('Iš pirmo karto atspėjai', 'Correct on the first try')}{' '}
-                  <b>
-                    {points} / {steps.length}
-                  </b>
-                </p>
-                <button className="btn primary" onClick={quiz}>
-                  {t('Dar kartą', 'Play again')}
-                </button>
-                <button className="btn" onClick={() => demonstrate(step)}>
-                  {t('Kartoti judesius', 'Review moves')}
-                </button>
-              </div>
-            ) : (
-              <div className="guess">
-                <strong>
-                  {index + 1} / {steps.length}
-                </strong>
-                <h2>{t('Koks tai judesys?', 'Which move is this?')}</h2>
-                {options.map((o) => (
-                  <button
-                    key={o}
-                    lang="fr"
-                    disabled={wrong.includes(o) || solved}
-                    className={'btn' + (solved && o === answer ? ' active' : '')}
-                    onClick={() => guess(o)}
-                  >
-                    {moves[o][0]}
-                    {solved && o === answer && <Check />}
-                  </button>
-                ))}
-                <p role="status">
-                  {solved
-                    ? t('Teisingai! ', 'Correct! ') + title[1 + s.lang]
-                    : wrong.length
-                      ? t('Pabandyk dar kartą!', 'Try again!')
-                      : t('Stebėk pelytę ir pasirink pavadinimą.', 'Watch the mouse and pick a name.')}
-                </p>
-                {solved && (
-                  <button className="btn primary" onClick={advance}>
-                    {index === steps.length - 1
-                      ? t('Rezultatas', 'Results')
-                      : t('Kitas judesys', 'Next move')}
-                    <ChevronRight />
-                  </button>
-                )}
-              </div>
             )}
-          </section>
-        </>
-      )}
+            {status === 'error' && (
+              <p role="alert">{t('Muzika nepasiekiama. Bandyk vėl.', 'Music unavailable. Try again.')}</p>
+            )}
+            <div className="recital-bottom">
+              {songPicker}
+              <button className="btn primary" disabled={!sequence.length} onClick={start}>
+                <Play fill="currentColor" />
+                {action}
+              </button>
+            </div>
+          </>
+        )}
+      </section>
     </main>
   )
 }
