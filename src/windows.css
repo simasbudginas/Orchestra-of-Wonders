@@ -514,3 +514,17 @@ progress {
     min-height: 68px;
   }
 }
+.quiz-chain {
+  display: block;
+  color: #ffde8e;
+  font: 800 13px/1.2 var(--display);
+  margin-top: 3px;
+}
+@media (max-height: 610px) {
+  .quiz {
+    gap: 4px;
+  }
+  .quiz-chain {
+    font-size: 12px;
+  }
+}

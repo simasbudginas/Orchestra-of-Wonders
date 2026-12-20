@@ -73,3 +73,11 @@ describe('Moon Lake repeat crossings', () => {
     }
   })
 })
+
+it('only continues an unassisted streak through saves, course changes and crossings', () => {
+  const state = sanitizeMoon({ index: 3, clean: 3, chain: 11 })
+  expect(finishCrossing({ ...state, chain: 12 }, 4).chain).toBe(12)
+  expect(sanitizeMoon({ ...state, level: 2 }).chain).toBe(11)
+  expect(sanitizeMoon({ ...state, assisted: true }).chain).toBe(0)
+  expect(sanitizeMoon({ chain: -1 }).chain).toBe(0)
+})

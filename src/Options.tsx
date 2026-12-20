@@ -1,3 +1,5 @@
+import RecordBoard, { type Replay } from './village/RecordBoard'
+import { trailWorlds } from './trail/melody'
 import { carols } from './carols'
 import { journey, route } from './village/path'
 import type { Player } from './village/players'
@@ -192,7 +194,8 @@ export function Settings({ academy = false }: { academy?: boolean }) {
   )
 }
 
-export function Achievements({ player }: { player: Player & { stars: number } }) {
+export function Achievements({ player, play }: { player: Player & { stars: number }; play: Replay }) {
+  const [page, go] = useState(0)
   const keys = Object.keys(player.earned)
   const count = (category: string) => keys.filter((key) => key.startsWith(category + ':')).length
   const {
@@ -204,6 +207,24 @@ export function Achievements({ player }: { player: Player & { stars: number } })
   const prizes = [
     [Map, t('Mano kelias', 'My journey'), journey(player).count, route.length],
     [Music, t('Rasos tako melodija', 'Dewdrop melody'), Number(!!player.earned['trail:meadow']), 1],
+    [
+      Music,
+      t('Tako melodijų rinkinys', 'Trail songbook'),
+      trailWorlds.filter((w) => player.earned['trail:' + w.id]).length,
+      trailWorlds.length,
+    ],
+    [
+      BookOpen,
+      t('Pelėdos bičiulis', 'Owl’s friend'),
+      keys.filter((k) => k.startsWith('library:story-')).length,
+      10,
+    ],
+    [
+      BookOpen,
+      t('Mįslių detektyvas', 'Riddle detective'),
+      keys.filter((k) => k.startsWith('library:mystery-')).length,
+      18,
+    ],
     [Star, t('Slapta tako žvaigždė', 'Hidden trail star'), Number(!!player.earned['trail:star']), 1],
     [
       Headphones,
@@ -251,45 +272,57 @@ export function Achievements({ player }: { player: Player & { stars: number } })
   ] as const
   return (
     <Modal title={t('Pasiekimai', 'Achievements')}>
-      <div className="achievements">
-        {prizes.map(([Symbol, title, n, goal]) => (
-          <div key={title} className={n >= goal ? 'won' : ''}>
-            <Symbol />
-            {title}
-            <b>{n >= goal ? <Check /> : n + ' / ' + goal}</b>
-          </div>
-        ))}
-      </div>
-      <div className="medal-list">
-        <h3>
-          <Trophy size={20} /> {t('Ritmo rekordai', 'Rhythm records')}
-        </h3>
-        {!results.length && (
-          <p>
-            {t(
-              'Užbaik ritmo kūrinį ir čia pamatysi savo rekordą.',
-              'Finish a rhythm song to see your personal best here.',
-            )}
-          </p>
-        )}
-        {results.map(([key, r]) => {
-          const [song, id, diff, version] = key.split(':')
-          return (
-            <div className="setting" key={key}>
-              <div>
-                {songs.find((x) => x.id === song)?.title[l]}
-                <p>
-                  {instruments[+id]?.name[l]} · {levels[+diff]?.[l]}
-                  {Number(version) !== chartVersion && t(' · Ankstesnė versija', ' · Earlier version')}
-                </p>
-              </div>
-              <div>
-                {r.score} · {r.accuracy.toFixed(1)}%<p>{medals[r.medal][l]}</p>
-              </div>
+      <Tabs
+        options={[t('Rekordai', 'Records'), t('Ženkleliai', 'Badges')]}
+        index={page}
+        select={go}
+        label={t('Skiltis', 'Section')}
+      />
+      {page === 0 ? (
+        <RecordBoard play={play} />
+      ) : (
+        <div className="achievements" style={{ marginTop: 16 }}>
+          {prizes.map(([Symbol, title, n, goal]) => (
+            <div key={title} className={n >= goal ? 'won' : ''}>
+              <Symbol />
+              {title}
+              <b>{n >= goal ? <Check /> : n + ' / ' + goal}</b>
             </div>
-          )
-        })}
-      </div>
+          ))}
+        </div>
+      )}
+      {page === 0 && (
+        <div className="medal-list">
+          <h3>
+            <Trophy size={20} /> {t('Ritmo rekordai', 'Rhythm records')}
+          </h3>
+          {!results.length && (
+            <p>
+              {t(
+                'Užbaik ritmo kūrinį ir čia pamatysi savo rekordą.',
+                'Finish a rhythm song to see your personal best here.',
+              )}
+            </p>
+          )}
+          {results.map(([key, r]) => {
+            const [song, id, diff, version] = key.split(':')
+            return (
+              <div className="setting" key={key}>
+                <div>
+                  {songs.find((x) => x.id === song)?.title[l]}
+                  <p>
+                    {instruments[+id]?.name[l]} · {levels[+diff]?.[l]}
+                    {Number(version) !== chartVersion && t(' · Ankstesnė versija', ' · Earlier version')}
+                  </p>
+                </div>
+                <div>
+                  {r.score} · {r.accuracy.toFixed(1)}%<p>{medals[r.medal][l]}</p>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+      )}
     </Modal>
   )
 }
@@ -351,18 +384,25 @@ export function Help({ academy = false }: { academy?: boolean }) {
             'Tap Explain to hear what to do. Finish one step to see the next. Tap My journey to pick any step. Open Solo to play, learn, create or perform.',
           )}
         </p>
+        <h3>{t('Rekordai', 'Records')}</h3>
+        <p>
+          {t(
+            'Spausk „Pasiekimai“. Prie žaidimo matysi savo geriausią rezultatą ir datą. Paliesk žaidimo pavadinimą, kad vėl pabandytum.',
+            'Open Awards to see your personal records and dates. Tap a game to try again.',
+          )}
+        </p>
         <h3>{t('Rasos takas', 'Dewdrop trail')}</h3>
         <p>
           {t(
-            'Pelytė bėga pati. Prie akmens paliesk ekraną arba spausk rodyklę aukštyn. Surink aštuonias natas. Melodijos ieškok savo namuose.',
-            'Mouse runs on her own. At a stone, tap the screen or press Up. Collect eight notes. Find the tune in your home.',
+            'Pelytė bėga pati. Paliesk ekraną arba spausk rodyklę aukštyn, kad peršoktum akmenį. Pradedi su trimis gyvybėmis. Širdelė grąžina vieną gyvybę. Nuo penkto lygio prabėk po varpeliais. Kiekvienoje iš aštuonių vietų tavęs laukia nauja melodija namams.',
+            'Mouse runs on her own. Tap the screen or press Up to jump over stones. You start with three lives. A heart gives one back. From level five, run under bells. Each of the eight places has a new tune for your home.',
           )}
         </p>
         <h3>{t('Istorijos', 'Stories')}</h3>
         <p>
           {t(
-            'Pasirink Pelėdos istoriją. Pažiūrėk, kaip keičiasi scena, įsiklausyk į muziką ir paliesk atsakymą. Visas istorijas gali išgirsti dar kartą.',
-            'Choose an owl story. Watch the scene change, listen to the music, and tap your answer. You can play every story again.',
+            'Pasirink Pelėdos istoriją. Pažiūrėk, kaip keičiasi scena, įsiklausyk į muziką ir paliesk atsakymą. Kai išgirsi visas dešimt istorijų, išbandyk Pelėdos mįsles.',
+            'Choose an owl story. Watch the scene change, listen to the music, and tap your answer. After all ten stories, try Owl’s riddles.',
           )}
         </p>
         <p>

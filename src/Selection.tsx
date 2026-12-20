@@ -21,7 +21,8 @@ import { songs } from './music'
 import { AcademySound } from './academy/sound'
 import './selection.css'
 import { instruments } from './instruments'
-import { type Result, type Difficulty } from './rhythm'
+import { keepRun, type TourResult, type RhythmRun, type TourStop, type Difficulty } from './rhythm'
+import { readBest, formatDate } from './village/records'
 import { scoreKey } from './save'
 import { SettingsButton, SoundButton } from './Menu'
 import { useGame, IconButton, levels, medals, modes, Tabs, time, Modal } from './ui'
@@ -43,6 +44,7 @@ type SelectionProps = {
   setChoice: (selection: SelectionState) => void
   home: () => void
   start: (practice?: boolean) => void
+  continueTour: (stop: TourStop, prior?: RhythmRun) => void
 }
 export function Selection(props: SelectionProps) {
   const { choice, setChoice, home, guided, overlay } = props
@@ -53,6 +55,7 @@ export function Selection(props: SelectionProps) {
           home={home}
           guided={guided}
           overlay={overlay}
+          continueTour={props.continueTour}
           full={() => setChoice({ ...choice, full: true })}
         />
       </Suspense>
@@ -284,22 +287,27 @@ export function Results({
   choice,
   result,
   replay,
+  continueTour,
   back,
   home,
 }: {
   choice: SelectionState
-  result?: Result & { best: boolean }
+  result?: TourResult
+  continueTour: SelectionProps['continueTour']
   replay: () => void
   back: () => void
   home: () => void
 }) {
   const {
     s: { lang: l },
+    musician,
     t,
   } = useGame()
   const song = songs[choice.index]
+  const [difficulty, change] = useState(choice.difficulty)
+  const personal = readBest(musician, 'rhythm')
   return (
-    <main className="centered">
+    <main className="centered tour-results">
       <section className="sheet result">
         <Medal className={'award m' + (result?.medal ?? 3)} size={84} />
         <h1>
@@ -328,7 +336,52 @@ export function Results({
                 <b>{result.combo}</b>
               </div>
             </div>
-            {result.best && <h3>{t('Naujas rekordas!', 'New high score!')}</h3>}
+            <div className="tour-sum">
+              <strong>
+                {t('Turas', 'Tour')} · {t('Ratas', 'Round')} {result.run.rounds} · {result.run.points}{' '}
+                {t('tšk.', 'pts')}
+              </strong>
+              {personal && (
+                <span>
+                  <Trophy size={17} />
+                  {result.newRecord
+                    ? t('Naujas rekordas!', 'New tour best!')
+                    : t('Turo rekordas', 'Tour best')}{' '}
+                  {personal.score}
+                  <time dateTime={personal.at}>{formatDate(personal.at, l)}</time>
+                </span>
+              )}
+              {result.best && !result.newRecord && <span>{t('Kūrinio rekordas!', 'New song best!')}</span>}
+            </div>
+            <p>
+              {keepRun(result)
+                ? t('Tęsk turą ir rink taškus toliau!', 'Keep the tour going and add to your score!')
+                : t(
+                    'Naujas turas! Surink 50 % ir tęsk su taškais.',
+                    'New tour! Reach 50% to carry your points.',
+                  )}
+            </p>
+            <Tabs
+              label={t('Kito kūrinio sunkumas', 'Next song difficulty')}
+              options={levels.map((n) => n[l])}
+              index={difficulty}
+              select={change}
+            />
+            <button
+              className="btn primary tour-next"
+              onClick={() =>
+                continueTour({ ...result.next, difficulty }, keepRun(result) ? result.run : undefined)
+              }
+            >
+              <img src={picture(songs[result.next.index].id)} alt="" />
+              <span>
+                {keepRun(result) ? t('Tęsti turą', 'Continue tour') : t('Kitas kūrinys', 'Next song')}
+                <small>
+                  {songs[result.next.index].title[l]} · {instruments[result.next.id].name[l]}
+                </small>
+              </span>
+              <ChevronRight />
+            </button>
           </>
         ) : (
           <p>{t('Dabar gali žaisti ir rinkti taškus.', 'Play for points when you’re ready.')}</p>
@@ -341,9 +394,9 @@ export function Results({
             <ListMusic />
             {t('Kūriniai', 'Songs')}
           </button>
-          <button className="btn primary" onClick={replay}>
+          <button className={result ? 'btn' : 'btn primary'} onClick={replay}>
             {result ? <RotateCcw /> : <Play />}
-            {result ? t('Dar kartą', 'Play again') : t('Žaisti', 'Play')}
+            {result ? t('Iš naujo', 'Restart') : t('Žaisti', 'Play')}
           </button>
         </div>
       </section>

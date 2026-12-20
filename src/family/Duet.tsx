@@ -349,7 +349,21 @@ export default function Duet(props: RoundProps) {
               <RotateCcw />
               {t('Kartoti', 'Play again')}
             </button>
-            <button className="btn primary" disabled={blocked} onClick={() => onFinish(result.scores)}>
+            <button
+              className="btn primary"
+              disabled={blocked}
+              onClick={() =>
+                onFinish(result.scores, {
+                  duet: {
+                    song: (song + 1) % pieces.length,
+                    lead: (game.lead + 1) % players.length,
+                    timed,
+                    speed,
+                    metronome,
+                  },
+                })
+              }
+            >
               <Trophy />
               {t('Rezultatai', 'Results')}
             </button>

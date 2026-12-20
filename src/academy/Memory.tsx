@@ -13,62 +13,39 @@ import {
 } from 'lucide-react'
 import { useGame } from '../ui'
 import { noteName } from './notes'
+import { memoryPhrases } from './rounds'
 import type { AcademySound } from './sound'
 import Piano from './Piano'
 import Staff from './Staff'
 import './memory.css'
 
-type Tune = {
-  notes: number[]
-  beats?: number[]
-  title?: [string, string]
-}
-
-const lessons: Tune[][] = [
-  [{ notes: [60, 64] }, { notes: [64, 62] }, { notes: [60, 67] }],
-  [{ notes: [60, 62, 64] }, { notes: [67, 64, 62] }, { notes: [64, 64, 67] }],
-  [
-    { notes: [67, 64, 62, 60] },
-    { notes: [60, 62, 64, 60], title: ['Broli Jonai', 'Frère Jacques'] },
-    { notes: [67, 67, 64, 60], title: ['Du gaideliai', 'Two Little Roosters'] },
-  ],
-  [
-    { notes: [60, 64, 67, 69, 67] },
-    { notes: [64, 62, 60, 62, 64] },
-    { notes: [67, 67, 69, 72, 71], title: ['Su gimimo diena', 'Happy Birthday'] },
-  ],
-  [
-    { notes: [64, 64, 65, 67, 67, 65, 64, 62], title: ['Odė džiaugsmui', 'Ode to Joy'] },
-    { notes: [60, 62, 64, 60, 60, 62, 64, 60], title: ['Broli Jonai', 'Frère Jacques'] },
-    { notes: [67, 67, 64, 60, 67, 67, 64, 60], title: ['Du gaideliai', 'Two Little Roosters'] },
-  ],
-  [
-    {
-      notes: [64, 64, 64, 64, 64, 64],
-      beats: [1, 1, 2, 1, 1, 2],
-      title: ['Skamba varpeliai', 'Jingle Bells'],
-    },
-    { notes: [64, 65, 67, 64, 65, 67], beats: [1, 1, 2, 1, 1, 2], title: ['Broli Jonai', 'Frère Jacques'] },
-    {
-      notes: [67, 67, 65, 65, 64, 64, 62],
-      beats: [1, 1, 1, 1, 1, 1, 2],
-      title: ['Žiba žiba žvaigždelė', 'Twinkle, Twinkle, Little Star'],
-    },
-  ],
-]
-
 type Props = {
   sound: AcademySound
   level: number
   blocked: boolean
+  timbre: number
+  replay: boolean
+  onSolve: (unaided: boolean) => void
   onAttempt: (pitch: number, correct: boolean) => void
   onComplete: (stars: number) => void
 }
 
-export default function Memory({ sound, level, blocked, onAttempt, onComplete }: Props) {
+export default function Memory({
+  sound,
+  level,
+  replay,
+  timbre,
+  blocked,
+  onAttempt,
+  onSolve,
+  onComplete,
+}: Props) {
   const { s, t } = useGame()
   const [round, setRound] = useState(0)
-  const { notes, beats, title } = lessons[level][round]
+  const [fresh] = useState(() => memoryPhrases(level, replay))
+  const [examples, showExamples] = useState(false)
+  const phrases = examples ? memoryPhrases(level, false) : fresh
+  const { notes, beats, title } = phrases[round]
   const beat = beats ? 0.62 : 0.72
   const [heard, setHeard] = useState(false)
   const [playing, setPlaying] = useState(false)
@@ -85,8 +62,9 @@ export default function Memory({ sound, level, blocked, onAttempt, onComplete }:
   const perfect = useRef(0)
   const assisted = useRef(false)
   const judged = useRef(0)
+  const scored = useRef(0)
   const done = step === notes.length
-  const last = round === lessons[level].length - 1
+  const last = round === phrases.length - 1
   const ready = heard && !playing && !done && !blocked
 
   const silence = useCallback(() => {
@@ -128,12 +106,12 @@ export default function Memory({ sound, level, blocked, onAttempt, onComplete }:
     setTiming(0)
     setError(false)
     try {
-      await sound.unlock()
+      await Promise.all([sound.unlock(), sound.prepare([timbre])])
       if (ticket !== generation.current) return
       let delay = 0.1
       notes.forEach((pitch, index) => {
         const duration = beat * (beats?.[index] ?? 1)
-        sound.note(pitch, 25, duration * 0.79, delay)
+        sound.note(pitch, timbre, duration * 0.79, delay)
         timers.current.push(window.setTimeout(() => setActive(index), delay * 1000))
         delay += duration
       })
@@ -157,9 +135,10 @@ export default function Memory({ sound, level, blocked, onAttempt, onComplete }:
     const correct = pitch === notes[step]
     sound.note(pitch, 25, correct ? (beats?.[step] ?? 1) * beat * 0.79 : 0.4)
     // Each new position contributes a single unaided answer to pitch statistics.
-    if (step >= judged.current) {
+    const unaided = step >= judged.current && !help
+    if (unaided) {
       judged.current = step + 1
-      if (!help) onAttempt(notes[step], correct)
+      onAttempt(notes[step], correct)
     }
     if (!correct) {
       setWrong(pitch)
@@ -180,6 +159,11 @@ export default function Memory({ sound, level, blocked, onAttempt, onComplete }:
     } else {
       setTiming(0)
     }
+    // A rhythm retry reuses this phrase without paying twice.
+    if (step >= scored.current) {
+      scored.current = step + 1
+      onSolve(unaided && Math.abs(deviation) <= beat * 0.47)
+    }
     lastTap.current = now
     setWrong(undefined)
     setStep(step + 1)
@@ -197,6 +181,7 @@ export default function Memory({ sound, level, blocked, onAttempt, onComplete }:
       setRound(round + 1)
       assisted.current = false
       judged.current = 0
+      scored.current = 0
       setHelp(false)
       setHeard(false)
     }
@@ -242,11 +227,18 @@ export default function Memory({ sound, level, blocked, onAttempt, onComplete }:
         <div className="memory-top">
           <span>
             <Music2 size={18} />
-            {t('Melodija', 'Tune')} {round + 1} / {lessons[level].length}
+            {t('Melodija', 'Tune')} {round + 1} / {phrases.length}
           </span>
-          <span className="memory-count">
-            {step} / {notes.length} {t('natų', 'notes')}
-          </span>
+          {replay && !round && !heard && !playing && !help ? (
+            <button className="memory-swap" onClick={() => showExamples(!examples)}>
+              <RotateCcw size={15} />
+              {examples ? t('Naujos melodijos', 'New melodies') : t('Pavyzdžiai', 'Original tunes')}
+            </button>
+          ) : (
+            <span className="memory-count">
+              {step} / {notes.length} {t('natų', 'notes')}
+            </span>
+          )}
         </div>
         {help || done ? (
           <div className="ak-paper memory-stage">

@@ -184,6 +184,61 @@ export class RhythmJudge {
 export const lessonTempos = [60, 76, 92]
 export const lessonSizes = [4, 6, 8]
 
+export type RhythmRun = { points: number; rounds: number }
+export type TourStop = { index: number; id: number; difficulty: Difficulty }
+export type Tour = RhythmRun & { song: string; id: number; difficulty: Difficulty }
+export type TourResult = Result & { best: boolean; newRecord: boolean; run: RhythmRun; next: TourStop }
+export const keepRun = (score: Result) => score.accuracy >= 50
+export function addRound(run: RhythmRun | undefined, score: Result): RhythmRun {
+  return { points: (run?.points ?? 0) + score.score, rounds: (run?.rounds ?? 0) + 1 }
+}
+
+// Keep the player's difficulty. After a full circuit, move to the next part
+// so the second visit to the same song plays a new line in the ensemble.
+export function nextStop(songs: Song[], { index, id, difficulty }: TourStop, rounds: number): TourStop {
+  const part = songs[index].parts.findIndex((instrument) => instrument.id === id)
+  const next = (index + 1) % songs.length
+  const parts = songs[next].parts
+  const position = (Math.max(0, part) + Number(rounds % songs.length === 0)) % parts.length
+  return { index: next, id: parts[position].id, difficulty }
+}
+
+// Use stable song and instrument IDs for a checkpoint. Only use a saved
+// selection if that part still exists in the installed arrangement.
+export function resumeStop(songs: Song[], tour?: Tour): TourStop | undefined {
+  if (!tour) return
+  const index = songs.findIndex((s) => s.id === tour.song && s.parts.some((p) => p.id === tour.id))
+  if (index >= 0) return { index, id: tour.id, difficulty: tour.difficulty }
+}
+
+function readRun(value: unknown): RhythmRun | undefined {
+  const run = value as RhythmRun | undefined
+  if (
+    run &&
+    Number.isSafeInteger(run.rounds) &&
+    run.rounds > 0 &&
+    run.rounds <= 1e6 &&
+    Number.isSafeInteger(run.points) &&
+    run.points > 0 &&
+    run.points <= 1e12
+  )
+    return { points: run.points, rounds: run.rounds }
+}
+
+function readTour(value: unknown): Tour | undefined {
+  const run = readRun(value)
+  if (!run) return
+  const { song, id, difficulty } = value as Tour
+  if (
+    typeof song === 'string' &&
+    /^[a-z0-9-]{1,60}$/.test(song) &&
+    Number.isSafeInteger(id) &&
+    id >= 0 &&
+    [0, 1, 2].includes(difficulty)
+  )
+    return { ...run, song, id, difficulty }
+}
+
 export function sanitizePractice(value: unknown) {
   const v = (value && typeof value === 'object' ? value : {}) as Record<string, unknown>
   const count = (raw: unknown, max: number) =>
@@ -197,6 +252,8 @@ export function sanitizePractice(value: unknown) {
     step: count(v.step, lessonSizes.length - 1),
     tempo: count(v.tempo, lessonTempos.length - 1),
     turns: v.turns === true,
+    solo: readRun(v.solo),
+    tour: readTour(v.tour),
     rounds: list(v.rounds, 1000000),
     teamTurns: list(v.teamTurns, 1000000),
     streak: list(v.streak, 2),
@@ -222,6 +279,7 @@ export function finishLesson(progress: PracticeProgress, result: Result) {
     ),
     best: progress.best.map((n, i) => (i === slot ? Math.max(result.score, n) : n)),
     points: progress.points + result.score,
+    solo: progress.turns ? progress.solo : keepRun(result) ? addRound(progress.solo, result) : undefined,
   }
 }
 
@@ -241,13 +299,24 @@ export function practiceScore(progress: PracticeProgress) {
     [2, 1, 0, 1],
   ]
   const lead = variant % 2 ? 4 : 26
-  const times = Array.from({ length: count }, (_, i) => 1 + i * 2)
+  // Once the first two phrases are familiar, sometimes leave a quiet
+  // space in the answer. Preserve the full interval for every target.
+  const pause = variant % 4 === 2 ? count / 2 : variant % 4 === 3 ? count - 1 : count
+  const times = Array.from({ length: count }, (_, i) => 1 + i * 2 + Number(i >= pause))
+  const twoLanes = [
+    [0, 1, 0, 1],
+    [1, 0, 1, 0],
+    [0, 0, 1, 1],
+    [0, 1, 1, 0],
+  ]
+  const pattern = (step === 2 ? patterns : twoLanes)[variant % 4]
   const part = times.map((pulse, i) => {
-    const lane = step === 2 ? patterns[variant % patterns.length][i % 4] : i % (step + 1)
+    const lane = pattern[i % pattern.length]
     const pitch = root + (step ? [0, 4, 7][lane] : [0, 4, 7, 12][i])
     return { time: pulse * beat, pitch, velocity: 0.85, duration: 0.75 * beat }
   })
-  const pulse = Array.from({ length: count * 2 + 1 }, (_, i) => ({
+  const length = times[count - 1] + 2
+  const pulse = Array.from({ length }, (_, i) => ({
     time: i * beat,
     pitch: root + (i % 2 ? -5 : -12),
     duration: beat * (i % 2 ? 0.32 : 0.52),
@@ -260,7 +329,7 @@ export function practiceScore(progress: PracticeProgress) {
     world: ['Žvaigždžių takas', 'Star trail'],
     ensemble: ['Duetas', 'Duet'],
     bpm,
-    duration: beat * (count * 2 + 1.3),
+    duration: beat * (length + 0.3),
     parts: [
       { id: lead, notes: part },
       { id: 25, notes: pulse },

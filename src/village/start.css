@@ -833,3 +833,14 @@
     margin-top: 5px;
   }
 }
+.owl-count {
+  position: absolute;
+  top: 5px;
+  right: 6px;
+  border-radius: 16px;
+  background: #26123deb;
+  border: 1px solid #ffdc8a;
+  color: #ffecab;
+  padding: 2px 8px;
+  font: 800 14px/1.3 var(--display);
+}

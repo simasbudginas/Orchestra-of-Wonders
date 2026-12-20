@@ -2,7 +2,7 @@ import { availableWorks, melodyFor } from '../catalog/works'
 import { fresh } from '../composer/library'
 import type { Piece, Tone } from '../composer/theory'
 import type { Lang } from '../save'
-import { trailMelody } from '../trail/melody'
+import { trailWorlds } from '../trail/melody'
 import type { Player } from '../village/players'
 import { melody, secretId, tempo } from '../village/secret'
 import { stock } from './decor'
@@ -56,12 +56,14 @@ export function pieceTune(piece: Piece, lang: Lang): Tune {
 
 export function homeTunes(player: Pick<Player, 'earned'>, pieces: Piece[], lang: Lang): Tune[] {
   const tunes = pieces.map((piece) => pieceTune(piece, lang))
-  if (player.earned['trail:meadow'] > 0) {
+  for (const trailMelody of trailWorlds) {
+    const id = 'trail:' + trailMelody.id
+    if (!player.earned[id]) continue
     tunes.push({
-      id: 'trail:meadow',
+      id,
       title: trailMelody.name[lang],
       kind: 'discovery',
-      source: ['Rasta pievoje', 'Meadow discovery'][lang],
+      source: ['Rasos tako melodija', 'Trail discovery'][lang],
       notes: trailMelody.notes.map(({ pitch, at, beats }) => ({
         pitch,
         at: (at * 60) / trailMelody.bpm,

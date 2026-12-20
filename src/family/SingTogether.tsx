@@ -142,7 +142,15 @@ function Singing({
           <RotateCcw />
         </button>
         {finished ? (
-          <button className="btn primary" onClick={() => onFinish(scores)} disabled={blocked}>
+          <button
+            className="btn primary"
+            onClick={() =>
+              onFinish(scores, {
+                singing: { index: (carols.indexOf(song) + 1) % carols.length, guide, duet },
+              })
+            }
+            disabled={blocked}
+          >
             <Trophy />
             {t('Rezultatai', 'Results')}
           </button>
@@ -207,10 +215,11 @@ function Singing({
 }
 
 export default function SingTogether(props: RoundProps) {
-  const [lang, setLang] = useState(carols[0].original)
-  const [index, choose] = useState(0)
-  const [guide, setGuide] = useState(true)
-  const [duet, setDuet] = useState(false)
+  const prior = props.series.carry.singing
+  const [index, choose] = useState(prior?.index ?? 0)
+  const [lang, setLang] = useState(carols[index].original)
+  const [guide, setGuide] = useState(prior?.guide ?? true)
+  const [duet, setDuet] = useState(prior?.duet ?? false)
   const song = carols[index]
   return (
     <Singing

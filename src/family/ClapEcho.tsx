@@ -7,15 +7,29 @@ import { clapCall, compareClaps, hearClaps } from './claps'
 import useSequence from './useSequence'
 import './claps.css'
 
-type Props = RoundProps & { kit: number; back: () => void }
+type Props = Omit<RoundProps, 'onFinish'> & {
+  kit: number
+  back: () => void
+  onFinish: (totals: number[], rounds: number) => void
+}
 type Phase = 'listen' | 'ready' | 'request' | 'calibrate' | 'count' | 'echo' | 'done'
 
-export default function ClapEcho({ players, blocked, sound, kit, onFinish, onScores, back }: Props) {
+export default function ClapEcho({
+  players,
+  blocked,
+  sound,
+  kit,
+  onFinish,
+  onScores,
+  back,
+  series,
+  onLap,
+}: Props) {
   const { t } = useGame()
   const [scores, score] = useState(() => blankScores(players.length))
   const [turn, nextTurn] = useState(0)
   const active = turn % players.length
-  const round = Math.floor(turn / players.length) + 1
+  const round = (series.carry.rhythm?.rounds ?? 0) + Math.floor(turn / players.length) + 1
   const player = players[active]
   const { beats, beatMs } = clapCall(player.level, round)
   const { play, playing, step, error, stop } = useSequence(sound, blocked)
@@ -138,7 +152,8 @@ export default function ClapEcho({ players, blocked, sound, kit, onFinish, onSco
   }
   function accept(finish: boolean) {
     const total = award(scores, active, result.points)
-    if (finish) return onFinish(total)
+    if (finish) return onFinish(total, round)
+    if (active === players.length - 1) onLap(total, round)
     score(total)
     nextTurn(turn + 1)
     cancel()

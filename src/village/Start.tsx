@@ -18,7 +18,7 @@ import {
 import { asset } from '../assets'
 import { IconButton, Modal, useGame } from '../ui'
 import { Language, SettingsButton, SoundButton } from '../Menu'
-import { journey, route, type Entry } from './path'
+import { encoreChoices, journey, route, type Entry } from './path'
 import type { Player } from './players'
 import Avatar from './Avatar'
 import Guide from './Guide'
@@ -122,7 +122,14 @@ type Props = {
 export default function Start({ player, anonymous, launch, map, blocked, category, choose }: Props) {
   const { s, t, open } = useGame()
   const [path, show] = useState(false)
-  const { current, done, count, next } = journey(player)
+  const { current: lesson, done, count, next } = journey(player)
+  const [offset, suggest] = useState(0)
+  const ideas = next === -1 ? encoreChoices(player) : []
+  const current = ideas.length ? ideas[offset % ideas.length] : lesson
+  const heard = Object.keys(player.earned).filter(
+    (k) => k.startsWith('library:story-') && player.earned[k] > 0,
+  ).length
+  const mysteries = heard >= 10 && current.voice === 'story' && next === -1
   const group = groups[category]
   const lang = s.lang
   const trail = t('Mano kelias', 'My journey')
@@ -251,8 +258,12 @@ export default function Start({ player, anonymous, launch, map, blocked, categor
                   </i>
                 ))}
               </div>
-              <h2>{current.title[lang]}</h2>
-              <p>{current.hint[lang]}</p>
+              <h2>{mysteries ? t('Pelėdos mįslės', 'Owl’s riddles') : current.title[lang]}</h2>
+              <p>
+                {mysteries
+                  ? t('Įsiklausyk ir išspręsk mįslę.', 'Listen and solve the riddle.')
+                  : current.hint[lang]}
+              </p>
               <div className="start8-actions">
                 <button
                   className="btn primary"
@@ -260,9 +271,15 @@ export default function Start({ player, anonymous, launch, map, blocked, categor
                   onClick={() => launch(current.entry, next !== -1)}
                 >
                   <Play fill="currentColor" />
-                  {next === -1 ? t('Duetas', 'Duet') : count ? t('Tęsti', 'Continue') : t('Pradėti', 'Start')}
+                  {next === -1 ? t('Žaisti', 'Play') : count ? t('Tęsti', 'Continue') : t('Pradėti', 'Start')}
                 </button>
-                <Guide voice={current.voice} blocked={path || blocked} />
+                {next === -1 ? (
+                  <button className="guide-voice" onClick={() => suggest(offset + 1)}>
+                    {t('Kita idėja', 'Another idea')} <ArrowRight size={18} />
+                  </button>
+                ) : (
+                  <Guide voice={current.voice} blocked={path || blocked} />
+                )}
               </div>
             </div>
           </section>
@@ -275,6 +292,11 @@ export default function Start({ player, anonymous, launch, map, blocked, categor
                 onClick={() => navigate(i)}
               >
                 <div style={artStyle(image)} />
+                {i === 2 && (
+                  <span className="owl-count" aria-hidden>
+                    {heard < 10 ? heard + ' / 10' : '✓ 10'}
+                  </span>
+                )}
                 <strong>
                   <Icon />
                   {name[lang]}

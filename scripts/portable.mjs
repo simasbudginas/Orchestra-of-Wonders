@@ -3,6 +3,7 @@ import { build } from 'vite'
 import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
 import { extname } from 'node:path'
 
+const archive = process.argv.includes('--archive')
 const academyOnly = process.argv.includes('--academy')
 const composerOnly = process.argv.includes('--composer')
 const karaokeOnly = process.argv.includes('--karaoke')
@@ -104,7 +105,7 @@ for (const [path, bytes] of Object.entries(files)) {
 function registerAssets(bundle, alphabet) {
   const values = new Uint8Array(128)
   for (let i = 0; i < alphabet.length; i++) values[alphabet.charCodeAt(i)] = i
-  globalThis.orchestraAssets = {}
+  globalThis.orchestraAssets ??= {}
   for (const [path, [type, length, data]] of Object.entries(bundle)) {
     Object.defineProperty(globalThis.orchestraAssets, path, {
       configurable: true,
@@ -123,11 +124,27 @@ function registerAssets(bundle, alphabet) {
     })
   }
 }
+// GitHub limits individual files to 100 MiB. The optional archive keeps
+// the same audio bytes in a sibling classic script so it also works locally.
+const outputDirectory = archive ? 'release/archive' : 'release'
+await mkdir(outputDirectory, { recursive: true })
+const sidecar = archive && !academyOnly && !karaokeOnly && !composerOnly
+if (sidecar) {
+  const music = {}
+  for (const [path, entry] of Object.entries(encoded)) {
+    if (!path.startsWith('/recordings/') && !path.startsWith('/music/')) continue
+    music[path] = entry
+    delete encoded[path]
+  }
+  await writeFile(
+    outputDirectory + '/Music.js',
+    `(${registerAssets})(${JSON.stringify(music)}, ${JSON.stringify(alphabet)});`,
+  )
+}
 const payload = JSON.stringify(encoded).replaceAll('<', '\\u003c')
 const preload = `(${registerAssets})(${payload}, ${JSON.stringify(alphabet)});`
 const html = `<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stebuklų orkestras</title><style>${styles}</style></head>
-<body style="margin:0;background:#0e1232"><div id="root"></div><script type="module">${preload}\n${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>`
-await mkdir('release', { recursive: true })
-const target = 'release/' + filename + '.html'
+<body style="margin:0;background:#0e1232"><div id="root"></div>${sidecar ? '<script src="./Music.js"></script>' : ''}<script type="module">${preload}\n${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>`
+const target = outputDirectory + '/' + filename + '.html'
 await writeFile(target, html)
 console.log(target, Buffer.byteLength(html), 'bytes')

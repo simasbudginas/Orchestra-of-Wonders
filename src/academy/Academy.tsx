@@ -8,7 +8,8 @@ import {
   ChevronRight,
   Home,
   LockKeyhole,
-  RotateCcw,
+  Play,
+  Trophy,
   Star,
   Volume2,
 } from 'lucide-react'
@@ -16,6 +17,9 @@ import { useGame, IconButton } from '../ui'
 import { Fullscreen, SettingsButton, SoundButton } from '../Menu'
 import { asset } from '../assets'
 import { personal } from '../village/players'
+import { formatDate, readBest, recordBest } from '../village/records'
+import { activityKeys, bankRound, listeningInstruments, newSeries, notePoints } from './rounds'
+import { instruments } from '../instruments'
 import { read, save } from '../save'
 import { initial, recordAttempt, noteName, noteColor, scale, type Book } from './notes'
 import { AcademySound } from './sound'
@@ -187,6 +191,10 @@ export default function Academy({
   const [level, setLevel] = useState(0)
   const [session, restart] = useState(0)
   const [result, finish] = useState<number>()
+  const [series, setSeries] = useState(newSeries)
+  const [points, setPoints] = useState(0)
+  const [record, celebrate] = useState(false)
+  const [timed, setTimed] = useState(!s.reduced)
   const [book, update] = useState(() => read(personal('academy', musician), initial))
   const [sound] = useState(() => new AcademySound())
   const [hidden, hide] = useState(document.hidden)
@@ -214,6 +222,10 @@ export default function Academy({
   function go(i: number, l = 0) {
     sound.stop()
     if (i >= 0 && i < 6) unlock()
+    if (i !== mode) setSeries(newSeries)
+    else if (l !== level) setSeries({ ...series, streak: 0 })
+    setPoints(0)
+    celebrate(false)
     show(i)
     setLevel(l)
     restart((v) => v + 1)
@@ -230,6 +242,9 @@ export default function Academy({
   useEffect(() => {
     sound.options(s)
   }, [sound, s])
+  useEffect(() => {
+    if (s.reduced) setTimed(false)
+  }, [s.reduced])
   useEffect(() => {
     if (paused) sound.stop()
   }, [sound, paused])
@@ -254,22 +269,32 @@ export default function Academy({
     const kind = mode === 1 ? 'ear' : mode >= 4 ? 'music' : 'read'
     update((old) => ({ ...old, [kind]: recordAttempt(old[kind], pitch, correct) }))
   }
+  function onSolve(unaided: boolean) {
+    setPoints((value) => value + notePoints(level, unaided))
+  }
   function onComplete(stars: number, lesson = level) {
     const key = mode + '-' + lesson
     reward('academy', key, stars)
     update((old) => ({ ...old, stars: { ...old.stars, [key]: Math.max(stars, old.stars[key] || 0) } }))
     if (multi) {
       sound.stop()
+      const next = bankRound(series, points, stars)
+      setSeries(next)
+      celebrate(recordBest(musician, activityKeys[mode], next.total, next.rounds))
       finish(stars)
       if (stars > 0) [60, 64, 67, 72].forEach((n, i) => sound.note(n, 25, 0.52, i * 0.135, s.effectsVolume))
       window.scrollTo(0, 0)
     }
   }
-  const props = { sound, blocked: paused, onAttempt, onComplete, level }
+  const props = { sound, blocked: paused, onAttempt, onSolve, onComplete, level }
+  const timbre = listeningInstruments[series.rounds % listeningInstruments.length]
+  const personalBest = result !== undefined ? readBest(musician, activityKeys[mode]) : undefined
   const nextLevel = level < levels.length - 1
+  const suggest = series.streak === 2 && nextLevel
+  const score = series.total + (result === undefined ? points : 0)
   return (
     <ReadyScene picture={'/worlds/' + world + '.webp'} place="academy">
-      <main className={'academy' + (hub ? ' ak-hub' : '')}>
+      <main className={'academy' + (hub ? ' ak-hub' : multi ? ' ak-series' : '')}>
         <div
           className="ak-scenery"
           style={{ backgroundImage: 'url(' + asset('/worlds/' + world + '.webp') + ')' }}
@@ -301,6 +326,10 @@ export default function Academy({
                 <ChartNoAxesCombined />
                 <span>{t('Pažanga', 'Progress')}</span> <b>★ {total}</b>
               </button>
+            ) : multi ? (
+              <strong className="ak-score ak-points" aria-label={t('Taškai', 'Points') + ' ' + score}>
+                <Trophy size={17} /> {score}
+              </strong>
             ) : (
               <strong className="ak-score">★ {total}</strong>
             )}
@@ -330,7 +359,9 @@ export default function Academy({
                 {!!best(mode, i) && <b>★</b>}
               </button>
             ))}
-            <strong>{levels[level]}</strong>
+            <strong>
+              {levels[level]} · {t('Ratas', 'Round')} {series.rounds + 1}
+            </strong>
           </nav>
         )}
         {mode >= 0 && mode < 6 && (muted || failed) && (
@@ -377,29 +408,57 @@ export default function Academy({
               </div>
               <Stars value={result} />
               <h2>
-                {result > 1 ? t('Puikiai pavyko!', 'Well played!') : t('Pamoka baigta!', 'Lesson complete!')}
+                {record
+                  ? t('Naujas rekordas!', 'New personal best!')
+                  : result > 1
+                    ? t('Puikiai pavyko!', 'Well played!')
+                    : t('Pamoka baigta!', 'Lesson complete!')}
               </h2>
+              <div className="ak-tally">
+                <strong>
+                  {t('Ratas', 'Round')} {series.rounds} · +{points}
+                  <span>
+                    {t('Iš viso', 'Total')} {series.total}
+                  </span>
+                </strong>
+                {personalBest && (
+                  <div>
+                    <Trophy size={17} /> {t('Rekordas', 'Best')} {personalBest.score} ·{' '}
+                    <time dateTime={personalBest.at}>{formatDate(personalBest.at, s.lang)}</time>
+                  </div>
+                )}
+              </div>
               <p>
-                {levels[level]} · {t('Geriausias rezultatas', 'Best score')} {best(mode, level)} / 3 ★
+                {suggest
+                  ? t('Du puikūs ratai! Išbandyk kitą lygį.', 'Two strong rounds! Try the next level.')
+                  : mode === 4
+                    ? t('Tavęs laukia naujos melodijos.', 'Fresh melodies await you.')
+                    : mode === 1 && level !== 4
+                      ? t('Toliau gros', 'Up next') + ' · ' + instruments[timbre].name[s.lang]
+                      : t('Tęsk ir rink taškus!', 'Keep playing to grow your score!')}
               </p>
               <div className="row-center">
-                <button className="btn" onClick={() => go(mode, level)}>
-                  <RotateCcw />
-                  {t('Dar kartą', 'Play again')}
+                <button className="btn primary" onClick={() => go(mode, level)}>
+                  <Play size={18} fill="currentColor" />
+                  {t('Kitas ratas', 'Next round')}
                 </button>
-                <button
-                  className="btn primary"
-                  onClick={() =>
-                    guided && result ? home?.() : nextLevel ? go(mode, level + 1) : go(mode + 1)
-                  }
-                >
-                  {guided && result
-                    ? t('Mano kelias', 'My journey')
-                    : nextLevel
-                      ? t('Kitas lygis', 'Next level')
-                      : activities[mode + 1][s.lang]}
-                  <ChevronRight />
-                </button>
+                {nextLevel && (
+                  <button className="btn" onClick={() => go(mode, level + 1)}>
+                    {t('Kitas lygis', 'Next level')}
+                    <ChevronRight />
+                  </button>
+                )}
+                {guided && result > 0 ? (
+                  <button className="btn" onClick={home}>
+                    {t('Mano kelias', 'My journey')}
+                  </button>
+                ) : (
+                  !nextLevel && (
+                    <button className="btn" onClick={() => go(mode + 1)}>
+                      {activities[mode + 1][s.lang]}
+                    </button>
+                  )
+                )}
               </div>
             </section>
           ) : (
@@ -408,11 +467,14 @@ export default function Academy({
                 <Quiz
                   {...props}
                   mode={mode}
+                  timed={timed}
+                  setTimed={setTimed}
+                  timbre={timbre}
                   results={mode === 1 ? book.ear : book.read}
                   costume={book.dress}
                 />
               )}
-              {mode === 4 && <Memory {...props} />}
+              {mode === 4 && <Memory {...props} timbre={timbre} replay={best(mode, level) > 0} />}
               {mode === 5 && (
                 <Finale continuePath={guided ? home : undefined} {...props} best={(song) => best(5, song)} />
               )}

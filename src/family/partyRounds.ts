@@ -13,6 +13,13 @@ function shuffled<T>(items: readonly T[], random: () => number) {
   return output
 }
 
+// Shuffle unseen cards first, then less recent cards. Grouping by age
+// avoids locking every subsequent stage into the same rotation.
+function recency<T>(history: T[], id: T) {
+  const index = history.lastIndexOf(id)
+  return index < 0 ? 0 : index < history.length - 4 ? 1 : 2 + index
+}
+
 export const collections = [
   ['Visi', 'Mix'],
   ['Orkestras', 'Orchestra'],
@@ -47,12 +54,16 @@ export function guessDeck(
   random = Math.random,
   collection = 0,
   pack = Infinity,
+  heard: string[] = [],
 ): GuessRound[] {
   const available = guessSongs.filter((song) => song.pack <= pack)
   const orchestra = available.filter((song) => song.kind === 'recording')
   const nursery = available.filter((song) => song.kind === 'melody')
   let previous: GuessSong | undefined
-  const decks: GuessSong[][] = [shuffled(orchestra, random), shuffled(nursery, random)]
+  // Draw from the end. Use every eligible work before repeating one.
+  const fresh = (pool: GuessSong[]) =>
+    shuffled(pool, random).sort((a, b) => recency(heard, b.id) - recency(heard, a.id))
+  const decks = [fresh(orchestra), fresh(nursery)]
   const first = random() < 0.5 ? 0 : 1
   const rounds = levels.length === 1 ? 4 : 2
   // Each child gets the same number of recordings and acoustic solo
@@ -91,16 +102,19 @@ const phrases = [
   [62, 65, 69, 65, 62],
 ]
 export type MistakeRound = {
+  phraseId: number
   reference: number[]
   players: { instrument: number; notes: number[] }[]
   answer: number
   changed: number
   beat: number
 }
-export function mistakeDeck(levels: Level[], random = Math.random): MistakeRound[] {
-  return shuffled(phrases, random)
+export function mistakeDeck(levels: Level[], random = Math.random, heard: number[] = []): MistakeRound[] {
+  return shuffled([...phrases.keys()], random)
+    .sort((a, b) => recency(heard, a) - recency(heard, b))
     .slice(0, levels.length * 2)
-    .map((phrase, index) => {
+    .map((phraseId, index) => {
+      const phrase = phrases[phraseId]
       const level = levels[index % levels.length]
       const reference = phrase.slice(0, level + 3)
       const answer = Math.floor(random() * (level + 2))
@@ -112,7 +126,7 @@ export function mistakeDeck(levels: Level[], random = Math.random): MistakeRound
           if (i === answer) notes[changed] += (notes[changed] >= 67 ? -1 : 1) * [5, 3, 1][level]
           return { instrument, notes }
         })
-      return { reference, players, changed, answer, beat: [0.46, 0.4, 0.34][level] }
+      return { phraseId, reference, players, changed, answer, beat: [0.46, 0.4, 0.34][level] }
     })
 }
 

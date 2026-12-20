@@ -6,16 +6,17 @@ type Phase = 'setup' | 'loading' | 'playing' | 'pause' | 'end' | 'listen' | 'rep
 type Play = 'playing' | 'listen' | 'replay'
 const gains = [1, 0.64, 0.65, 0.49]
 
-export default function useDuet({ players, sound, blocked, onScores }: RoundProps) {
-  const [song, choose] = useState(0)
-  const [lead, pass] = useState(0)
-  const [timed, setTimed] = useState(false)
-  const [speed, pace] = useState(1)
+export default function useDuet({ players, sound, blocked, onScores, series }: RoundProps) {
+  const prior = series.carry.duet
+  const [song, choose] = useState(prior?.song ?? 0)
+  const [lead, pass] = useState(prior?.lead ?? 0)
+  const [timed, setTimed] = useState(prior?.timed ?? false)
+  const [speed, pace] = useState(prior?.speed ?? 1)
   const [phase, setPhase] = useState<Phase>('setup')
   const [error, warn] = useState(false)
   const [cursor, go] = useState(0)
   const [take, record] = useState<Take>([])
-  const [metronome, tick] = useState(true)
+  const [metronome, tick] = useState(prior?.metronome ?? true)
   const frame = useRef(0)
   const ticket = useRef(0)
   const loadingFrom = useRef<Phase>('setup')

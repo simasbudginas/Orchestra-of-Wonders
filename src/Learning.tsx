@@ -1,3 +1,4 @@
+import { recordBest, readBest, formatDate } from './village/records'
 import { asset } from './assets.ts'
 import { lazy, Suspense, useState, useRef, useEffect } from 'react'
 import {
@@ -255,7 +256,10 @@ function question(mode: number, previous?: number) {
   return { id, choices, correct }
 }
 export function Quiz() {
-  const { s, t, p, update, set } = useGame()
+  const { s, t, p, update, set, musician } = useGame()
+  const [chain, count] = useState(0)
+  const [celebrate, beat] = useState(false)
+  const best = readBest(musician, 'instruments')
   const [mode, choose] = useState(0)
   const [round, change] = useState(() => question(0))
   const [guess, answer] = useState<number>()
@@ -296,6 +300,7 @@ export function Quiz() {
     }
   }, [round])
   function next(m: number) {
+    beat(false)
     setSound('loading')
     choose(m)
     answer(undefined)
@@ -318,6 +323,16 @@ export function Quiz() {
               t('Koks instrumento registras?', 'Which register do you hear?'),
             ][mode]
           }
+          <small className="quiz-chain">
+            {t('Iš eilės', 'In a row')} {chain}
+            {best && (
+              <>
+                {' '}
+                · {celebrate ? t('Rekordas!', 'New best!') : t('Geriausia', 'Best')} {best.score} ·{' '}
+                <time dateTime={best.at}>{formatDate(best.at, s.lang)}</time>
+              </>
+            )}
+          </small>
         </h3>
         <button
           ref={replay}
@@ -345,7 +360,12 @@ export function Quiz() {
               className={'btn ' + (i === guess ? (won ? 'right' : 'wrong') : '')}
               onClick={() => {
                 answer(i)
+                if (i !== correct) count(0)
                 if (i === correct) {
+                  if (guess === undefined) {
+                    count(chain + 1)
+                    beat(recordBest(musician, 'instruments', chain + 1))
+                  }
                   audio.stopDemo()
                   audio.chime()
                   update({ quiz: p.quiz + 1 })

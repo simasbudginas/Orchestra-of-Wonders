@@ -54,3 +54,45 @@ it('rejects unknown versions, excessive scores and invalid compositions before i
     expect(() => unpack(JSON.stringify({ ...data, ...payload }))).toThrow()
   }
 })
+
+it('accepts version 9 backups and never invents dates for earlier scores', () => {
+  store()
+  const { records, ...older } = pack(player, defaultSettings)
+  older.progress.quiz = 8
+  const loaded = unpack(JSON.stringify(older))
+  expect(loaded.records).toEqual({})
+  expect(loaded.progress.quiz).toBe(8)
+})
+
+it('preserves dates, active trail progress, and a lake streak in a separate profile', () => {
+  const keys = store()
+  const stamp = '2026-03-26T10:20:30.000Z'
+  const high = { score: 515, level: 2, at: stamp }
+  keys.set('wonders.v1.records.solo', JSON.stringify({ trail: high }))
+  keys.set(
+    'wonders.v1.trail.solo',
+    JSON.stringify({ level: 2, lives: 1, count: 5, seed: 24, score: 515, combo: 2, caught: 17 }),
+  )
+  keys.set('wonders.v1.moon.solo', JSON.stringify({ chain: 12 }))
+  const data = unpack(JSON.stringify(pack(player, defaultSettings)))
+  const clone = installCopy(data, roster, 'Nora 2')
+  const restored = pack(clone, defaultSettings)
+  expect(restored.records.trail).toEqual(high)
+  expect(restored.trail).toMatchObject({
+    level: 2,
+    lives: 1,
+    count: 5,
+    seed: 24,
+    score: 515,
+    combo: 2,
+    caught: 17,
+  })
+  expect(restored.moon.chain).toBe(12)
+  for (const entry of [
+    { ...high, at: 'not a date' },
+    { ...high, score: -1 },
+    { ...high, level: 2.5 },
+  ]) {
+    expect(() => unpack(JSON.stringify({ ...data, records: { trail: entry } }))).toThrow()
+  }
+})

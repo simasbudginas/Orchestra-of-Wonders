@@ -104,8 +104,21 @@ export function pitchAtLength(fraction: number) {
     Math.abs(stringLength(note) - fraction) < Math.abs(stringLength(nearest) - fraction) ? note : nearest,
   )
 }
-export function scoreFor(index: number) {
-  const { tune, bpm, beats, bass, meter } = commissions[index]
+// Rotate each four-string motif, then use an answering phrase in reverse.
+// The written meter and chord remain unchanged for the concert.
+export function variation(index: number, take = 0): Commission {
+  const job = commissions[index]
+  if (!take) return job
+  const rotate = (values: number[], shift: number) =>
+    values.map((_, i) => values[(i + shift) % values.length])
+  const shift = take % job.tune.length
+  const tune = rotate(job.tune, shift)
+  if (Math.floor(take / job.tune.length) % 2) tune.reverse()
+  return { ...job, tune, choices: rotate(job.choices, take) }
+}
+
+export function scoreFor(index: number, take = 0) {
+  const { tune, bpm, beats, bass, meter } = variation(index, take)
   const { ideal } = tuning(index)
   let beat = 0
   return tune.map((string, i) => {

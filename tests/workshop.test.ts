@@ -66,3 +66,17 @@ describe('Fox’s string workshop', () => {
     })
   })
 })
+
+import { variation } from '../src/places/lyre'
+
+it('varies later orders and plays exactly the requested notes in the finale', () => {
+  for (const [i, job] of commissions.entries()) {
+    const { ideal } = tuning(i)
+    for (let take = 1; take <= 24; take++) {
+      const current = variation(i, take)
+      expect(new Set(current.choices)).toEqual(new Set(job.choices))
+      expect(current.tune).not.toEqual(variation(i, take - 1).tune)
+      expect(scoreFor(i, take).map((n) => n.pitch)).toEqual(current.tune.map((v) => ideal[v]))
+    }
+  }
+})

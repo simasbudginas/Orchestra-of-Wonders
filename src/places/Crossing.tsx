@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ArrowRight, Check, Headphones, Lightbulb, Play, RotateCcw, Star, Volume2, Waves } from 'lucide-react'
 import { useGame } from '../ui'
+import { readBest, recordBest, formatDate } from '../village/records'
 import { read, save } from '../save'
 import { AcademySound } from '../academy/sound'
 import { noteName } from '../academy/notes'
@@ -80,6 +81,8 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
   const key = 'moon.' + musician
   const [progress, record] = useState(() => sanitizeMoon(read(key, {})))
   const { level, variation, best, rounds, streak, points } = progress
+  const [newBest, celebrate] = useState(false)
+  const personal = readBest(musician, 'lake')
   const stage = level * variations.length + variation
   const [deck, deal] = useState(() => moonDeck(level, variation, rounds[stage], progress.seed))
   const [index, advance] = useState(progress.index)
@@ -124,6 +127,7 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
     advance(i)
   }
   function reset(course: number, step = 0) {
+    celebrate(false)
     const seed = moonSeed()
     persist({ level: course, variation: step, seed, index: 0, clean: 0, assisted: false })
     deal(moonDeck(course, step, rounds[course * variations.length + step], seed))
@@ -151,13 +155,15 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
     solve(true)
     miss(undefined)
     const correct = clean + Number(!assisted)
+    const chain = assisted ? 0 : progress.chain + 1
+    if (chain && recordBest(musician, 'lake', chain)) celebrate(true)
     score(correct)
     stop()
     if (index === crossings - 1) {
-      persist(finishCrossing(progress, correct))
+      persist({ ...finishCrossing(progress, correct), chain })
       onComplete('crossing-' + level + (variation ? '-' + variation : ''))
     } else {
-      persist({ index: index + 1, clean: correct, assisted: false })
+      persist({ chain, index: index + 1, clean: correct, assisted: false })
     }
     // The piano cadence only plays after solving, never over the listening question.
     const chord = index === crossings - 1 ? [60, 64, 67, 72, 76] : [67, 72]
@@ -180,7 +186,7 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
     } else hear(question, assisted)
   }
   function giveHint() {
-    persist({ assisted: true })
+    persist({ assisted: true, chain: 0 })
     hint(true)
     hear(question, true)
   }
@@ -210,7 +216,7 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
       : final && continuePath
         ? t('Mano kelias', 'My journey')
         : final
-          ? t('Plaukti vėl', 'Play again')
+          ? t('Plaukti toliau', 'Keep sailing')
           : solved
             ? t('Kita žvaigždė', 'Next star')
             : heard
@@ -315,6 +321,24 @@ export default function Crossing({ blocked, onComplete, continuePath, rest, setR
                 <Notes puzzle={question} show={assisted || solved} step={step} />
               )}
             </div>
+            {(final || solved || progress.chain > 0) && (
+              <div className="lk-chain">
+                <strong>
+                  {t('Iš eilės', 'In a row')} · {progress.chain}
+                </strong>
+                {personal && (
+                  <span>
+                    {newBest ? t('Naujas rekordas!', 'New best!') : t('Rekordas', 'Best')} {personal.score}
+                    {final && (
+                      <>
+                        {' '}
+                        · <time dateTime={personal.at}>{formatDate(personal.at, s.lang)}</time>
+                      </>
+                    )}
+                  </span>
+                )}
+              </div>
+            )}
             {!final && (
               <div className="lk-options">
                 {options.map((option, i) => (

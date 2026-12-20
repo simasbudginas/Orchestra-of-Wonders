@@ -1,0 +1,80 @@
+.record-board {
+  display: grid;
+  gap: 7px;
+  margin-top: 12px;
+}
+.record-board h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0 2px;
+  color: #ffe198;
+}
+.record-board button {
+  display: flex;
+  align-items: center;
+  text-align: left;
+  border: 1px solid #e6deff45;
+  background: linear-gradient(110deg, #6354ab60, #49346c80);
+  box-shadow: inset 0 1px #e6deff15;
+  border-radius: 17px;
+  gap: 12px;
+  padding: 10px 12px;
+  color: #fff;
+  font-size: 16px;
+  line-height: 1.17;
+}
+.record-board button:is(:hover, :focus-visible) {
+  border-color: var(--gold);
+  background-color: #785f9d;
+}
+.record-board .challenge-badge {
+  display: grid;
+  flex: none;
+  width: 40px;
+  height: 40px;
+  place-items: center;
+  border: 1px solid #ffffff50;
+  border-radius: 50%;
+}
+.record-board small {
+  display: block;
+  font-size: 13px;
+  color: #e2defd;
+  margin-top: 3px;
+  font-weight: 700;
+}
+.record-board small svg {
+  vertical-align: middle;
+}
+.record-board button > span:nth-child(2) {
+  flex: 1;
+}
+.record-board b {
+  text-align: center;
+  color: var(--gold);
+  font: 800 21px/1 var(--display);
+  overflow-wrap: anywhere;
+  max-width: 35%;
+}
+.record-board button > svg {
+  flex: none;
+  color: var(--gold);
+}
+@media (max-width: 420px) {
+  .record-board button {
+    padding: 9px 7px;
+    font-size: 15px;
+    gap: 6px;
+  }
+  .record-board .challenge-badge {
+    width: 32px;
+    height: 32px;
+  }
+  .record-board .challenge-badge svg {
+    width: 19px;
+  }
+  .record-board small {
+    font-size: 12px;
+  }
+}

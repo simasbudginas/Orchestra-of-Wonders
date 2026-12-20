@@ -185,13 +185,16 @@ function Mistake({ question, sound, chosen, choose, blocked }: QuestionProps & {
   )
 }
 
-function Quiz({ game, players, onScores, onFinish, blocked, sound }: Props) {
+function Quiz({ game, players, onScores, onFinish, blocked, sound, series }: Props) {
   const { t, s, player } = useGame()
   const { pack } = collectionProgress(player)
   const levels = players.map((p) => p.level)
-  const [collection, setCollection] = useState(0)
+  const { guessing, mistakes } = series.carry
+  const [collection, setCollection] = useState(guessing?.collection ?? 0)
   const [questions, deal] = useState(() => {
-    return game === 'guess' ? guessDeck(levels, Math.random, 0, pack) : mistakeDeck(levels)
+    return game === 'guess'
+      ? guessDeck(levels, Math.random, collection, pack, guessing?.heard)
+      : mistakeDeck(levels, Math.random, mistakes)
   })
   const [scores, score] = useState(() => blankScores(players.length))
   const [index, advance] = useState(0)
@@ -210,7 +213,17 @@ function Quiz({ game, players, onScores, onFinish, blocked, sound }: Props) {
   }
   function next() {
     if (blocked || chosen === null) return
-    if (last) return onFinish(scores)
+    if (last) {
+      // Keep just enough recent history to cover both catalogs.
+      if (game === 'guess') {
+        const ids = questions.flatMap((entry) => ('song' in entry ? [entry.song.id] : []))
+        return onFinish(scores, {
+          guessing: { collection, heard: [...(guessing?.heard ?? []), ...ids].slice(-60) },
+        })
+      }
+      const ids = questions.flatMap((entry) => ('phraseId' in entry ? [entry.phraseId] : []))
+      return onFinish(scores, { mistakes: [...(mistakes ?? []), ...ids].slice(-8) })
+    }
     select(null)
     advance(index + 1)
   }
@@ -220,7 +233,7 @@ function Quiz({ game, players, onScores, onFinish, blocked, sound }: Props) {
       <div className="party-turn">
         <b>
           {players[active].name}
-          {game === 'guess' && <span className="guess-score"> · {scores[active]}</span>}
+          {game === 'guess' && <span className="guess-score"> · {series.bank[active] + scores[active]}</span>}
         </b>
         <span>
           {t('Turas', 'Round')} {Math.floor(index / players.length) + 1} / {rounds}
@@ -236,7 +249,7 @@ function Quiz({ game, players, onScores, onFinish, blocked, sound }: Props) {
               onClick={() => {
                 if (i !== collection) {
                   setCollection(i)
-                  deal(guessDeck(levels, Math.random, i, pack))
+                  deal(guessDeck(levels, Math.random, i, pack, guessing?.heard))
                 }
               }}
             >

@@ -1,10 +1,12 @@
+import { trailWorlds } from '../trail/melody'
 import type { Place, Player } from './players'
 import type { GameId } from '../family/games'
 
 export type Entry = {
   place: Place
   conduct?: string
-  discovery?: 'trail:meadow'
+  discovery?: string
+  libraryTab?: 'quiz' | 'mystery'
   lesson?: number
   game?: GameId
   solo?: boolean
@@ -119,4 +121,33 @@ export function journey(player: Player) {
   const done = route.map((step) => keys.some((key) => key.startsWith(step.target)))
   const next = done.indexOf(false)
   return { done, next, count: done.filter(Boolean).length, current: next === -1 ? encore : route[next] }
+}
+
+// Keep the twelve learning steps stable. After graduation, rotate uncollected
+// adventures first. The remaining suggestions change on the local calendar.
+export function encoreChoices(player: Player, date = new Date()) {
+  const keys = Object.keys(player.earned).filter((key) => player.earned[key] > 0)
+  const count = (prefix: string) => keys.filter((key) => key.startsWith(prefix)).length
+  const unfinished: ((typeof route)[number] | typeof encore)[] = []
+  const stories = count('library:story-')
+  const walks = trailWorlds.filter((w) => player.earned['trail:' + w.id]).length
+  const riddles = count('library:mystery-')
+  if (stories < 10 || riddles < 18) unfinished.push(route[4])
+  if (walks < trailWorlds.length) unfinished.push(route[8])
+  if ((stories + walks + riddles) % 2) unfinished.reverse()
+  const ideas = [
+    route[1],
+    route[3],
+    route[5],
+    route[6],
+    route[9],
+    route[10],
+    route[7],
+    encore,
+    route[4],
+    route[8],
+  ]
+  const turn =
+    Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / 86400000) % ideas.length
+  return [...new Set([...unfinished, ...ideas.slice(turn), ...ideas.slice(0, turn)])]
 }

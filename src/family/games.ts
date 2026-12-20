@@ -1,4 +1,5 @@
 import type { AcademySound } from '../academy/sound'
+import type { Encore, Series } from './series'
 import { scale } from '../academy/notes'
 
 export const games = ['melody', 'rhythm', 'duet', 'guess', 'karaoke', 'telephone', 'mistake'] as const
@@ -8,7 +9,9 @@ export type RoundProps = {
   players: Player[]
   sound: AcademySound
   blocked: boolean
-  onFinish: (scores: number[]) => void
+  series: Series
+  onLap: (scores: number[], round: number) => void
+  onFinish: (scores: number[], carry?: Encore) => void
   onScores: (scores: number[], active: number) => void
 }
 export function blankScores(count: number) {
@@ -17,11 +20,11 @@ export function blankScores(count: number) {
 export function award(scores: number[], index: number, value: number) {
   return scores.map((score, i) => score + (index === i ? value : 0))
 }
-export function tune(level: Player['level'], random = Math.random) {
+export function tune(level: Player['level'], random = Math.random, extra = 0) {
   const range = [3, 5, 7][level]
   const notes: number[] = []
   let last = 0
-  for (let i = 0; i < range; i++) {
+  for (let i = 0; i < range + extra; i++) {
     const steps = scale.slice(0, range).filter((n) => n !== last)
     last = steps[Math.floor(random() * steps.length)]
     notes.push(last)

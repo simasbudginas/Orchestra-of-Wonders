@@ -19,9 +19,10 @@ import { useGame } from '../ui'
 import { noteName, noteColor } from '../academy/notes'
 import { AcademySound } from '../academy/sound'
 import { read, save } from '../save'
+import { formatDate, readBest, recordBest } from '../village/records'
 import { personal } from '../village/players'
 import Avatar from '../village/Avatar'
-import { commissions, frequency, pitches, repair, scoreFor, stringLength, tuning } from './lyre'
+import { commissions, frequency, pitches, repair, scoreFor, stringLength, tuning, variation } from './lyre'
 import type { ActivityProps } from './Places'
 import Lyre from './Lyre'
 import './workshop.css'
@@ -38,22 +39,39 @@ type Sound = {
 }
 type Demo = 'tune' | 'concert' | 'compare' | 'test'
 type Board = {
+  take: number
+  points: number
+  missed: boolean
   phase: Phase
   notes: number[]
   focus: number
   progress: number
 }
-function newBoard(index: number): Board {
+function newBoard(index: number, take = 0): Board {
   const notes = repair(index)
   const { ideal } = tuning(index)
-  return { phase: 'repair', notes, focus: notes.findIndex((n, i) => n !== ideal[i]), progress: 0 }
+  return {
+    take,
+    points: 0,
+    missed: false,
+    phase: 'repair',
+    notes,
+    focus: notes.findIndex((n, i) => n !== ideal[i]),
+    progress: 0,
+  }
 }
 
 export default function Workshop({ blocked, onComplete, continuePath }: ActivityProps) {
   const { s, t, musician, set } = useGame()
   const storage = personal('lyres', musician)
   const [stamps, stamp] = useState(() => read(storage, { completed: [] as number[] }).completed)
-  const [boards, revise] = useState(() => commissions.map((_, i) => newBoard(i)))
+  const [boards, revise] = useState(() =>
+    commissions.map((job, i) =>
+      newBoard(i, stamps.includes(i) ? 1 + Math.floor(Math.random() * (job.tune.length - 1)) : 0),
+    ),
+  )
+  const [series, bank] = useState({ total: 0, orders: 0, best: false })
+  const best = readBest(musician, 'workshop')
   const [index, change] = useState(() =>
     Math.max(
       0,
@@ -73,7 +91,8 @@ export default function Workshop({ blocked, onComplete, continuePath }: Activity
   const busy = useRef(false)
   const { ideal } = tuning(index)
   const { phase, notes, focus, progress } = boards[index]
-  const job = commissions[index]
+  const { take, points, missed } = boards[index]
+  const job = variation(index, take)
   const target = ideal[job.missing]
   const tuningNow = phase === 'tune'
   const hidden = ear && (tuningNow || phase === 'play')
@@ -160,7 +179,7 @@ export default function Workshop({ blocked, onComplete, continuePath }: Activity
   }
   function song(concert: boolean) {
     const events: Sound[] = []
-    for (const [step, n] of scoreFor(index).entries()) {
+    for (const [step, n] of scoreFor(index, take).entries()) {
       const { string, pitch, time: at, duration, bass, downbeat } = n
       events.push({ pitch, at, string, step, duration: duration + 0.3 })
       if (concert) {
@@ -187,6 +206,7 @@ export default function Workshop({ blocked, onComplete, continuePath }: Activity
   function install() {
     if (choice === undefined) return
     if (choice !== target) {
+      update({ missed: true })
       retry(true)
       void listen('test', [
         { pitch: choice, at: 0 },
@@ -196,7 +216,7 @@ export default function Workshop({ blocked, onComplete, continuePath }: Activity
     }
     stop()
     tap(choice, job.missing)
-    update({ phase: 'tune' })
+    update({ phase: 'tune', points: missed ? 5 : 20, missed: false })
     retry(false)
   }
   function tune(string: number, n: number) {
@@ -220,15 +240,20 @@ export default function Workshop({ blocked, onComplete, continuePath }: Activity
     if (tuningNow && notes[string] !== ideal[string]) update({ focus: string })
     if (phase !== 'play') return
     if (string !== guide) {
+      update({ missed: true })
       retry(true)
       return
     }
     retry(false)
+    const earned = points + (missed ? 5 : ear ? 20 : 10)
     if (progress + 1 < job.tune.length) {
-      update({ progress: progress + 1 })
+      update({ progress: progress + 1, points: earned, missed: false })
       return
     }
-    update({ phase: 'concert', progress: job.tune.length })
+    const orders = series.orders + 1
+    const total = series.total + earned
+    bank({ orders, total, best: recordBest(musician, 'workshop', total, orders) })
+    update({ phase: 'concert', progress: job.tune.length, points: earned })
     if (!stamps.includes(index)) {
       const completed = [...stamps, index]
       stamp(completed)
@@ -271,7 +296,15 @@ export default function Workshop({ blocked, onComplete, continuePath }: Activity
     </button>
   )
   const guideColor = phase === 'play' && !hidden && !demo ? guide : undefined
-  const next = commissions.findIndex((_, i) => !stamps.includes(i))
+  const pending = commissions.findIndex((_, i) => !stamps.includes(i))
+  const next = pending >= 0 ? pending : (index + 1) % commissions.length
+  function continueOrders() {
+    // Keep an unfinished repair if the player visited this client earlier.
+    if (boards[next].phase === 'concert') {
+      revise((list) => list.map((b, i) => (i === next ? newBoard(i, b.take + 1) : b)))
+    }
+    open(next)
+  }
   const playing = demo === 'concert' || demo === 'tune'
 
   return (
@@ -309,6 +342,11 @@ export default function Workshop({ blocked, onComplete, continuePath }: Activity
         </nav>
         <div className="fx-ticket">
           <h2>{job.title[s.lang]}</h2>
+          {phase !== 'concert' && series.orders > 0 && (
+            <span className="fx-score">
+              {t('Ratas', 'Round')} {series.orders + 1} · {series.total} {t('tšk.', 'pts')}
+            </span>
+          )}
           <div className="fx-steps">
             {[t('Įverk', 'Fit'), t('Suderink', 'Tune'), t('Pagrok', 'Play')].map((step, i) => (
               <span key={step} aria-current={phases[i] === phase ? 'step' : undefined}>
@@ -495,10 +533,16 @@ export default function Workshop({ blocked, onComplete, continuePath }: Activity
                 · {stampCount}/4
               </div>
               <div className="fx-tip">
-                {t(
-                  'Perbrauk stygas ir improvizuok arba išgirsk savo melodiją su čelesta ir violončele.',
-                  'Strum freely or hear your melody with celesta and cello.',
-                )}
+                <span>
+                  +{points} · {t('Iš viso', 'Total')} {series.total} {t('tšk.', 'pts')}
+                  {best && (
+                    <>
+                      <br />
+                      {series.best ? t('Naujas rekordas!', 'New best!') : t('Rekordas', 'Best')} {best.score}{' '}
+                      · <time dateTime={best.at}>{formatDate(best.at, s.lang)}</time>
+                    </>
+                  )}
+                </span>
               </div>
               <button className="fx-action" onClick={() => song(true)}>
                 {playing ? <Square /> : <Music2 />}
@@ -508,25 +552,17 @@ export default function Workshop({ blocked, onComplete, continuePath }: Activity
                 <button
                   onClick={() => {
                     open(index)
-                    update(newBoard(index))
+                    update(newBoard(index, take))
                   }}
                 >
                   <RotateCcw />
                   {t('Iš naujo', 'Restart')}
                 </button>
-                {continuePath ? (
-                  <button onClick={continuePath}>
-                    {t('Mano kelias', 'My journey')}
-                    <ArrowRight />
-                  </button>
-                ) : (
-                  next >= 0 && (
-                    <button onClick={() => open(next)}>
-                      {t('Kitas užsakymas', 'Next order')}
-                      <ArrowRight />
-                    </button>
-                  )
-                )}
+                <button onClick={continueOrders}>
+                  {t('Kitas užsakymas', 'Next order')}
+                  <ArrowRight />
+                </button>
+                {continuePath && <button onClick={continuePath}>{t('Mano kelias', 'My journey')}</button>}
               </div>
             </>
           )}

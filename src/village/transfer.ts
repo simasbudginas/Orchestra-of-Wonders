@@ -1,3 +1,4 @@
+import { recordsFor, validBest } from './records'
 import { journeys, personal, starCount, type Player, type Roster } from './players'
 import { defaultSettings, empty, read, type Settings } from '../save'
 import { initial } from '../academy/notes'
@@ -22,8 +23,9 @@ const sections = [
   'practice',
   'moon',
   'trail',
+  'records',
 ] as const
-const indexed = ['composer', 'room', 'practice', 'moon', 'trail']
+const indexed = ['composer', 'room', 'practice', 'moon', 'trail', 'records']
 const field = (key: string, id: string) =>
   'wonders.v1.' + (indexed.includes(key) ? key + '.' + id : personal(key, id))
 
@@ -43,6 +45,7 @@ export function pack(player: Player, settings: Settings) {
     room: restoreHouse(read('room.' + id, {}), starCount(player)),
     practice: sanitizePractice(read('practice.' + id, {})),
     moon: sanitizeMoon(read('moon.' + id, {})),
+    records: recordsFor(id),
     trail: resumeRun(read('trail.' + id, {})),
   }
 }
@@ -102,6 +105,8 @@ export function unpack(json: string): Backup {
     check(!['__proto__', 'prototype', 'constructor'].includes(k))
     return v
   })
+  // Existing version 1 exports have no dated scores.
+  if (data?.format === format && data.records === undefined) data.records = {}
   check(
     data?.format === format &&
       data.version === 1 &&
@@ -115,6 +120,7 @@ export function unpack(json: string): Backup {
       player.today.done.length <= 3 &&
       player.today.done.every((id) => journeys.includes(id)),
   )
+  fields(data.records, validBest, /^[a-z][a-z0-9.-]{0,63}$/)
   fields(player.earned, (n) => uint(n, 3))
   check(
     Array.isArray(progress.concerts) &&

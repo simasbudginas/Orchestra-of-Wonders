@@ -1,4 +1,5 @@
 import { read, save } from '../save'
+import { recordKey } from './series'
 import { personal } from '../village/players'
 import type { GameId, Player } from './games'
 
@@ -9,13 +10,12 @@ export const turns = soloGames
 export type History = { plays: number; best: Partial<Record<Player['level'], number>> }
 type Book = Record<string, History>
 const empty = (): History => ({ plays: 0, best: {} })
-const key = (solo: boolean, game: GameId) => (solo ? 'solo.' : 'group.') + game
 export function historyFor(id: string, solo: boolean, game: GameId) {
-  return read<Book>(personal('arcade', id), {})[key(solo, game)] ?? empty()
+  return read<Book>(personal('arcade', id), {})[recordKey(solo, game)] ?? empty()
 }
 
 export function recordGame(players: Player[], game: GameId, scores: number[]) {
-  const page = key(players.length === 1, game)
+  const page = recordKey(players.length === 1, game)
   return players.map(({ id, level }, i) => {
     if (!id) return
     const slot = personal('arcade', id)

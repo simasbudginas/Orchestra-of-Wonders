@@ -9,6 +9,7 @@ import Lake from './Lake'
 import './places.css'
 
 export type ActivityProps = {
+  libraryTab?: 'quiz' | 'mystery'
   continuePath?: () => void
   blocked: boolean
   onComplete: (task?: string) => void
@@ -20,7 +21,7 @@ const stops = {
 }
 type Props = ActivityProps & { place: keyof typeof stops; home: () => void }
 
-export default function Places({ place, home, blocked, onComplete, continuePath }: Props) {
+export default function Places({ libraryTab, place, home, blocked, onComplete, continuePath }: Props) {
   const { s, t } = useGame()
   const { title, image, Activity } = stops[place]
   const [prize, mark] = useState(false)
@@ -66,7 +67,7 @@ export default function Places({ place, home, blocked, onComplete, continuePath 
           <SettingsButton />
         </div>
       </header>
-      <Activity continuePath={continuePath} blocked={blocked} onComplete={done} />
+      <Activity libraryTab={libraryTab} continuePath={continuePath} blocked={blocked} onComplete={done} />
     </main>
   )
 }

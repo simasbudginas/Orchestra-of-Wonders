@@ -253,3 +253,19 @@
     display: none;
   }
 }
+.memory-swap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 44px;
+  border-radius: 22px;
+  padding: 3px 11px;
+  border: 1px solid #ffebaf8f;
+  background: #503c83;
+  color: #fff2c6;
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .memory-swap {
+    min-height: 32px;
+  }
+}

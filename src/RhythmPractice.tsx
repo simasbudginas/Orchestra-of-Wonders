@@ -12,14 +12,20 @@ import {
   Trophy,
   UsersRound,
 } from 'lucide-react'
-import { audio, type Song } from './music'
+import { audio, songs, type Song } from './music'
+import { formatDate, readBest, recordBest } from './village/records'
 import { asset } from './assets'
 import { read, save } from './save'
 import { IconButton, useGame } from './ui'
 import { SettingsButton, SoundButton } from './Menu'
 import { preloadArt, SceneLoading } from './village/readiness'
 import {
+  addRound,
   finishLesson,
+  keepRun,
+  resumeStop,
+  type TourStop,
+  type RhythmRun,
   lessonSizes,
   lessonSlot,
   lessonTempos,
@@ -36,20 +42,25 @@ const colors = ['#52f8cf', '#ff84bc', '#ffd459']
 type Props = {
   home: () => void
   full: () => void
+  continueTour: (stop: TourStop, prior?: RhythmRun) => void
   guided?: boolean
   overlay: boolean
 }
 
-export default function RhythmPractice({ home, full, guided, overlay }: Props) {
+export default function RhythmPractice({ home, full, guided, overlay, continueTour }: Props) {
   const { s, t, musician, reward } = useGame()
   const key = 'practice.' + musician
   const [book, update] = useState(() => sanitizePractice(read(key, {})))
   const [session, run] = useState<{ song: Song; demo: boolean }>()
   const [status, setStatus] = useState<'waiting' | 'error' | 'ready'>('ready')
-  const [result, show] = useState<Result>()
+  const [result, show] = useState<Result & { run: RhythmRun; newRecord: boolean }>()
+  const handingOff = useRef(false)
   const request = useRef(0)
   const slot = lessonSlot(book)
   const { step, tempo, turns } = book
+  const stop = resumeStop(songs, book.tour)
+  const personal = turns ? undefined : readBest(musician, 'practice')
+  const series = result?.run ?? book.solo
   const count = turns ? book.teamTurns[slot] : book.rounds[slot]
   const laneNames = [
     t('Vienas takelis', 'One lane'),
@@ -58,11 +69,12 @@ export default function RhythmPractice({ home, full, guided, overlay }: Props) {
   ]
   const busy = status === 'waiting'
   const next = step < 2 ? { step: step + 1 } : tempo < 2 ? { tempo: tempo + 1 } : undefined
-  const suggest = book.streak[slot] >= 2 && next && (!turns || count % 2 === 0)
+  const suggest = result && book.streak[slot] >= 2 && next && (!turns || count % 2 === 0)
   useEffect(() => {
     return () => {
       request.current++
-      audio.stop()
+      // A tour can already be preparing the next arrangement during unmount.
+      if (!handingOff.current) audio.stop()
     }
   }, [])
   useEffect(() => {
@@ -103,7 +115,9 @@ export default function RhythmPractice({ home, full, guided, overlay }: Props) {
   function finish(score: Result) {
     run(undefined)
     if (session?.demo) return
-    show(score)
+    const series = addRound(book.solo, score)
+    const newRecord = !turns && recordBest(musician, 'practice', series.points, series.rounds)
+    show({ ...score, newRecord, run: series })
     persist(finishLesson(book, score))
     if (score.score > 0) reward('beat', 'lesson-' + step + '-' + tempo, Math.max(1, score.medal))
   }
@@ -164,17 +178,32 @@ export default function RhythmPractice({ home, full, guided, overlay }: Props) {
             </span>
             <span>
               <Trophy />
-              {t('Rekordas', 'Best')} {book.best[slot]}/{lessonSizes[step] * 100}
+              {t('Rato rekordas', 'Round best')} {book.best[slot]}/{lessonSizes[step] * 100}
             </span>
           </div>
-          <div className="rp-cues" aria-hidden>
-            {signs.slice(0, step + 1).map((Sign, i) => (
-              <div key={i} style={{ color: colors[i] }}>
-                <Sign fill="currentColor" />
-                <kbd>{s.keys[0][i]}</kbd>
-              </div>
-            ))}
-          </div>
+          {!turns && series ? (
+            <div className="rp-run">
+              <strong>
+                {t('Serija', 'Run')} · {series.points} {t('tšk.', 'pts')}
+              </strong>
+              {personal && (
+                <span>
+                  {result?.newRecord ? t('Naujas rekordas!', 'New best!') : t('Serijos rekordas', 'Run best')}{' '}
+                  {personal.score}
+                  <time dateTime={personal.at}>{formatDate(personal.at, s.lang)}</time>
+                </span>
+              )}
+            </div>
+          ) : (
+            <div className="rp-cues" aria-hidden>
+              {signs.slice(0, step + 1).map((Sign, i) => (
+                <div key={i} style={{ color: colors[i] }}>
+                  <Sign fill="currentColor" />
+                  <kbd>{s.keys[0][i]}</kbd>
+                </div>
+              ))}
+            </div>
+          )}
           <h2>
             {result
               ? result.score === 0
@@ -185,12 +214,16 @@ export default function RhythmPractice({ home, full, guided, overlay }: Props) {
         </div>
         <div className="rp-options">
           <p role="status">
-            {result && result.accuracy < 70
-              ? t(
-                  'Palauk, kol mygtukas nušvis. Gali pažiūrėti pavyzdį.',
-                  'Wait for the button to light up. You can watch the demo.',
-                )
-              : explanation}
+            {result && !turns && !keepRun(result)
+              ? t('Nauja serija! Surink 50 % ir tęsk su taškais.', 'New run! Reach 50% to carry your points.')
+              : result && result.accuracy < 70
+                ? t(
+                    'Palauk, kol mygtukas nušvis. Gali pažiūrėti pavyzdį.',
+                    'Wait for the button to light up. You can watch the demo.',
+                  )
+                : result && !turns
+                  ? t('Surink bent 50 % ir serija tęsis!', 'Reach at least 50% to keep your run going!')
+                  : explanation}
           </p>
           <div className="rp-picker" role="group" aria-label={t('Takeliai', 'Lanes')}>
             {laneNames.map((name, i) => (
@@ -251,8 +284,18 @@ export default function RhythmPractice({ home, full, guided, overlay }: Props) {
                 {t('Pavyzdys', 'Demo')}
               </button>
               <button className="btn primary" onClick={() => begin()}>
-                {result ? <RotateCcw /> : <Play fill="currentColor" />}
-                {result ? (turns ? t('Kitas', 'Next') : t('Dar kartą', 'Again')) : t('Žaisti', 'Play')}
+                {(turns ? !!result : !!book.solo) ? (
+                  <ChevronRight />
+                ) : result ? (
+                  <RotateCcw />
+                ) : (
+                  <Play fill="currentColor" />
+                )}
+                {turns && result
+                  ? t('Kitas', 'Next')
+                  : !turns && book.solo
+                    ? t('Tęsti', 'Continue')
+                    : t('Žaisti', 'Play')}
               </button>
             </div>
           )}
@@ -271,11 +314,34 @@ export default function RhythmPractice({ home, full, guided, overlay }: Props) {
           )}
         </div>
       </section>
-      <button className="rp-full" onClick={full}>
-        <ListMusic />
-        {t('Visi kūriniai · 3–5 takeliai', 'All songs · 3–5 lanes')}
-        <ChevronRight />
-      </button>
+      <div className="rp-links">
+        {stop && book.tour && (
+          <button
+            className="rp-tour"
+            disabled={busy || overlay}
+            onClick={() => {
+              handingOff.current = true
+              continueTour(stop, book.tour)
+            }}
+          >
+            <Trophy />
+            <span>
+              {t('Tęsti turą', 'Resume tour')}
+              <small>
+                {book.tour.points} {t('tšk.', 'pts')}
+              </small>
+            </span>
+            <ChevronRight />
+          </button>
+        )}
+        <button className="rp-full" disabled={busy} onClick={full}>
+          <ListMusic />
+          {stop
+            ? t('Visi kūriniai', 'All songs')
+            : t('Visi kūriniai · 3–5 takeliai', 'All songs · 3–5 lanes')}
+          <ChevronRight />
+        </button>
+      </div>
     </main>
   )
 }

@@ -42,21 +42,31 @@ import './relay.css'
 
 type Phase = 'clap' | 'setup' | 'create' | 'listen' | 'answer' | 'feedback'
 type Track = 'hint' | 'pattern' | 'answer' | 'tap' | 'lap'
-export default function Rhythm({ players, sound, blocked, onScores, onFinish }: RoundProps) {
+export default function Rhythm({ players, sound, blocked, onScores, onFinish, onLap, series }: RoundProps) {
   const { t, s } = useGame()
-  const [phase, setPhase] = useState<Phase>('setup')
   const solo = players.length === 1
-  const [steps, setSteps] = useState<Size>(players[0].level === 0 ? 4 : 8)
-  const [rule, change] = useState<Rule>('echo')
-  const [kit, setKit] = useState(0)
+  const prior = series.carry.rhythm
+  const offset = prior?.rounds ?? 0
+  const [phase, setPhase] = useState<Phase>(
+    !prior ? 'setup' : prior.clap ? 'clap' : solo ? 'listen' : 'create',
+  )
+  const [steps, setSteps] = useState<Size>(prior?.steps ?? (players[0].level === 0 ? 4 : 8))
+  const [rule, change] = useState<Rule>(prior?.rule ?? 'echo')
+  const [kit, setKit] = useState(prior?.kit ?? 0)
   const [assisted, help] = useState(false)
   const countIn = steps / 2
   const [scores, score] = useState(() => blankScores(players.length))
   const [turn, advance] = useState(0)
-  const [limit, setLimit] = useState(3)
-  const [pattern, write] = useState(emptyBar)
-  const [answer, fill] = useState(emptyBar)
-  const [previous, remember] = useState<Hit[]>()
+  const [limit, setLimit] = useState(prior?.limit ?? 3)
+  const [pattern, write] = useState(() =>
+    solo && prior && !prior.clap
+      ? challenge(steps, players[0].level, offset + 1, prior.last)
+      : emptyBar(steps),
+  )
+  const [answer, fill] = useState(() => emptyBar(steps))
+  const [previous, remember] = useState<Hit[] | undefined>(
+    !solo && prior && !prior.clap ? prior.last : undefined,
+  )
   const [lap, saveBar] = useState<Hit[][]>([])
   const [track, listenTo] = useState<Track>('pattern')
   const [take, setTake] = useState(emptyBar)
@@ -67,7 +77,8 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
   const suggestion = useRef(0)
   const fade = useRef<number>(undefined)
   const { play, playing, step, error, stop } = useSequence(sound, blocked)
-  const { from, to, round, last } = relay(turn, players.length)
+  const { from, to, round: lapNumber, last } = relay(turn, players.length)
+  const round = lapNumber + offset
   const creating = phase === 'create'
   const answered = phase === 'feedback'
   const active = creating ? from : to
@@ -85,7 +96,7 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
   const wanted = response(pattern, rule)
   const result = compare(wanted, answer)
   const points = assisted ? Math.round(result.points / 2) : result.points
-  const end = last && round === limit
+  const end = last && lapNumber === limit
   const lapBars = [...lap, pattern]
   const segment = Math.max(0, Math.floor(beat / steps))
   const visible = tapping ? take : concert ? lapBars[segment] : bar
@@ -200,7 +211,7 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
   }
   function begin() {
     stop()
-    const first = solo ? challenge(steps, players[0].level, 1) : emptyBar(steps)
+    const first = solo ? challenge(steps, players[0].level, round) : emptyBar(steps)
     write(first)
     fill(emptyBar(steps))
     setPhase(solo ? 'listen' : 'create')
@@ -213,7 +224,9 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
     sound.stop()
   }
   function check() {
-    score(award(scores, to, points))
+    const updated = award(scores, to, points)
+    score(updated)
+    if (last) onLap(updated, round)
     setPhase('feedback')
     if (result.points === 200) {
       const chord = [60, 64, 67, 72]
@@ -283,7 +296,13 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
   }
   if (phase === 'clap')
     return (
-      <ClapEcho {...{ players, sound, blocked, onScores, onFinish, kit }} back={() => setPhase('setup')} />
+      <ClapEcho
+        {...{ players, sound, blocked, onScores, onLap, series, kit }}
+        onFinish={(totals, rounds) =>
+          onFinish(totals, { rhythm: { kit, steps, rule, clap: true, rounds, limit, last: [] } })
+        }
+        back={() => setPhase('setup')}
+      />
     )
   if (phase === 'setup')
     return (
@@ -314,7 +333,7 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
           </div>
         )}
         <span className="rb-progress">
-          {t('Ratas', 'Round')} {round} / {limit || '∞'}
+          {t('Ratas', 'Round')} {round} / {limit ? limit + offset : '∞'}
           {!solo && ' · ' + t('Perdavimas', 'Pass') + ' ' + (from + 1) + ' / ' + players.length}
         </span>
       </div>
@@ -527,7 +546,19 @@ export default function Rhythm({ players, sound, blocked, onScores, onFinish }: 
                   <button
                     className={'btn' + (end ? ' primary' : '')}
                     disabled={blocked}
-                    onClick={() => onFinish(scores)}
+                    onClick={() =>
+                      onFinish(scores, {
+                        rhythm: {
+                          kit,
+                          steps,
+                          rule,
+                          clap: false,
+                          rounds: round,
+                          limit,
+                          last: solo ? pattern : answer,
+                        },
+                      })
+                    }
                   >
                     <Trophy />
                     {t('Rezultatai', 'Results')}

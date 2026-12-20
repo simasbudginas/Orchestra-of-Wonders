@@ -3,6 +3,7 @@ import { CircleCheck, Headphones, Hourglass, Lightbulb, Music2, Timer, Volume2 }
 import { useGame } from '../ui'
 import { asset } from '../assets'
 import { letter, noteName, noteColor, pickNote, type Results } from './notes'
+import { listeningInstruments } from './rounds'
 import { grade, questionCount, poolFor, nextNote } from './lessons'
 import type { AcademySound } from './sound'
 import Staff from './Staff'
@@ -12,6 +13,10 @@ import Microphone from './Microphone'
 import './quiz.css'
 
 type Props = {
+  timbre: number
+  timed: boolean
+  setTimed: (timed: boolean) => void
+  onSolve: (unaided: boolean) => void
   mode: number
   level: number
   blocked: boolean
@@ -22,7 +27,6 @@ type Props = {
   onAttempt: (pitch: number, correct: boolean) => void
 }
 type Answer = 'right' | 'helped' | 'timeout'
-const instruments = [25, 5, 0, 7, 4]
 
 export default function Quiz({
   mode,
@@ -32,6 +36,10 @@ export default function Quiz({
   costume,
   blocked,
   onAttempt,
+  onSolve,
+  timed,
+  setTimed,
+  timbre,
   onComplete,
 }: Props) {
   const { s, t } = useGame()
@@ -42,7 +50,11 @@ export default function Quiz({
   const bass = read && level === 5
   const pool = poolFor(mode, level)
   const randomInstrument = () =>
-    ear && level === 4 ? instruments[Math.floor(Math.random() * instruments.length)] : 25
+    !ear
+      ? 25
+      : level === 4
+        ? listeningInstruments[Math.floor(Math.random() * listeningInstruments.length)]
+        : timbre
   const [instrument, changeInstrument] = useState(randomInstrument)
   const [target, changeTarget] = useState(() => pickNote(pool, results))
   const asked = useRef<number[]>([])
@@ -50,7 +62,6 @@ export default function Quiz({
   const [answer, finish] = useState<Answer>()
   const [wrong, mistake] = useState<number>()
   const [hint, help] = useState(false)
-  const [timed, setTimed] = useState(!s.reduced)
   const [elapsed, advance] = useState(0)
   const [listening, mic] = useState(false)
   const [heard, hear] = useState(false)
@@ -85,9 +96,6 @@ export default function Quiz({
   const current = useRef({ onComplete, results, onAttempt, hint, wrong })
   current.current = { onComplete, results, onAttempt, hint, wrong }
 
-  useEffect(() => {
-    if (s.reduced) setTimed(false)
-  }, [s.reduced])
   useEffect(
     () => () => {
       window.clearTimeout(release.current)
@@ -177,7 +185,9 @@ export default function Quiz({
     preview(pitch)
     if (correct) {
       closing.current = true
-      finish(wrong === undefined && !hint ? 'right' : 'helped')
+      const unaided = wrong === undefined && !hint
+      onSolve(unaided)
+      finish(unaided ? 'right' : 'helped')
     } else {
       mistake(pitch)
       if (ear) sound.note(target, instrument, 0.85, 0.85)

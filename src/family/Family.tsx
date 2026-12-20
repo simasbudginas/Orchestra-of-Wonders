@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   ArrowLeft,
+  ArrowRight,
+  Plus,
   Check,
   ChevronDown,
   Drum,
@@ -11,7 +13,6 @@ import {
   PhoneCall,
   Piano,
   Play,
-  RotateCcw,
   Search,
   Trophy,
   Users,
@@ -24,6 +25,8 @@ import { Fullscreen, SettingsButton, SoundButton } from '../Menu'
 import { IconButton, levels, useGame } from '../ui'
 import { AcademySound } from '../academy/sound'
 import Avatar from '../village/Avatar'
+import { readBest, formatDate } from '../village/records'
+import { cumulative, firstStage, nextStage, recordKey, saveSeries, type Encore } from './series'
 import { historyFor, recordGame, soloGames, together, turns, type History } from './arcade'
 import { blankScores, type GameId, type Player, type RoundProps } from './games'
 import Duet from './Duet'
@@ -234,6 +237,7 @@ function Setup({
   const { s, t } = useGame()
   const solo = count === 1
   const meta = gameInfo(selected, solo)
+  const record = solo && readBest(seats[0].id, recordKey(true, selected))
   const best = solo ? historyFor(seats[0].id, true, selected).best[seats[0].level] : undefined
   return (
     <div className="fm-panel fm-setup">
@@ -265,10 +269,16 @@ function Setup({
                 </button>
               ))}
             </div>
-            {best !== undefined && (
+            {record ? (
               <span>
-                <Trophy /> {t('Rekordas', 'Best')} {best} / 200
+                <Trophy /> {t('Rekordas', 'Best')} {record.score} · {formatDate(record.at, s.lang)}
               </span>
+            ) : (
+              best !== undefined && (
+                <span>
+                  <Trophy /> {t('Rekordas', 'Best')} {best} / 200
+                </span>
+              )
             )}
           </div>
         ) : (
@@ -408,6 +418,11 @@ export default function Family({
   })
   const [playing, show] = useState(false)
   const [totals, score] = useState<number[]>([])
+  const [series, setSeries] = useState(() => firstStage(count))
+  const [carry, handoff] = useState<Encore>({})
+  const [records, mark] = useState<boolean[]>([])
+  const [target, setTarget] = useState<number>()
+  const bank = cumulative(series, totals)
   const [active, focus] = useState(-1)
   const [finished, finish] = useState(false)
   const [hidden, hide] = useState(document.hidden)
@@ -428,8 +443,14 @@ export default function Family({
   const needsAudio = selected !== 'karaoke' && (s.mute || !s.volume)
   const paused = blocked || hidden || needsAudio
   const team = together.includes(selected)
-  const tied = new Set(totals).size === 1
-  const top = Math.max(...totals)
+  const tied = new Set(bank).size === 1
+  const top = Math.max(...bank)
+  const challenge =
+    solo &&
+    (selected === 'melody'
+      ? series.extra < 2
+      : (selected === 'guess' || selected === 'mistake') && soloLevel < 2)
+  const bests = finished ? players.map(({ id }) => readBest(id, recordKey(solo, selected))) : []
   const title = gallery ? t('Muzikos žaidimai', 'Music games') : gameInfo(selected, solo).title[s.lang]
   function choose(id: GameId) {
     select(id)
@@ -451,7 +472,18 @@ export default function Family({
     window.scrollTo(0, 0)
   }
   function start() {
+    restart(firstStage(count))
+  }
+  function another(harder = false) {
+    if (harder && selected !== 'melody' && soloLevel < 2) setSoloLevel(soloLevel === 0 ? 1 : 2)
+    restart(nextStage(series, totals, carry, series.extra + Number(harder && selected === 'melody')))
+  }
+  function restart(next: typeof series) {
     completed.current = false
+    setSeries(next)
+    handoff({})
+    mark([])
+    setTarget(solo ? readBest(playerId, recordKey(true, selected))?.score : undefined)
     sound.stop()
     if (selected !== 'karaoke') void sound.unlock().catch(() => {})
     score(blankScores(count))
@@ -460,8 +492,15 @@ export default function Family({
     show(true)
     window.scrollTo(0, 0)
   }
-  function onFinish(scores: number[]) {
+  function onLap(scores: number[], round: number) {
     if (completed.current) return
+    const improved = saveSeries(players, selected, cumulative(series, scores), round)
+    if (improved.some(Boolean)) mark((old) => improved.map((value, i) => value || old[i]))
+  }
+  function onFinish(scores: number[], next: Encore = {}) {
+    if (completed.current) return
+    onLap(scores, next.rhythm?.rounds ?? series.stage)
+    handoff(next)
     completed.current = true
     sound.stop()
     score(scores)
@@ -518,7 +557,12 @@ export default function Family({
             >
               <Badge player={player} />
               <strong>{player.name}</strong>
-              <b>{totals[i]}</b>
+              <b>{bank[i]}</b>
+              {solo && target !== undefined && (
+                <span className="fm-target" title={t('Rekordas', 'Best')}>
+                  <Trophy aria-label={t('Rekordas', 'Best')} size={16} /> {target}
+                </span>
+              )}
             </div>
           ))}
         </div>
@@ -549,7 +593,7 @@ export default function Family({
             <Trophy size={58} />
             <h2 className="fm-title">
               {solo
-                ? top === 200 && selected !== 'rhythm'
+                ? totals[0] === 200 && selected !== 'rhythm'
                   ? t('Puikiai!', 'Perfect!')
                   : t('Baigta!', 'You did it!')
                 : team
@@ -559,55 +603,72 @@ export default function Family({
                     : t('Rezultatai', 'Results')}
             </h2>
             <p>
-              {solo ? t('Tavo taškai', 'Your points') : t('Visos šeimos taškai', 'Family total')} ·{' '}
-              {totals.reduce((a, b) => a + b, 0)}
-              {selected !== 'rhythm' && ' / ' + players.length * 200}
+              {t('Etapas', 'Stage')} {series.stage} ·{' '}
+              {solo ? t('Iš viso', 'Total') : t('Šeimos taškai', 'Family total')}{' '}
+              {bank.reduce((a, b) => a + b, 0)}
             </p>
             {players.map((player, i) => (
               <div key={i} className={'fm-result seat-' + i}>
                 <Badge player={player} />
                 <div>
-                  <strong>{player.name}</strong>
+                  <strong>
+                    {player.name} {series.stage > 1 && <span>+{totals[i]}</span>}
+                  </strong>
+                  {bests[i] && (
+                    <small className={records[i] ? 'fm-new' : 'fm-best'}>
+                      {records[i]
+                        ? t('Naujas rekordas!', 'New best!')
+                        : t('Rekordas', 'Best') + ' ' + bests[i].score}{' '}
+                      · <time dateTime={bests[i].at}>{formatDate(bests[i].at, s.lang)}</time>
+                    </small>
+                  )}
                   {history[i] && (
                     <small>
                       {t('Sužaista kartų', 'Times played')} {history[i].plays}
                       {history[i].best[player.level] !== undefined && (
                         <>
                           {' '}
-                          · {t('Rekordas', 'Best')} {history[i].best[player.level]}
+                          · {t('Geriausias etapas', 'Best stage')} {history[i].best[player.level]}
                         </>
                       )}
                     </small>
                   )}
                 </div>
-                {!team && !tied && totals[i] === top && <Trophy />}
-                <b>{totals[i]}</b>
+                {!team && !tied && bank[i] === top && <Trophy />}
+                <b>{bank[i]}</b>
               </div>
             ))}
-            <div className="fm-flow">
-              {!continuePath && (
-                <button className="btn" onClick={home}>
-                  <Map />
-                  {t('Į pradžią', 'Home')}
+            <div className="fm-flow fm-more">
+              <button className="btn primary" onClick={() => another()}>
+                {selected === 'karaoke'
+                  ? t('Kita daina', 'Next carol')
+                  : selected === 'duet'
+                    ? t('Kitas kūrinys', 'Next piece')
+                    : t('Tęsti', 'Continue') + ' · ' + (series.stage + 1)}
+                <ArrowRight />
+              </button>
+              {challenge && (
+                <button className="btn" onClick={() => another(true)}>
+                  <Plus />
+                  {selected === 'melody' ? t('Viena nata', 'One note') : levels[soloLevel + 1][s.lang]}
+                </button>
+              )}
+              {continuePath && (
+                <button className="btn" onClick={continuePath}>
+                  <Map /> {t('Mano kelias', 'My journey')}
                 </button>
               )}
               <button className="btn" onClick={back}>
                 <Music2 />
-                {t('Kitas žaidimas', 'Choose another game')}
+                {t('Kitas žaidimas', 'Other games')}
               </button>
-              <button className={continuePath ? 'btn' : 'btn primary'} onClick={start}>
-                <RotateCcw />
-                {t('Dar kartą', 'Play again')}
-              </button>
-              {continuePath && (
-                <button className="btn primary" onClick={continuePath}>
-                  <Map /> {t('Mano kelias', 'My journey')}
-                </button>
-              )}
             </div>
           </section>
         ) : (
-          <Round game={selected} {...{ players, sound, blocked: paused, onScores, onFinish }} />
+          <Round
+            game={selected}
+            {...{ players, sound, blocked: paused, onScores, onFinish, onLap, series }}
+          />
         )}
       </div>
     </main>

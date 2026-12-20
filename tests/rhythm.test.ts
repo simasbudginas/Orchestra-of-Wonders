@@ -184,3 +184,61 @@ describe('Introductory lane practice', () => {
     expect(second.points).toBe(400)
   })
 })
+
+import { addRound, keepRun, nextStop, resumeStop, type TourStop } from '../src/rhythm'
+
+describe('Rhythm personal tours', () => {
+  const perfect = { score: 400, combo: 4, accuracy: 100, medal: 3 } as const
+  it('carries solo points across lanes and reloads, unaffected by shared turns', () => {
+    const first = finishLesson(sanitizePractice({}), perfect)
+    const pair = finishLesson({ ...first, turns: true }, perfect)
+    expect(first.solo).toEqual({ points: 400, rounds: 1 })
+    expect(pair.solo).toEqual(first.solo)
+    const restored = sanitizePractice(JSON.parse(JSON.stringify(pair)))
+    const second = finishLesson({ ...restored, step: 1, turns: false }, { ...perfect, accuracy: 50 })
+    expect(second.solo).toEqual({ points: 800, rounds: 2 })
+    expect(keepRun({ ...perfect, accuracy: 49.9 })).toBe(false)
+    const end = { score: 70, combo: 1, accuracy: 17.5, medal: 0 } as const
+    expect(addRound(second.solo, end)).toEqual({ points: 870, rounds: 3 })
+    const fresh = finishLesson(second, end)
+    expect(fresh.solo).toBeUndefined()
+    expect(fresh.points).toBe(1270)
+    expect(fresh.best[0]).toBe(400)
+  })
+
+  it('visits every song and part without forcing a difficulty increase', () => {
+    let stop: TourStop = { index: 4, id: songs[4].parts[2].id, difficulty: 1 }
+    const visited = new Set<string>()
+    const length = songs.flatMap((s) => s.parts).length
+    for (let i = 1; i <= length; i++) {
+      visited.add(songs[stop.index].id + ':' + stop.id)
+      stop = nextStop(songs, stop, i)
+      expect(stop.difficulty).toBe(1)
+      const tour = { ...stop, rounds: i, points: 1000 * i, song: songs[stop.index].id }
+      expect(resumeStop(songs, sanitizePractice({ tour }).tour)).toEqual(stop)
+    }
+    expect(visited.size).toBe(length)
+    expect(stop).toEqual({ index: 4, id: songs[4].parts[2].id, difficulty: 1 })
+  })
+
+  it('ignores malformed checkpoints and removed instruments', () => {
+    const tour = { song: songs[0].id, id: 1000, difficulty: 0, rounds: 12, points: 900 }
+    expect(resumeStop(songs, sanitizePractice({ tour }).tour)).toBeUndefined()
+    expect(sanitizePractice({ tour: { ...tour, difficulty: 3 } }).tour).toBeUndefined()
+    expect(sanitizePractice({ solo: { rounds: -1, points: 500 } }).solo).toBeUndefined()
+  })
+
+  it('varies the two-lane response and leaves room for a breath', () => {
+    let book = sanitizePractice({ step: 1 })
+    const patterns = new Set<string>()
+    for (let i = 0; i < 4; i++) {
+      const song = practiceScore(book)
+      const chart = lessonChart(song, 1)
+      patterns.add(chart.flatMap((n) => n.lanes).join(''))
+      expect(chart.some((n, i) => i > 0 && n.time - chart[i - 1].time > 2)).toBe(i >= 2)
+      expect(chart.at(-1)!.time + 1).toBeLessThan(song.duration)
+      book = finishLesson(book, perfect)
+    }
+    expect(patterns.size).toBe(4)
+  })
+})

@@ -93,6 +93,9 @@ export default function Transfer({ roster, added }: { roster: Roster; added: (pl
         <>
           <b>
             {name} · ★ {starCount(backup.player)} · {t('Kūriniai', 'Pieces')} {backup.composer.saved.length}
+            <br />
+            {t('Rekordai', 'Records')} {Object.keys(backup.records).length} ·{' '}
+            {t('Rasos takas', 'Dewdrop trail')} · {t('Lygis', 'Level')} {backup.trail.level}
           </b>
           <small>
             {t(

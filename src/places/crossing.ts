@@ -82,6 +82,7 @@ export function sanitizeMoon(value: unknown) {
     rounds: list(v.rounds, laneCount, 1000000),
     streak: list(v.streak, laneCount, 2),
     points: number(v.points, 100000000),
+    chain: v.assisted === true ? 0 : number(v.chain, 100000000),
     level: number(v.level, courses.length - 1),
     variation: number(v.variation, variations.length - 1),
     index,

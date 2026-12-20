@@ -13,13 +13,16 @@ export default function Melody({
   onScores,
   onFinish,
   telephone,
+  series,
 }: RoundProps & { telephone: boolean }) {
   const { t, s } = useGame()
   const [scores, score] = useState(() => blankScores(players.length))
   const [turn, advance] = useState(0)
   const index = turn % players.length
   const player = players[index]
-  const [phrase, set] = useState(() => (telephone ? [60] : tune(player.level)))
+  const [phrase, set] = useState(() =>
+    telephone ? (series.carry.phone ?? [60]) : tune(player.level, Math.random, series.extra),
+  )
   const [answer, enter] = useState<number[]>([])
   const [cue, reveal] = useState(false)
   const [listened, hear] = useState(false)
@@ -59,13 +62,15 @@ export default function Melody({
   function next() {
     if (!complete || blocked) return
     stop()
-    if (final) return onFinish(scores)
+    // Start a new family phrase from the last player's own note. Keep the
+    // length bounded so a four-person telephone always fits a phone screen.
+    if (final) return onFinish(scores, telephone ? { phone: sequence.slice(-1) } : {})
     advance(turn + 1)
     enter([])
     add(undefined)
     reveal(false)
     hear(false)
-    set(telephone ? sequence : tune(players[(turn + 1) % players.length].level))
+    set(telephone ? sequence : tune(players[(turn + 1) % players.length].level, Math.random, series.extra))
   }
   const message = error
     ? t('Garso nepavyko paleisti. Bandyk dar kartą.', 'Audio could not start. Try again.')

@@ -26,7 +26,17 @@ import { Settings, Achievements, Help } from './Options'
 import { Profile, Catalog, Quiz, SoundLesson } from './Learning'
 import { defaultSettings, empty, read, save, record, scoreKey } from './save'
 import { audio, songs } from './music'
-import type { Result } from './rhythm'
+import {
+  addRound,
+  keepRun,
+  nextStop,
+  sanitizePractice,
+  type RhythmRun,
+  type Result,
+  type TourResult,
+  type TourStop,
+} from './rhythm'
+import { recordBest } from './village/records'
 import './style.css'
 import './windows.css'
 
@@ -97,7 +107,8 @@ function App() {
   })
   const [practice, train] = useState(false)
   const [ready, setReady] = useState(0)
-  const [result, finish] = useState<Result & { best: boolean }>()
+  const [result, finish] = useState<TourResult>()
+  const [carry, resume] = useState<RhythmRun>()
   const run = useRef(0)
   const { rhythm, index, id, difficulty } = choice
   const song = songs[index]
@@ -271,7 +282,14 @@ function App() {
     select({ ...choice, rhythm, full: false })
     change('select')
   }
-  async function start(training = false) {
+  function continueTour(stop: TourStop, prior?: RhythmRun) {
+    return start(false, { ...stop, full: true, rhythm: true }, prior)
+  }
+  async function start(training = false, target = choice, prior?: RhythmRun) {
+    const song = songs[target.index]
+    const rhythm = target.rhythm
+    select(target)
+    resume(prior)
     train(training)
     const ticket = ++run.current
     setReady(0)
@@ -294,7 +312,16 @@ function App() {
       const { best, scores } = record(p.scores, scoreKey(song.id, id, difficulty), score)
       ctx.update({ scores })
       if (score.accuracy > 0) reward('beat', scoreKey(song.id, id, difficulty), Math.max(1, score.medal))
-      finish({ ...score, best })
+      const run = addRound(carry, score)
+      const next = nextStop(songs, choice, run.rounds)
+      const newRecord = recordBest(active, 'rhythm', run.points, run.rounds)
+      const slot = 'practice.' + active
+      const book = sanitizePractice(read(slot, {}))
+      const tour = keepRun(score)
+        ? { ...run, song: songs[next.index].id, id: next.id, difficulty: next.difficulty }
+        : undefined
+      save(slot, { ...book, tour })
+      finish({ ...score, best, newRecord, run, next })
     }
     audio.chime()
     change('results')
@@ -367,6 +394,7 @@ function App() {
             setChoice={select}
             home={home}
             start={start}
+            continueTour={continueTour}
           />
         )}
         {view === 'loading' && loading}
@@ -384,7 +412,7 @@ function App() {
                 <button className="btn" onClick={back}>
                   {t('Grįžti', 'Back')}
                 </button>
-                <button className="btn primary" onClick={() => start(practice)}>
+                <button className="btn primary" onClick={() => start(practice, choice, carry)}>
                   <RotateCcw />
                   {t('Bandyti dar kartą', 'Retry')}
                 </button>
@@ -399,7 +427,7 @@ function App() {
           >
             {view === 'conduct' && <Conduct id={entry!.conduct!} family={entry?.solo === false} />}
             {view === 'trail' && (
-              <Trail room={() => launch({ place: 'cottage', discovery: 'trail:meadow' })} />
+              <Trail room={(discovery: string) => launch({ place: 'cottage', discovery })} />
             )}
             {view === 'composer' && (
               <Composer
@@ -437,6 +465,7 @@ function App() {
             )}
             {(view === 'workshop' || view === 'library' || view === 'lake') && (
               <Places
+                libraryTab={entry?.libraryTab}
                 continuePath={guided ? home : undefined}
                 home={home}
                 place={view}
@@ -482,7 +511,14 @@ function App() {
           />
         )}
         {view === 'results' && (
-          <Results choice={choice} result={result} replay={() => start()} back={back} home={home} />
+          <Results
+            choice={choice}
+            result={result}
+            replay={() => start()}
+            continueTour={continueTour}
+            back={back}
+            home={home}
+          />
         )}
         {panel === 'musicians' && (
           <Profiles
@@ -500,7 +536,18 @@ function App() {
         )}
         {(panel === 'guitar' || panel === 'voice') && <SoundLesson mode={panel} />}
         {panel === 'catalog' && <Catalog />}
-        {panel === 'trophies' && <Achievements player={player} />}
+        {panel === 'trophies' && (
+          <Achievements
+            player={player}
+            play={(target) => {
+              if (target === 'quiz') show(['quiz'])
+              else {
+                show([])
+                launch(target)
+              }
+            }}
+          />
+        )}
         {panel === 'settings' && <Settings academy={view === 'academy' || composerOnly} />}
         {panel === 'help' && <Help academy={view === 'academy'} />}
         {panel === 'quiz' && <Quiz />}
