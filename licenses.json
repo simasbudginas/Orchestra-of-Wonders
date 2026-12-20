@@ -36,6 +36,7 @@
     "lantern": "Little Lantern, original project song"
   },
   "arrangements": "New arrangements, scores, rhythm charts, and procedural Three.js models created for this project.",
+  "adventures": "Original story and listening scripts and eight original trail melodies for this game. The scenes reuse project illustrations, the two credited narration models and music sources listed here.",
   "ballet": "Original mouse dancer characters, movement rigs and choreography created for this game.",
   "recordings": {
     "mixes": "public/karaoke/*.mp3 and public/fairy.mp3 were rendered from the game arrangements using the instrument sources below.",
