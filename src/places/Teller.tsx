@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
   Check,
   ChevronLeft,
   ChevronRight,
-  GraduationCap,
+  Search,
   Music2,
   Pause,
   Play,
@@ -62,6 +62,12 @@ export default function Teller({
   const muted = s.mute || (!s.voice && !s.volume)
   const label = music ? caption[s.lang] : lines[asking ? 3 : index][s.lang]
   const last = remaining < 0
+  const shelf = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const el = shelf.current!
+    const current = el.querySelector<HTMLButtonElement>('[aria-pressed=true]')!
+    el.scrollLeft = current.offsetLeft - (el.clientWidth - current.clientWidth) / 2
+  }, [page])
   useEffect(() => {
     const audio = media.current!
     function sleep() {
@@ -148,13 +154,15 @@ export default function Teller({
       <div className="tale-stage">
         <div
           className="tale-picture"
-          style={{ backgroundImage: 'url(' + asset('/worlds/' + id + '.webp') + ')' }}
+          style={{
+            backgroundImage: 'url(' + asset('/worlds/' + id + '.webp') + ')',
+          }}
         >
           <Theatre {...{ id, playing, music, index }} reduced={s.reduced} />
           <div className="tale-title">
             <h2>{song.title[s.lang]}</h2>
             <p>
-              {song.composer} · {work}
+              {song.composer} · {typeof work === 'number' ? work : work[s.lang]}
             </p>
           </div>
         </div>
@@ -210,11 +218,11 @@ export default function Teller({
                 className="btn primary"
                 onClick={continuePath ?? (() => (last ? onFinish() : show(remaining)))}
               >
-                {last && !continuePath ? <GraduationCap /> : <ArrowRight />}
+                {last && !continuePath ? <Search /> : <ArrowRight />}
                 {continuePath
                   ? t('Mano kelias', 'My journey')
                   : last
-                    ? t('Viktorina', 'Quiz')
+                    ? t('Pelėdos mįslės', 'Owl’s riddles')
                     : t('Kita istorija', 'Next story')}
               </button>
             ) : (
@@ -250,26 +258,30 @@ export default function Teller({
         >
           <ChevronLeft />
         </IconButton>
-        {stories.map((story, i) => (
-          <button
-            key={story.id}
-            aria-pressed={i === page}
-            className="tale-cover"
-            title={story.body[s.lang]}
-            aria-label={
-              t('Istorija', 'Story') +
-              ' ' +
-              (i + 1) +
-              ' · ' +
-              songs.find((piece) => piece.id === story.id)?.title[s.lang] +
-              (completed.includes(story.id) ? t(' · Baigta', ' · Complete') : '')
-            }
-            style={{ backgroundImage: 'url(' + asset('/worlds/' + story.id + '.webp') + ')' }}
-            onClick={() => show(i)}
-          >
-            {completed.includes(story.id) ? <Star fill="currentColor" /> : <b>{i + 1}</b>}
-          </button>
-        ))}
+        <div className="tale-row" ref={shelf}>
+          {stories.map((story, i) => (
+            <button
+              key={story.id}
+              aria-pressed={i === page}
+              className="tale-cover"
+              title={story.body[s.lang]}
+              aria-label={
+                t('Istorija', 'Story') +
+                ' ' +
+                (i + 1) +
+                ' · ' +
+                songs.find((piece) => piece.id === story.id)?.title[s.lang] +
+                (completed.includes(story.id) ? t(' · Baigta', ' · Complete') : t(' · Nauja', ' · New'))
+              }
+              style={{
+                backgroundImage: 'url(' + asset('/worlds/' + story.id + '.webp') + ')',
+              }}
+              onClick={() => show(i)}
+            >
+              {completed.includes(story.id) ? <Star fill="currentColor" /> : <b>{i + 1}</b>}
+            </button>
+          ))}
+        </div>
         <IconButton
           title={t('Kita istorija', 'Next story')}
           onClick={() => show((page + 1) % stories.length)}
@@ -277,10 +289,15 @@ export default function Teller({
           <ChevronRight />
         </IconButton>
       </nav>
-      <button className="btn tale-conduct" onClick={() => conduct(song.id)}>
-        <Music2 />
-        {t('Diriguok šį kūrinį', 'Conduct this piece')}
-      </button>
+      <div className="tale-footer">
+        <span>
+          <Star fill="currentColor" size={17} /> {completed.length} / {stories.length}
+        </span>
+        <button className="btn tale-conduct" onClick={() => conduct(song.id)}>
+          <Music2 />
+          {t('Diriguok šį kūrinį', 'Conduct this piece')}
+        </button>
+      </div>
     </section>
   )
 }

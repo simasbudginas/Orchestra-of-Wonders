@@ -4,10 +4,46 @@ export type Chapter = keyof typeof tales
 type Card = {
   choices: [[string, string, string], [string, string, string]]
   correct: 0 | 1
-  work: number
+  work: number | [string, string]
   caption: [string, string]
 }
 export const cards: Record<Chapter, Card> = {
+  bells: {
+    choices: [
+      ['🔔', 'Varpeliais', 'Bells'],
+      ['🥁', 'Būgnais', 'Drums'],
+    ],
+    correct: 0,
+    work: 1857,
+    caption: ['Pabelsk tris kartus!', 'Tap three times!'],
+  },
+  wish: {
+    choices: [
+      ['🍦', 'Ledų', 'Ice cream'],
+      ['🍮', 'Pudingo', 'Pudding'],
+    ],
+    correct: 1,
+    work: ['Anglų liaudies daina', 'English carol'],
+    caption: ['Pamojuok dainininkams!', 'Wave to the singers!'],
+  },
+  cancan: {
+    choices: [
+      ['👯', 'Kankaną', 'Cancan'],
+      ['💃', 'Valsą', 'Waltz'],
+    ],
+    correct: 0,
+    work: 1858,
+    caption: ['Pašokdink du pirštukus!', 'Make two fingers dance!'],
+  },
+  birthday: {
+    choices: [
+      ['🌙', 'Vakare', 'Evening'],
+      ['🌞', 'Ryte', 'Morning'],
+    ],
+    correct: 1,
+    work: 1893,
+    caption: ['Užpūsk žvakutes!', 'Blow out the candles!'],
+  },
   spring: {
     choices: [
       ['🎻', 'Smuiku', 'Violin'],

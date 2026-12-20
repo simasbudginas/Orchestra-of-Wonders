@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import {
-  ArrowLeft,
   ArrowRight,
   BookOpen,
   Check,
@@ -10,7 +9,7 @@ import {
   ChevronRight,
   Ear,
   GraduationCap,
-  RotateCcw,
+  Search,
   Trophy,
 } from 'lucide-react'
 import { asset } from '../assets'
@@ -18,128 +17,120 @@ import { IconButton, useGame } from '../ui'
 import { songs } from '../music/scores'
 import Recording from '../Recording'
 import type { ActivityProps } from './Places'
-import { stories, questions } from './book'
+import { stories, quizDeck, roundSize } from './book'
+import Mystery from './Mystery'
+import { formatDate, readBest, recordBest } from '../village/records'
 import Teller from './Teller'
-import { loadRoster } from '../village/players'
 import './tales.css'
 import Collection from '../catalog/Collection'
 
-export default function Library({ blocked, onComplete, continuePath }: ActivityProps) {
-  const { s, t, musician } = useGame()
-  const [completed, mark] = useState(() => {
-    const earned = loadRoster().players.find((player) => player.id === musician)?.earned ?? {}
-    return stories.filter((story) => earned['library:story-' + story.id]).map((story) => story.id)
-  })
+export default function Library({ blocked, onComplete, continuePath, libraryTab }: ActivityProps) {
+  const { s, t, musician, player } = useGame()
+  const completed = stories
+    .filter((story) => player.earned['library:story-' + story.id])
+    .map((story) => story.id)
   const [page, show] = useState(() =>
     Math.max(
       0,
       stories.findIndex((story) => !completed.includes(story.id)),
     ),
   )
-  const [reading, read] = useState(false)
-  const [collection, browse] = useState(false)
-  const [quiz, start] = useState<ReturnType<typeof questions>>()
+  const [tab, go] = useState<'stories' | 'quiz' | 'book' | 'mystery' | 'collection'>(
+    () => libraryTab ?? (completed.length === stories.length ? 'mystery' : 'stories'),
+  )
+  const [deck, deal] = useState(quizDeck)
+  const [round, enter] = useState(1)
   const [step, advance] = useState(0)
   const [picked, pick] = useState<number>()
   const [points, score] = useState(0)
-  const active = quiz?.[step]
+  const [high, highlight] = useState(false)
+  const quiz = tab === 'quiz'
+  const start = ((round - 1) * roundSize) % deck.length
+  const active = quiz && step < roundSize ? deck[start + step] : undefined
   const story = active?.story ?? stories[page]
   const song = songs.find((entry) => entry.id === story.id)!
+  const best = readBest(musician, 'library')
   function begin() {
-    browse(false)
+    go('quiz')
+  }
+  function another() {
+    if (start + roundSize === deck.length) deal(quizDeck())
     advance(0)
-    pick(undefined)
-    score(0)
-    start(questions())
+    enter(round + 1)
+    highlight(false)
   }
   function answer(i: number) {
     if (!active || blocked || picked !== undefined) return
     pick(i)
-    if (active.choices[i] === story.answer) score(points + 1)
+    if (active.choices[i] === story.answer) {
+      score(points + 1)
+      if (recordBest(musician, 'library', points + 1, round)) highlight(true)
+    }
   }
   function next() {
     if (!quiz || blocked || picked === undefined) return
     pick(undefined)
     advance(step + 1)
-    if (step + 1 === quiz.length) onComplete()
+    if (step + 1 === roundSize) onComplete()
   }
   const cover = (id: string) => 'url(' + asset('/worlds/' + id + '.webp') + ')'
   return (
     <section className="pl-book">
       <nav className="story-tabs tabs" aria-label={t('Biblioteka', 'Library')}>
-        <button
-          aria-pressed={!collection && !quiz && !reading}
-          onClick={() => {
-            browse(false)
-            start(undefined)
-            read(false)
-          }}
-        >
-          <Headphones />
-          {t('Istorijos', 'Stories')}
-        </button>
-        <button
-          aria-pressed={!collection && !quiz && reading}
-          onClick={() => {
-            browse(false)
-            start(undefined)
-            read(true)
-          }}
-        >
-          <BookOpen />
-          {t('Knyga', 'Book')}
-        </button>
-        <button
-          aria-pressed={!collection && !!quiz}
-          onClick={() => {
-            browse(false)
-            if (!quiz) begin()
-          }}
-        >
-          <GraduationCap />
-          {t('Viktorina', 'Quiz')}
-        </button>
-        <button aria-pressed={collection} onClick={() => browse(true)}>
-          <LibraryBig />
-          {t('Kūriniai', 'Music')}
-        </button>
+        {(
+          [
+            ['stories', Headphones, t('Istorijos', 'Stories')],
+            ['mystery', Search, t('Mįslės', 'Riddles')],
+            ['book', BookOpen, t('Knyga', 'Book')],
+            ['quiz', GraduationCap, t('Viktorina', 'Quiz')],
+            ['collection', LibraryBig, t('Kūriniai', 'Music')],
+          ] as const
+        ).map(([id, Icon, label]) => (
+          <button key={id} aria-pressed={tab === id} onClick={() => go(id)}>
+            <Icon />
+            {label}
+          </button>
+        ))}
       </nav>
-      {collection ? (
+      {tab === 'collection' ? (
         <Collection blocked={blocked} />
-      ) : !quiz && !reading ? (
+      ) : tab === 'mystery' ? (
+        <Mystery blocked={blocked} onComplete={onComplete} />
+      ) : tab === 'stories' ? (
         <Teller
           key={song.id + s.lang}
           {...{ song, blocked, completed, show, page, continuePath }}
           onComplete={() => {
-            if (!completed.includes(song.id)) mark([...completed, song.id])
             onComplete('story-' + song.id)
           }}
-          onFinish={begin}
+          onFinish={() => go('mystery')}
         />
       ) : quiz && !active ? (
         <article className="pl-frame pl-finished">
-          <div className="pl-owl" style={{ backgroundImage: 'url(' + asset('/academy/cards.webp') + ')' }} />
+          <div
+            className="pl-owl"
+            style={{
+              backgroundImage: 'url(' + asset('/academy/cards.webp') + ')',
+            }}
+          />
           <Trophy aria-hidden />
-          <h2>
-            {points === quiz.length ? t('Puikiai!', 'Wonderful!') : t('Viktorina baigta', 'Quiz complete')}
-          </h2>
+          <h2>{high ? t('Naujas rekordas!', 'New best!') : t('Ratas baigtas!', 'Round complete!')}</h2>
           <p>
-            {t('Teisingi atsakymai', 'Correct answers')} · {points} / {quiz.length}
+            {t('Ratas', 'Round')} {round} · {t('Taškai', 'Points')} {points} / {round * roundSize}
           </p>
+          {best && (
+            <strong>
+              {t('Rekordas', 'Best')} {best.score} · {formatDate(best.at, s.lang)}
+            </strong>
+          )}
           <div className="row-center">
-            <button
-              className="btn"
-              onClick={() => {
-                read(true)
-                start(undefined)
-              }}
-            >
+            <button className="btn primary" onClick={another}>
+              {t('Kitas ratas', 'Next round')}
+              <ArrowRight />
+            </button>
+            <button className="btn" onClick={() => go('book')}>
               <BookOpen />
               {t('Grįžti į knygą', 'Back to the book')}
-            </button>
-            <button className="btn primary" onClick={begin}>
-              <RotateCcw />
-              {t('Dar kartą', 'Try again')}
             </button>
           </div>
         </article>
@@ -149,8 +140,17 @@ export default function Library({ blocked, onComplete, continuePath }: ActivityP
             <div className="pl-page pl-front">
               <div className="pl-picture" style={{ backgroundImage: cover(song.id) }}>
                 <span>
-                  {active ? t('Klausimas', 'Question') : t('Puslapis', 'Page')} {(active ? step : page) + 1} /{' '}
-                  {stories.length}
+                  {active
+                    ? t('Ratas', 'Round') +
+                      ' ' +
+                      round +
+                      ' · ' +
+                      (step + 1) +
+                      '/' +
+                      roundSize +
+                      ' · ★ ' +
+                      points
+                    : t('Puslapis', 'Page') + ' ' + (page + 1) + '/' + stories.length}
                 </span>
                 <div>
                   <h2>{song.title[s.lang]}</h2>
@@ -187,7 +187,7 @@ export default function Library({ blocked, onComplete, continuePath }: ActivityP
                           : t('Atsakymas pažymėtas žaliai.', 'The answer is in green.')}
                       </span>
                       <button className="btn primary" onClick={next}>
-                        {step + 1 === stories.length ? t('Rezultatas', 'Result') : t('Toliau', 'Next')}
+                        {step + 1 === roundSize ? t('Rezultatas', 'Result') : t('Toliau', 'Next')}
                         <ArrowRight />
                       </button>
                     </div>
@@ -225,40 +225,27 @@ export default function Library({ blocked, onComplete, continuePath }: ActivityP
               )}
             </div>
           </div>
-          <div className="row-center pl-book-nav">
-            {quiz ? (
-              <button
-                className="btn"
-                onClick={() => {
-                  read(true)
-                  start(undefined)
-                }}
-              >
-                <ArrowLeft />
-                {t('Grįžti į knygą', 'Back to the book')}
+          {!quiz && (
+            <div className="row-center pl-book-nav">
+              <nav aria-label={t('Puslapiai', 'Pages')}>
+                {stories.map((entry, i) => (
+                  <button
+                    key={entry.id}
+                    title={songs.find((item) => item.id === entry.id)!.title[s.lang]}
+                    aria-pressed={i === page}
+                    onClick={() => show(i)}
+                    style={{ backgroundImage: cover(entry.id) }}
+                  >
+                    <span>{i + 1}</span>
+                  </button>
+                ))}
+              </nav>
+              <button className="btn primary" onClick={begin}>
+                <GraduationCap />
+                {t('Viktorina', 'Quiz')}
               </button>
-            ) : (
-              <>
-                <nav aria-label={t('Puslapiai', 'Pages')}>
-                  {stories.map((entry, i) => (
-                    <button
-                      key={entry.id}
-                      title={songs.find((item) => item.id === entry.id)!.composer}
-                      aria-pressed={i === page}
-                      onClick={() => show(i)}
-                      style={{ backgroundImage: cover(entry.id) }}
-                    >
-                      <span>{i + 1}</span>
-                    </button>
-                  ))}
-                </nav>
-                <button className="btn primary" onClick={begin}>
-                  <GraduationCap />
-                  {t('Viktorina', 'Quiz')}
-                </button>
-              </>
-            )}
-          </div>
+            </div>
+          )}
         </>
       )}
     </section>

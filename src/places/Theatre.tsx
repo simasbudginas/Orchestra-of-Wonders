@@ -131,6 +131,120 @@ function MusicScene({ id }: { id: Chapter }) {
         ))}
       </g>
     )
+  if (id === 'bells')
+    return (
+      <g transform="translate(465 121)">
+        {[-1, 1].map((side) => (
+          <g key={side} transform={'translate(' + side * 49 + ' 0) rotate(' + -side * 27 + ')'}>
+            <g className="owl-jingle">
+              <ellipse rx="11" ry="15" cy="-49" stroke="#ffb751" strokeWidth="8" fill="none" />
+              <circle cy="39" r="13" fill="#ef8522" stroke="#892d25" strokeWidth="3" />
+              <path
+                d="M-50 30 Q-32 19 -32 -11 A32 32 0 0 1 32 -11 Q32 19 50 30Z"
+                fill="url(#owl-amber)"
+                stroke="#ad4925"
+                strokeWidth="3"
+              />
+              <rect
+                x="-55"
+                y="26"
+                width="110"
+                height="14"
+                rx="7"
+                fill="#ffc859"
+                stroke="#ae5725"
+                strokeWidth="3"
+              />
+              <path d="M-22 -13 Q-20 -26 -12 -27" stroke="white" strokeWidth="7" strokeLinecap="round" />
+            </g>
+          </g>
+        ))}
+        <path
+          d="M0 -46 Q-76 -96 -54 -43 L-33 -34 L-44 4 L1 -32 L42 5 L31 -34 L55 -45 Q66 -94 0 -46"
+          fill="#de3557"
+          stroke="#9d1c48"
+          strokeWidth="3"
+        />
+        <circle cy="-44" r="16" fill="#ff6372" />
+      </g>
+    )
+  if (id === 'birthday' || id === 'wish') {
+    const cake = id === 'birthday'
+    return (
+      <g transform="translate(467 142)">
+        <g className="owl-soar">
+          <ellipse rx="122" ry="20" cy="47" fill="#fff3cf" stroke="#dfa955" strokeWidth="5" />
+          <path
+            d={
+              cake
+                ? 'M-92 35 V-38 Q0 -71 92 -38 V35 Q0 71 -92 35'
+                : 'M-88 38 Q-78 -108 0 -82 Q78 -108 88 38 Q0 70 -88 38'
+            }
+            fill={cake ? '#e96772' : '#763925'}
+            stroke="#6b3036"
+            strokeWidth="3"
+          />
+          <path
+            d={
+              cake
+                ? 'M-93 -39 Q-90 -64 0 -63 Q90 -64 93 -39 V1 Q78 22 64 -4 Q53 -10 39 15 Q20 38 6 8 Q0 -3 -20 11 Q-43 45 -59 5 Q-72 -15 -92 1Z'
+                : 'M-73 -29 Q-55 -99 0 -86 Q52 -95 71 -36 Q68 16 44 -16 Q23 -44 8 -8 Q-12 26 -20 -6 Q-21 -31 -43 -18 Q-72 1 -73 -29'
+            }
+            fill="url(#owl-ivory)"
+          />
+          {cake ? (
+            [-1, 0, 1].map((i) => (
+              <g transform={'translate(' + i * 50 + ' ' + (i === 0 ? -10 : 0) + ')'} key={i}>
+                <rect x="-7" y="-89" width="14" height="50" rx="4" fill="#329bb3" />
+                <path
+                  className="owl-glint"
+                  d="M0 -89 Q-22 -96 3 -122 Q18 -94 0 -89"
+                  fill="#ffcf31"
+                  stroke="#fff9d8"
+                  strokeWidth="3"
+                />
+              </g>
+            ))
+          ) : (
+            <>
+              <path
+                d="M0 -75 Q-10 -119 -66 -109 Q-57 -72 0 -75 Q64 -74 72 -108 Q23 -121 0 -75"
+                fill="#44a567"
+              />
+              {[-17, 0, 17].map((x) => (
+                <circle key={x} cx={x} cy={x ? -78 : -90} r="12" fill="#db3252" />
+              ))}
+            </>
+          )}
+        </g>
+      </g>
+    )
+  }
+  if (id === 'cancan')
+    return (
+      <g transform="translate(473 145)">
+        {[-1, 1].map((side) => (
+          <g transform={'translate(' + side * 55 + ' 0) scale(' + side + ' 1)'} key={side}>
+            <g className="owl-kick" style={{ animationDelay: side === 1 ? '-.43s' : '0s' }}>
+              <path d="M-16 -65 L16 -65 L17 2 L-12 2Z" fill="url(#owl-ivory)" />
+              <path
+                d="M-20 -16 L23 -16 L26 0 Q28 14 60 7 Q86 18 62 32 L0 33 L-1 44 L-19 44Z"
+                fill="#d53e65"
+                stroke="#671737"
+                strokeWidth="5"
+              />
+              <path d="M-18 -9H22 M-12 23H63" stroke="#ffcd73" strokeWidth="5" />
+              <path
+                d="M-30 -64 Q-10 -48 2 -61 Q19 -41 34 -59 L23 -96 L-22 -96Z"
+                fill="#ed6796"
+                stroke="#ffdc9a"
+                strokeWidth="4"
+              />
+            </g>
+          </g>
+        ))}
+      </g>
+    )
   if (id === 'night')
     return (
       <g className="owl-soar">

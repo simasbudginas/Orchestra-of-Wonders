@@ -23,6 +23,10 @@ ACCENTS = {
     'grigas': (0, 'ˈ'), 'rosinis': (1, 'ˈ'), 'čelesta': (1, 'ˋ'), 'čelestos': (1, 'ˋ'),
     'natų': (1, 'ˌ'), 'pagrok': (1, 'ˈ'), 'lapino': (0, 'ˈ'), 'suderink': (1, 'ˋ'),
     'atsakyk': (2, 'ˈ'), 'įsimink': (2, 'ˌ'),
+    'užsimerk': (2, 'ˌ'), 'linksmai': (1, 'ˌ'), 'įspėdavo': (1, 'ˈ'),
+    'varpeliais': (1, 'ˌ'), 'figomis': (0, 'ˋ'), 'skanėsto': (1, 'ˌ'),
+    'ofenbachas': (0, 'ˈ'), 'operete': (3, 'ˋ'), 'kankaną': (1, 'ˌ'),
+    'pašokdink': (2, 'ˋ'), 'uždainuos': (2, 'ˌ'), 'sveikindavosi': (0, 'ˈ'),
 }
 
 
@@ -97,12 +101,13 @@ def main():
     DEST.mkdir(exist_ok=True, parents=True)
     prompts = json.loads((ROOT / 'src/content/prompts.json').read_text(encoding='utf-8'))
     stories = json.loads((ROOT / 'src/places/tales.json').read_text(encoding='utf-8'))
-    times = {story: [[], []] for story in stories}
+    times = {}
     if args.ids:
         unknown = set(args.ids) - (prompts.keys() | stories.keys())
         if unknown:
             parser.error(f'Unknown IDs {unknown}')
-        times = json.loads(MARKS.read_text(encoding='utf-8').split(' = ', 1)[1])
+        # A new story has no markers yet. Keep existing entries on partial renders.
+        times.update(json.loads(MARKS.read_text(encoding='utf-8').split(' = ', 1)[1]))
     for n, lang in enumerate(['lt', 'en']):
         rate, render = english(args.models) if n else lithuanian(args.models, accents=ACCENTS)
         for key, text in prompts.items():
@@ -115,7 +120,7 @@ def main():
                 continue
             excerpt = music(args.excerpts / f'stories8-{key}.wav')
             voice = [speak(pair[n], rate, render) for pair in text]
-            times[key][n] = tell(f'{key}-{lang}.mp3', voice, excerpt)
+            times.setdefault(key, [[], []])[n] = tell(f'{key}-{lang}.mp3', voice, excerpt)
     write_marks(times)
 
 

@@ -1,8 +1,10 @@
 # Stories and spoken guidance
 
-Six stories and fourteen prompts in each of two languages produce 40 MP3 files in public/stories. The spoken guides include profile setup, twelve journey activities and the encore. No microphone is needed.
+Each language has ten stories, fourteen guidance prompts and twenty-four adventure tracks. Together they make 96 MP3 files in public/stories. The spoken guides include profile setup, twelve journey activities and the encore. No microphone is needed.
 
-An illustrated story combines three spoken scenes, a short musical example and a question in one 48 kHz stereo track. Stage arrangements supply examples by Vivaldi, Mozart, Beethoven, Rossini, Grieg and Tchaikovsky. The Grieg excerpt accelerates and grows louder for contrast. Short guidance tracks are 24 kHz mono at 80 kb/s.
+An illustrated story combines three spoken scenes, a short musical example and a question in one 48 kHz stereo track. Stage arrangements supply examples by Vivaldi, Mozart, Beethoven, Rossini, Grieg, Tchaikovsky, Pierpont, Offenbach and the Hill sisters, plus a traditional English carol. The Grieg excerpt accelerates and grows louder for contrast. Short guidance tracks are 24 kHz mono at 80 kb/s.
+
+Each of the six [listening adventures](../src/places/mysteries.ts) has three spoken questions and a closing scene. The player starts the musical examples separately. This lets the game vary the examples and repeat them without speaking over the music.
 
 Both voices are synthetic. Lithuanian uses Reginutė 1.0.0 with the LIEPA corpus, Piper and accent corrections. English uses Kokoro-82M 1.0 with af_heart through sherpa-onnx. See [model attribution](../public/voices/CREDITS.txt), [music credits](../public/music/CREDITS.txt) and [setup](../VOICES.md). Check names and word stress with native speakers before relying on the narration in class.
 
@@ -13,6 +15,7 @@ Both voices are synthetic. Lithuanian uses Reginutė 1.0.0 with the LIEPA corpus
 ```sh
 CHROMIUM_PATH=/usr/bin/chromium node scripts/render-tales.mjs /tmp/istraukos
 /tmp/orkestras-tts/bin/python src/content/render_stories.py /tmp/balsai --excerpts /tmp/istraukos
+/tmp/orkestras-tts/bin/python src/content/render_mysteries.py /tmp/balsai
 ```
 
-Append --ids spring garden to regenerate only the Spring story and the garden prompt. The generator inserts pauses between sentences, filters noise and adjusts loudness. Each [marker array](../src/places/narration.ts) lists the three scene starts, musical example, question and end time in seconds.
+Use `--ids spring garden` with render_stories.py to regenerate only the Spring story and the garden prompt. Use `--episodes 0 1` with render_mysteries.py for the first two adventures. The generator inserts pauses between sentences, filters noise and adjusts loudness. Each [marker array](../src/places/narration.ts) lists the three scene starts, musical example, question and end time in seconds.

@@ -34,5 +34,29 @@
     ["Tai buvo čelesta. Paspaudi klavišą, o viduje plaktukas suduoda per metalinę plokštelę.", "It was a celesta. Press a key and a little hammer strikes a metal bar inside."],
     ["Šį skambesį kompozitorius padovanojo fėjai. Pagal jį ji šoka balete „Spragtukas“.", "The composer gave this sound to a fairy. She dances to it in his ballet, The Nutcracker."],
     ["Kas skamba čelestos viduje? Stygos ar metalinės plokštelės?", "What rings inside the celesta? Strings or metal bars?"]
+  ],
+  "bells": [
+    ["Užsimerk. Per sniegą lekia rogės. Kas ten taip linksmai žvanga?", "Close your eyes. A sleigh races over the snow. What is that jingling sound?"],
+    ["Tai prie arklio pakinktų prisegti varpeliai! Seniau jie įspėdavo, kad artėja rogės.", "Bells on the horse’s harness! Long ago their sound warned people that a sleigh was coming."],
+    ["Apie tokį pasivažinėjimą Amerikoje sukurta daina. Jos priedainis prasideda trimis vienodais garsais.", "A songwriter in America wrote about a ride like this. The chorus begins with three notes of the same pitch."],
+    ["Kuo skambina rogės? Varpeliais ar būgnais?", "What jingles on the sleigh? Bells or drums?"]
+  ],
+  "wish": [
+    ["Tuk tuk tuk! Už durų stovi būrelis dainininkų.", "Knock, knock, knock! A group of singers waits outside the door."],
+    ["Anglijoje per Kalėdas žmonės eidavo nuo namo prie namo. Dainuodami jie linkėdavo laimės.", "At Christmas in England, people used to go from house to house. They sang to wish their neighbours well."],
+    ["O šios dainos dainininkai dar ir išalko! Jie prašo pudingo su figomis.", "But the singers in this song are hungry too! They ask for a pudding made with figs."],
+    ["Kokio skanėsto prašo dainininkai? Ledų ar pudingo?", "Which treat do the singers ask for? Ice cream or pudding?"]
+  ],
+  "cancan": [
+    ["Paryžiaus teatre orkestras groja taip greitai, kad kojos pačios ima šokti!", "In a Paris theatre, the orchestra plays so fast that your feet start dancing all by themselves!"],
+    ["Šią melodiją Ofenbachas sukūrė linksmam spektakliui su dainomis. Toks spektaklis vadinamas operete.", "Offenbach wrote this tune for a funny show with singing. A show like this is called an operetta."],
+    ["Vėliau pagal šią muziką imta šokti kankaną. Pašokdink ant delno du pirštukus!", "Later, people danced the cancan to this music. Make two fingers dance on your palm!"],
+    ["Kokį šokį šoko pagal šią muziką? Kankaną ar valsą?", "Which dance went with this tune? The cancan or the waltz?"]
+  ],
+  "birthday": [
+    ["Ant torto dega žvakutės. Jau tuoj visi uždainuos! O kaip ši daina atsirado?", "Candles glow on a cake. Everyone is about to sing! But how did this song begin?"],
+    ["Dvi seserys Amerikoje sukūrė dainelę vaikams. Ta pačia melodija vaikai sveikindavosi ryte.", "Two sisters in America wrote a song for children. The children used this very tune to say good morning."],
+    ["Vėliau žmonės pritaikė kitus žodžius. Taip ryto daina atkeliavo į gimtadienį!", "Later, people sang different words. And that’s how a morning song came to a birthday party!"],
+    ["Kada vaikai dainuodavo pirmąją dainelę? Vakare ar ryte?", "When did the children sing the first song? In the evening or in the morning?"]
   ]
 }

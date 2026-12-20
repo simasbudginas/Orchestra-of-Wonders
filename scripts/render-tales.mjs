@@ -6,6 +6,7 @@ import { createServer } from 'vite'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { mkdir } from 'node:fs/promises'
+import tales from '../src/places/tales.json' with { type: 'json' }
 
 const { chromium } = createRequire(import.meta.url)('playwright')
 const target = process.argv[2] ?? tmpdir()
@@ -20,7 +21,7 @@ try {
     chunks.push(route.request().postDataBuffer())
     return route.fulfill({ status: 200, body: 'ok' })
   })
-  for (const id of ['spring', 'night', 'joy', 'tell', 'king', 'fairy']) {
+  for (const id of Object.keys(tales)) {
     chunks.length = 0
     await page.goto(server.resolvedUrls.local[0] + 'music/CREDITS.txt')
     await page.evaluate(async (id) => {
