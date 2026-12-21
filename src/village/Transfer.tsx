@@ -1,17 +1,26 @@
 import { useState, useRef } from 'react'
 import { Download, FolderOpen, Check, X } from 'lucide-react'
 import { useGame } from '../ui'
-import { starCount, type Player, type Roster } from './players'
+import { profileName, starCount, type Player, type Roster } from './players'
 import { limit, installCopy, pack, unpack, type Backup } from './transfer'
 
-export default function Transfer({ roster, added }: { roster: Roster; added: (player: Player) => void }) {
+export default function Transfer({
+  roster,
+  added,
+  importOnly = false,
+}: {
+  roster: Roster
+  added: (player: Player) => void
+  importOnly?: boolean
+}) {
   const { t, s, set } = useGame()
   const file = useRef<HTMLInputElement>(null)
   const [backup, preview] = useState<Backup>()
   const [settings, include] = useState(false)
   const [error, warn] = useState('')
-  const player = roster.players.find((v) => v.id === roster.active)!
+  const player = roster.players.find((v) => v.id === roster.active)
   function download() {
+    if (!player) return
     try {
       const data = JSON.stringify(pack(player, s))
       const blob = new Blob([data], { type: 'application/json' })
@@ -42,10 +51,12 @@ export default function Transfer({ roster, added }: { roster: Roster; added: (pl
       )
     }
   }
-  const base = backup?.player.name || t('Muzikantas', 'Musician')
-  let name = base
-  for (let n = 2; roster.players.some((p) => p.name.toLowerCase() === name.toLowerCase()); n++)
-    name = base.slice(0, 14) + ' ' + n
+  const fallback = t('Muzikantas', 'Musician')
+  const base = backup?.player.name?.trim() || fallback
+  // An unnamed legacy player already uses the localized fallback on the
+  // picker. Give an imported copy a distinguishable label there as well.
+  const visible = roster.players.map((p) => (p.name ? p : { ...p, name: fallback }))
+  const name = profileName(visible, '', base).suggestion
   function confirm() {
     if (!backup) return
     try {
@@ -58,20 +69,30 @@ export default function Transfer({ roster, added }: { roster: Roster; added: (pl
   }
   return (
     <section className="transfer">
-      <strong>{t('Perkelti profilį', 'Transfer profile')}</strong>
+      {!importOnly && (
+        <strong>
+          {t('Perkelti profilį', 'Transfer profile')} · {player?.name || t('Muzikantas', 'Musician')}
+        </strong>
+      )}
       {!backup ? (
         <>
           <small>
             {t(
-              'Failas su vardu, kūriniais ir pažanga lieka tavo įrenginyje.',
-              'The file contains your nickname, pieces and progress. It stays on your device.',
+              importOnly
+                ? 'Pasirink žaidimo profilio JSON kopiją.'
+                : 'Failas su vardu, kūriniais ir pažanga lieka tavo įrenginyje.',
+              importOnly
+                ? 'Choose a saved profile JSON file.'
+                : 'The file contains your nickname, pieces and progress. It stays on your device.',
             )}
           </small>
           <div className="row-center">
-            <button className="btn" onClick={download}>
-              <Download />
-              {t('Kopija', 'Export')}
-            </button>
+            {!importOnly && (
+              <button className="btn" onClick={download}>
+                <Download />
+                {t('Kopija', 'Export')}
+              </button>
+            )}
             <button className="btn" onClick={() => file.current?.click()}>
               <FolderOpen />
               {t('Įkelti', 'Import')}

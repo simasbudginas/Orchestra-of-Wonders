@@ -31,6 +31,58 @@ export function personal(key: string, id: string) {
 export function newPlayer(id: string, name: string, avatar: number): Player {
   return { id, name, avatar, earned: {}, today: { date: '', done: [] }, bonuses: 0 }
 }
+// The original solo player can have saved work even without a nickname.
+// Only a completely fresh installation may reuse its empty slot on import.
+export function firstVisit(roster: Roster) {
+  const [player] = roster.players
+  if (
+    roster.players.length !== 1 ||
+    player.id !== 'solo' ||
+    player.name ||
+    player.avatar ||
+    starCount(player)
+  )
+    return false
+  try {
+    // Older versions wrote these defaults before anyone played.
+    const progress = read('progress', empty)
+    if (JSON.stringify(progress) !== JSON.stringify(empty)) return false
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i)
+      if (!key?.startsWith('wonders.v1.')) continue
+      if (!['settings', 'progress', 'musicians'].includes(key.slice('wonders.v1.'.length))) return false
+    }
+  } catch {
+    // When storage is unavailable, the in-memory roster still works.
+  }
+  return true
+}
+
+export function profileName(players: Player[], name: string, label: string, editing?: string) {
+  const clean = (text: string) => text.trim().normalize().replace(/\s+/g, ' ')
+  const names = new Set(
+    players.filter((p) => p.id !== editing).map((p) => clean(p.name).toLocaleLowerCase('lt-LT')),
+  )
+  const taken = (value: string) => names.has(value.toLocaleLowerCase('lt-LT'))
+  let suggestion = clean(label)
+  for (let n = 2; taken(suggestion); n++) suggestion = clean(label).slice(0, 30) + ' ' + n
+  const nickname = clean(name) || suggestion
+  return { nickname, suggestion, conflict: taken(nickname) }
+}
+
+export function readWeather(value: unknown) {
+  const { season = 1, time = 0, rain } = (value ?? {}) as { season?: number; time?: number; rain?: boolean }
+  return {
+    season: [0, 1, 2, 3].includes(season) ? season : 1,
+    time: [0, 1, 2].includes(time) ? time : 0,
+    rain: rain === true,
+  }
+}
+
+export function playerWeather(id: string) {
+  return readWeather(read(personal('valley', id), {}))
+}
+
 export function calendar(date = new Date()) {
   return [date.getFullYear(), date.getMonth() + 1, date.getDate()].join('-')
 }
@@ -74,6 +126,10 @@ export function fromOriginal(progress: Progress, stars: Record<string, number>) 
 
 export function loadRoster(): Roster {
   const prior = read<Roster>('musicians', { active: 'solo', players: [] })
-  if (prior.players?.length && prior.players.some((p) => p.id === prior.active)) return prior
+  if (Array.isArray(prior.players) && prior.players.length) {
+    // Recover a stale selection without discarding the household.
+    const active = prior.players.some((p) => p.id === prior.active) ? prior.active : prior.players[0].id
+    return { ...prior, active }
+  }
   return { active: 'solo', players: [fromOriginal(read('progress', empty), read('academy', initial).stars)] }
 }

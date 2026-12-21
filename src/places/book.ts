@@ -401,6 +401,17 @@ const moreQuestions: Record<string, Challenge[]> = {
   ],
 }
 
+// The quiz can schedule one fact by ID without shuffling the entire book.
+export const storyFacts = stories.flatMap((story) =>
+  [story, ...moreQuestions[story.id]].map((challenge, index) => ({
+    id: story.id,
+    tag: 'story-' + index,
+    question: challenge.question,
+    answer: challenge.answer,
+    wrong: challenge.wrong,
+  })),
+)
+
 function shuffled<T>(items: T[]) {
   const values = items.slice()
   for (let i = values.length - 1; i > 0; i--) {

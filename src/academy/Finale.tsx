@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
+  BookOpen,
   ChevronDown,
   Headphones,
   Lightbulb,
@@ -14,21 +15,22 @@ import { IconButton, Tabs, useGame } from '../ui'
 import { noteName } from './notes'
 import Piano from './Piano'
 import Staff from './Staff'
-import { noteAt, repertoire } from './repertoire'
+import { noteAt } from './repertoire'
+import { classroom, concertExcerpts, type ConcertPiece, type ConcertKey } from './excerpts'
 import type { AcademySound } from './sound'
 import './finale.css'
 
 type Props = {
   continuePath?: () => void
   sound: AcademySound
-  onComplete: (stars: number, song: number) => void
-  best: (song: number) => number
+  onComplete: (stars: number, song: ConcertKey) => void
+  best: (song: ConcertKey) => number
   onAttempt: (pitch: number, correct: boolean) => void
   blocked: boolean
 }
 
 type Phase = 'ready' | 'loading' | 'loadingDemo' | 'demo' | 'playing' | 'paused' | 'finished' | 'error'
-type Cue = (typeof repertoire)[number]['notes'][number]
+type Cue = ConcertPiece['notes'][number]
 
 function fresh() {
   return {
@@ -58,12 +60,16 @@ function accompany(sound: AcademySound, cue: Cue, unit: number, delay = 0) {
 }
 
 export default function Finale({ continuePath, sound, onAttempt, onComplete, blocked, best }: Props) {
-  const { s, t } = useGame()
-  const [song, choose] = useState(0)
+  const { s, t, player } = useGame()
+  const excerpts = useMemo(() => concertExcerpts(player), [player.earned])
+  const [song, choose] = useState<ConcertKey>(0)
   const [mode, setMode] = useState<0 | 1 | 2>(0)
   const [hints, setHints] = useState(true)
   const [view, setView] = useState(fresh)
-  const score = repertoire[song]
+  const score =
+    typeof song === 'number'
+      ? classroom[song]
+      : (excerpts.find((entry) => entry.key === song) ?? classroom[0])
   const unit = 60 / score.bpm
   const steady = mode === 1
   const round = useRef(view)
@@ -201,6 +207,21 @@ export default function Finale({ continuePath, sound, onAttempt, onComplete, blo
   const current = score.notes[index]
   const staff = score.staves[current.line]
   const songLabel = t('Pasirink kūrinį', 'Choose a song')
+  const currentExcerpt = excerpts.indexOf(score)
+  const nextExcerpt = [
+    ...excerpts.slice(currentExcerpt + 1),
+    ...excerpts.slice(0, currentExcerpt < 0 ? 0 : currentExcerpt),
+  ]
+  const suggestion = nextExcerpt.find((item) => !best(item.key)) ?? nextExcerpt[0]
+  const discover =
+    currentExcerpt === -1 ? t('Iš bibliotekos', 'From the library') : t('Kita ištrauka', 'Next excerpt')
+  function option(item: ConcertPiece) {
+    return (
+      <option key={item.key} value={item.key}>
+        {item.title[s.lang]} {'★'.repeat(best(item.key))}
+      </option>
+    )
+  }
   const description = steady
     ? t('Sek švieselę ir grok kartu su orkestru.', 'Follow the light and play with the orchestra.')
     : t(
@@ -225,24 +246,43 @@ export default function Finale({ continuePath, sound, onAttempt, onComplete, blo
   return (
     <section className="ak-finale ak-panel">
       <div className="ak-finale-controls">
-        <label className="ak-finale-select">
-          <Music2 size={21} />
-          <select
-            aria-label={songLabel}
-            value={song}
-            onChange={(e) => {
-              reset()
-              choose(+e.target.value)
-            }}
-          >
-            {repertoire.map((piece, i) => (
-              <option key={i} value={i}>
-                {piece.title[s.lang]} {'★'.repeat(best(i))}
-              </option>
-            ))}
-          </select>
-          <ChevronDown size={18} />
-        </label>
+        <div className="ak-finale-picker">
+          <label className="ak-finale-select">
+            <Music2 size={21} />
+            <select
+              aria-label={songLabel}
+              value={song}
+              onChange={(e) => {
+                const piece = [...classroom, ...excerpts].find((item) => String(item.key) === e.target.value)
+                if (!piece) return
+                reset()
+                choose(piece.key)
+              }}
+            >
+              <optgroup label={t('Akademijos dainos', 'Academy songs')}>{classroom.map(option)}</optgroup>
+              {excerpts.length > 0 && (
+                <optgroup label={t('Pelėdos bibliotekos ištraukos', 'Excerpts from Owl’s Library')}>
+                  {excerpts.map(option)}
+                </optgroup>
+              )}
+            </select>
+            <ChevronDown size={18} />
+          </label>
+          {suggestion && (
+            <button
+              className="ak-excerpt"
+              aria-label={discover}
+              title={discover + ' · ' + suggestion.title[s.lang]}
+              onClick={() => {
+                reset()
+                choose(suggestion.key)
+              }}
+            >
+              <BookOpen size={19} />
+              <span>{discover}</span>
+            </button>
+          )}
+        </div>
         <Tabs
           label={t('Grojimo būdas', 'Playing mode')}
           options={[t('Mokausi', 'Practice'), t('Koncertas', 'Concert')]}

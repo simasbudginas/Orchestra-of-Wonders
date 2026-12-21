@@ -421,14 +421,32 @@ export function Help({ academy = false }: { academy?: boolean }) {
         <h3>{t('Muzikantai ir namai', 'Musicians and homes')}</h3>
         <p>
           {t(
-            'Paliesk portretą, pasirink draugą ir išsaugok. Vardo įrašyti nebūtina. Kiekvienas turi savo kūrinius, rekordus ir namus šioje naršyklėje. Įveik tris dienos užduotis ir gauk tris papildomas žvaigždutes. Namie už jas atrasi naujų daiktų. Vilk juos kur nori ir išbandyk instrumentus.',
-            'Tap your portrait, pick a friend and save. Typing a name is optional. Each has their own music, records and home in this browser. Finish three daily quests for three extra stars. Stars unlock items for your room. Drag them into place and try the instruments.',
+            'Pradžioje paliesk savo portretą. Naujam žaidėjui spausk pliusą. Vardas nebūtinas. Pieštuku keisk vardą arba portretą. Kiekvienas turi savo kūrinius, rekordus ir namus šioje naršyklėje.',
+            'Tap your portrait at the start. Use the plus for a new player and the pencil to edit a name or picture. A name is optional. Your music, records and home stay in this browser.',
           )}
         </p>
         <p>
           {t(
-            'Kiekviename kambaryje galima pasirinkti kitą muzikantą, instrumentą ir melodiją. Profilio lange spausk „Kopija“, o kitame įrenginyje – „Įkelti“. Bus sukurtas atskiras profilis.',
-            'Pick a different musician, instrument and tune in each room. Choose Export in your profile and Import on the other device. You will get a separate profile.',
+            'Namie paliesk draugą. Duok jam vardą, parink aprangą ir instrumentą. Spausk pliusą ir pakviesk dar vieną. Kartu gali groti iki aštuonių draugų.',
+            'Tap a friend at home. Give them a name, choose clothes and pick an instrument. Tap the plus to invite another friend. Up to eight can play together.',
+          )}
+        </p>
+        <p>
+          {t(
+            'Spausk „Mano muzika“ ir pasirink arba sukurk dainą. Kol orkestras groja, paliesk draugą, kad jį nutildytum. Paliesk dar kartą ir jis vėl gros! Išdidink vaizdą kampų mygtuku. Mygtukai grįš palietus ekraną.',
+            'Choose or write a song in My music. While the orchestra plays, tap a friend to mute a part. Tap again to bring it back. Use Full screen to hide the buttons. Tap the screen to show them.',
+          )}
+        </p>
+        <p>
+          {t(
+            'Paliesk mikrofoną ir paprašyk suaugusiojo leidimo. Suplok arba paleisk muziką per kolonėlę. Draugai judės tyliai. Mikrofonas veikia tik tavo įrenginyje. Įrašai nesaugomi.',
+            'Tap the microphone and ask a grown-up for permission. Clap or play music on a speaker. Friends move silently. The microphone works locally and no recordings are kept.',
+          )}
+        </p>
+        <p>
+          {t(
+            'Žvaigždutės atrakina naujus daiktus. Spausk fotelį, kad juos sudėliotum. Norint perkelti profilį, jo lange reikia spausti „Kopija“, o kitame įrenginyje – „Įkelti“. Bus sukurtas atskiras profilis.',
+            'Stars unlock new items. Tap the armchair to arrange them. Choose Export in your profile and Import on the other device. You will get a separate profile.',
           )}
         </p>
         <h3>{t('Kompozitoriaus studija', 'Composer’s Studio')}</h3>

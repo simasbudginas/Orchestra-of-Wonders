@@ -1,5 +1,6 @@
+import { sanitizeOwl } from '../places/owlProgress'
 import { recordsFor, validBest } from './records'
-import { journeys, personal, starCount, type Player, type Roster } from './players'
+import { journeys, readWeather, personal, starCount, type Player, type Roster } from './players'
 import { defaultSettings, empty, read, type Settings } from '../save'
 import { initial } from '../academy/notes'
 import { sanitizePractice } from '../rhythm'
@@ -24,8 +25,10 @@ const sections = [
   'moon',
   'trail',
   'records',
+  'owl',
+  'valley',
 ] as const
-const indexed = ['composer', 'room', 'practice', 'moon', 'trail', 'records']
+const indexed = ['composer', 'room', 'practice', 'moon', 'trail', 'records', 'owl']
 const field = (key: string, id: string) =>
   'wonders.v1.' + (indexed.includes(key) ? key + '.' + id : personal(key, id))
 
@@ -46,6 +49,8 @@ export function pack(player: Player, settings: Settings) {
     practice: sanitizePractice(read('practice.' + id, {})),
     moon: sanitizeMoon(read('moon.' + id, {})),
     records: recordsFor(id),
+    owl: sanitizeOwl(read('owl.' + id, {})),
+    valley: readWeather(read(personal('valley', id), {})),
     trail: resumeRun(read('trail.' + id, {})),
   }
 }
@@ -105,7 +110,9 @@ export function unpack(json: string): Backup {
     check(!['__proto__', 'prototype', 'constructor'].includes(k))
     return v
   })
-  // Existing version 1 exports have no dated scores.
+  // Earlier version 1 exports predate the record board, quiz history and weather.
+  if (data?.format === format && data.owl === undefined) data.owl = sanitizeOwl({})
+  if (data?.format === format && data.valley === undefined) data.valley = readWeather({})
   if (data?.format === format && data.records === undefined) data.records = {}
   check(
     data?.format === format &&
@@ -140,17 +147,22 @@ export function unpack(json: string): Backup {
       score.accuracy <= 100,
   )
   check(uint(academy.dress, 3) && uint(academy.scene, 3))
-  fields(academy.stars, (n) => uint(n, 3), /^\d+-\d+$/)
+  fields(academy.stars, (n) => uint(n, 3), /^(?:\d+-\d+|5-work-[a-z0-9-]{1,70})$/)
   for (const scores of [academy.read, academy.ear, academy.music])
     fields(scores, (v) => uint(v.total) && uint(v.correct, v.total), /^\d{1,2}$/)
   fields(arcade, (h) => {
     fields(h.best as Record<string, number>, (n) => uint(n), /^[012]$/)
-    return uint(h.plays)
+    return (
+      uint(h.plays) &&
+      (h.recent === undefined || (Array.isArray(h.recent) && h.recent.every((id) => short(id))))
+    )
   })
   check(Array.isArray(lyres.completed) && lyres.completed.every((n) => uint(n, 500)))
   check(validShelf(composer) && validSettings(settings))
   return {
     ...data,
+    owl: sanitizeOwl(data.owl),
+    valley: readWeather(data.valley),
     room: restoreHouse(data.room, starCount(player)),
     practice: sanitizePractice(data.practice),
     moon: sanitizeMoon(data.moon),

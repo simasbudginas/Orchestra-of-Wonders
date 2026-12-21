@@ -230,3 +230,45 @@
     gap: 5px;
   }
 }
+.ak-finale-picker {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+.ak-excerpt {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 14px;
+  background: #185868;
+  border: 1px solid #6ed6c4;
+  color: #cefff5;
+  font-weight: 900;
+  font-size: 0.94rem;
+  padding: 0 12px;
+}
+.ak-finale-select optgroup {
+  color: var(--gold);
+  background: #221942;
+}
+.ak-finale-select option {
+  color: white;
+}
+@media (max-width: 860px), (max-height: 520px) {
+  .ak-excerpt {
+    padding: 0 8px;
+  }
+  .ak-excerpt span {
+    display: none;
+  }
+}
+@media (min-width: 620px) and (max-height: 520px) {
+  .ak-finale-picker {
+    grid-column: 1/-1;
+  }
+}

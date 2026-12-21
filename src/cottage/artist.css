@@ -1,0 +1,257 @@
+.toy-artist {
+  display: block;
+  overflow: visible;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.toy-artist * {
+  transform-box: view-box;
+}
+.toy-live .toy-breathe {
+  transform-origin: 100px 165px;
+  animation: toy-breathe calc(var(--toy-time) * 2) ease-in-out infinite;
+}
+.toy-live .toy-nod {
+  transform-origin: 100px 110px;
+  animation: toy-nod calc(var(--toy-time) * 2) ease-in-out infinite;
+}
+.toy-live .toy-eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: toy-blink 4.85s ease-in-out var(--toy-delay) infinite;
+}
+.toy-live .toy-tail {
+  transform-origin: 83px 150px;
+  animation: toy-wag calc(var(--toy-time) * 2.5) ease-in-out var(--toy-delay) infinite;
+}
+.toy-live .toy-ear {
+  transform-origin: 72px 54px;
+  animation: toy-ear 3.8s ease-in-out infinite;
+}
+.toy-live.toy-play .toy-accent {
+  transform-origin: 100px 156px;
+  transform: translateY(calc(var(--pulse, 0) * 2px)) rotate(calc(var(--pulse, 0) * -2deg));
+  transition: transform 90ms ease-out;
+}
+.toy-live.toy-walk .toy-foot,
+.toy-live.toy-walk .toy-hand,
+.toy-live.toy-walk .toy-arm,
+.toy-live.toy-wave .toy-hand.toy-left,
+.toy-live.toy-wave .toy-arm.toy-left {
+  transform-origin: 76px 119px;
+  animation: toy-swing calc(var(--toy-time) * 2) ease-in-out infinite;
+}
+.toy-live.toy-walk .toy-foot {
+  transform-origin: 93px 160px;
+  animation-name: toy-step;
+}
+.toy-live.toy-walk .toy-foot.toy-right {
+  transform-origin: 107px 160px;
+  animation-delay: calc(-1 * var(--toy-time));
+}
+.toy-live.toy-walk :is(.toy-arm, .toy-hand).toy-right {
+  transform-origin: 122px 119px;
+  animation-delay: calc(-1 * var(--toy-time));
+}
+.toy-live.toy-wave :is(.toy-hand, .toy-arm).toy-left {
+  animation: toy-wave 0.62s infinite ease-in-out;
+}
+.toy-live.toy-play :is(.toy-hand, .toy-arm) {
+  animation: toy-tap var(--toy-time) ease-in-out infinite;
+}
+.toy-live.toy-play :is(.toy-hand, .toy-arm).toy-right {
+  animation-delay: calc(-0.5 * var(--toy-time));
+}
+.toy-live.toy-play .toy-cello {
+  animation-name: toy-cello;
+  animation-duration: calc(2 * var(--toy-time));
+}
+.toy-live.toy-play .toy-bow {
+  animation-name: toy-bow;
+  animation-duration: calc(2 * var(--toy-time));
+}
+.toy-live.toy-play .toy-slide {
+  animation-name: toy-slide;
+  animation-duration: calc(2 * var(--toy-time));
+}
+.toy-live.toy-play .toy-strum {
+  animation-name: toy-strum;
+}
+.toy-live.toy-play .toy-mallet {
+  animation-name: toy-mallet;
+}
+.toy-live.toy-play .toy-clash {
+  animation-name: toy-clash;
+}
+.toy-live.toy-play .toy-clash.toy-right {
+  animation-delay: 0s;
+  animation-name: toy-clash-right;
+}
+@keyframes toy-blink {
+  0%,
+  48%,
+  52%,
+  100% {
+    transform: scaleY(1);
+  }
+  50% {
+    transform: scaleY(0.08);
+  }
+}
+@keyframes toy-breathe {
+  0%,
+  100% {
+    transform: translateY(0.6px);
+  }
+  50% {
+    transform: translateY(-1.6px);
+  }
+}
+@keyframes toy-nod {
+  0%,
+  100% {
+    transform: rotate(-2.2deg);
+  }
+  55% {
+    transform: rotate(2.4deg);
+  }
+}
+@keyframes toy-ear {
+  0%,
+  65%,
+  83%,
+  100% {
+    transform: rotate(0);
+  }
+  74% {
+    transform: rotate(-7deg);
+  }
+}
+@keyframes toy-wag {
+  0%,
+  100% {
+    transform: rotate(-4deg);
+  }
+  45% {
+    transform: rotate(6deg);
+  }
+}
+@keyframes toy-step {
+  0%,
+  100% {
+    transform: rotate(-21deg);
+  }
+  25% {
+    transform: translateY(-7px);
+  }
+  50% {
+    transform: rotate(21deg);
+  }
+  75% {
+    transform: translateY(0);
+  }
+}
+@keyframes toy-swing {
+  0%,
+  100% {
+    transform: rotate(16deg);
+  }
+  50% {
+    transform: rotate(-13deg);
+  }
+}
+@keyframes toy-wave {
+  0%,
+  100% {
+    transform: rotate(-18deg);
+  }
+  50% {
+    transform: rotate(14deg);
+  }
+}
+@keyframes toy-tap {
+  0%,
+  100% {
+    transform: translate(-1px, -1.7px);
+  }
+  55% {
+    transform: translate(1px, 1.2px);
+  }
+}
+@keyframes toy-bow {
+  0%,
+  100% {
+    transform: translate(-2px, 7px);
+  }
+  50% {
+    transform: translate(2px, -7px);
+  }
+}
+@keyframes toy-cello {
+  0%,
+  100% {
+    transform: translate(-7px, -1px);
+  }
+  50% {
+    transform: translate(7px, 1px);
+  }
+}
+@keyframes toy-slide {
+  0%,
+  100% {
+    transform: translate(-3px, -1px);
+  }
+  50% {
+    transform: translate(9px, 3px);
+  }
+}
+@keyframes toy-strum {
+  0%,
+  100% {
+    transform: translate(-3px, -4px);
+  }
+  56% {
+    transform: translate(2px, 5px);
+  }
+}
+@keyframes toy-mallet {
+  0%,
+  100% {
+    transform: translate(0, -8px);
+  }
+  56% {
+    transform: translateY(1px);
+  }
+}
+@keyframes toy-clash {
+  0%,
+  100% {
+    transform: translateX(-8px);
+  }
+  50% {
+    transform: translateX(4px);
+  }
+}
+@keyframes toy-clash-right {
+  0%,
+  100% {
+    transform: translateX(8px);
+  }
+  50% {
+    transform: translateX(-4px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .toy-artist.toy-live * {
+    animation: none !important;
+    transition: none !important;
+  }
+  .toy-artist.toy-play.toy-live .toy-accent {
+    transform: none;
+  }
+}
+
+.toy-artist.toy-portrait {
+  overflow: hidden;
+}

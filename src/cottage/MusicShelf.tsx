@@ -1,156 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import {
-  Check,
-  ChevronDown,
-  Disc3,
-  Heart,
-  LibraryBig,
-  Music2,
-  Pause,
-  PencilLine,
-  Play,
-  Plus,
-  RotateCw,
-  Sparkles,
-  Undo2,
-} from 'lucide-react'
+import { Check, Disc3, Heart, LibraryBig, Music2, Pause, Play, Plus, Sparkles, Undo2 } from 'lucide-react'
 import { noteColor, noteName, scale } from '../academy/notes'
 import type { Piece } from '../composer/theory'
 import { IconButton, Modal, useGame } from '../ui'
-import { stock } from './decor'
-import { instruments, roomNames, soloists, type SoloInstrument, type Draft, maxNotes } from './house'
+import { roomNames, type SoloInstrument, type Draft, maxNotes } from './house'
 import { makePiece, pieceTune, type Tune } from './music'
 import type { usePerformance } from './usePerformance'
-import Craft from './Craft'
-
-type Performer = { avatar: number; instrument: SoloInstrument }
-type Player = ReturnType<typeof usePerformance>
-
-export function Transport({
-  current,
-  instrument,
-  avatar,
-  performance,
-  open,
-  compose,
-}: Performer & {
-  current: Tune
-  performance: Player
-  open: () => void
-  compose: (id?: string) => void
-}) {
-  const { t, s, set } = useGame()
-  const { status, stop, play } = performance
-  const playing = status.state === 'playing' && status.target === 'room'
-  const loading = status.state === 'loading'
-  const retry = status.state === 'failed'
-  const action = playing
-    ? t('Pristabdyti', 'Pause')
-    : loading
-      ? t('Atšaukti', 'Cancel')
-      : retry
-        ? t('Bandyti dar kartą', 'Try again')
-        : status.state === 'paused'
-          ? t('Tęsti', 'Resume')
-          : t('Groti', 'Play')
-  const muted = s.mute || !s.volume
-  const performer = soloists[avatar][s.lang] + ' · ' + stock[instrument].name[s.lang]
-  const swap = t('Keisti muzikantą ar instrumentą', 'Change musician or instrument')
-  return (
-    <div className="home-transport">
-      <IconButton
-        title={action}
-        className="primary"
-        disabled={!current.notes.length}
-        onClick={() => {
-          if (loading || playing) stop(playing)
-          else {
-            if (muted) set({ mute: false, volume: s.volume || 0.6 })
-            void play('room', instrument, current.notes, true, muted)
-          }
-        }}
-      >
-        {playing ? (
-          <Pause fill="currentColor" />
-        ) : loading || retry ? (
-          <RotateCw className={loading ? 'spinning' : undefined} />
-        ) : (
-          <Play fill="currentColor" />
-        )}
-      </IconButton>
-      <div>
-        <strong title={current.title} role="status">
-          {loading
-            ? t('Ruošiamasi…', 'Getting ready…')
-            : retry
-              ? t('Garsas neįkeltas', 'Could not load sound')
-              : current.title}
-        </strong>
-        <small>{current.notes.length ? performer : t('Tyli partija', 'Silent part')}</small>
-        <span aria-hidden>
-          <i style={{ width: (status.target === 'room' ? status.fraction * 100 : 0) + '%' }} />
-        </span>
-      </div>
-      {current.edit && (
-        <IconButton
-          title={t('Atverti kompozitoriaus studijoje', 'Open in Composer’s Studio')}
-          onClick={() => compose(current.edit)}
-        >
-          <PencilLine />
-        </IconButton>
-      )}
-      <button className="home-soloist" aria-label={swap} title={swap} onClick={open}>
-        <Craft id="velvet" avatar={avatar} />
-        <ChevronDown />
-      </button>
-    </div>
-  )
-}
-
-export function PerformerPicker({
-  avatar,
-  instrument,
-  change,
-  close,
-}: Performer & {
-  change: (choice: Partial<Performer>) => void
-  close: () => void
-}) {
-  const { t, s } = useGame()
-  return (
-    <Modal title={t('Kas gros?', 'Who will play?')} onClose={close}>
-      <div className="home-players">
-        <div>
-          {soloists.map((name, i) => (
-            <button key={i} aria-pressed={i === avatar} onClick={() => change({ avatar: i })}>
-              <Craft id="velvet" avatar={i} />
-              <span>{name[s.lang]}</span>
-            </button>
-          ))}
-        </div>
-        <h3>{t('Rinkis instrumentą', 'Pick an instrument')}</h3>
-        <div>
-          {instruments.map((id) => (
-            <button key={id} aria-pressed={id === instrument} onClick={() => change({ instrument: id })}>
-              <Craft id={id} avatar={avatar} />
-              {stock[id].name[s.lang]}
-            </button>
-          ))}
-        </div>
-        <p>
-          {t(
-            'Čia girdi vieną melodiją. Visos tavo kūrinio partijos lieka studijoje.',
-            'Hear a solo here. All your parts stay in the Studio.',
-          )}
-        </p>
-        <button className="btn primary" onClick={close}>
-          <Check />
-          {t('Pasirinkau', 'Done')}
-        </button>
-      </div>
-    </Modal>
-  )
-}
 
 export function QuickComposer({
   instrument,
@@ -167,7 +22,7 @@ export function QuickComposer({
   count: number
   save: (piece: Piece) => boolean
   close: () => void
-  performance: Player
+  performance: ReturnType<typeof usePerformance>
 }) {
   const { t, s } = useGame()
   const { pitches, title } = draft
@@ -283,6 +138,7 @@ export function MusicShelf({
   listen: () => void
 }) {
   const { t, s } = useGame()
+  const [query, search] = useState('')
   const [onlyHearts, filter] = useState(false)
   const list = useRef<HTMLDivElement>(null)
   useEffect(() => {
@@ -293,7 +149,11 @@ export function MusicShelf({
     const delta = selected.getBoundingClientRect().top - box.getBoundingClientRect().top
     if (delta < 0 || delta + selected.clientHeight > box.clientHeight) box.scrollTop += delta
   }, [current.id, onlyHearts, highlight])
-  const songs = onlyHearts ? tunes.filter((tune) => favorites.includes(tune.id)) : tunes
+  const songs = tunes.filter(
+    (tune) =>
+      (!onlyHearts || favorites.includes(tune.id)) &&
+      (tune.title + ' ' + tune.source).toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()),
+  )
   const hearts = t('Tik mėgstamos', 'Favorites only')
   return (
     <>
@@ -314,6 +174,13 @@ export function MusicShelf({
           {onlyHearts ? <LibraryBig /> : <Heart />}
         </IconButton>
       </div>
+      <input
+        type="search"
+        value={query}
+        aria-label={t('Dainų paieška', 'Search songs')}
+        placeholder={t('Ieškok kūrinio ar autoriaus', 'Search by title or composer')}
+        onChange={(e) => search(e.target.value)}
+      />
       <p className="home-hint">
         {roomNames[active][s.lang]} ·{' '}
         {t('Paliesk dainą, kad ji čia skambėtų.', 'Tap a song to set it for this room.')}
@@ -326,7 +193,11 @@ export function MusicShelf({
         aria-label={t('Kambario muzika', 'Room music')}
       >
         {songs.length === 0 && (
-          <p>{t('Paliesk širdelę prie mėgstamos dainos.', 'Tap the heart beside a favorite song.')}</p>
+          <p>
+            {query
+              ? t('Nieko neradome.', 'No matches.')
+              : t('Paliesk širdelę prie mėgstamos dainos.', 'Tap the heart beside a favorite song.')}
+          </p>
         )}
         {songs.map((tune) => {
           const liked = favorites.includes(tune.id)

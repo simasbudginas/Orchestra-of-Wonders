@@ -700,3 +700,368 @@
     font-size: 13px;
   }
 }
+
+/* The first pair lights up. The eight slots turn into a playable phrase after the guess. */
+.two-notes .party-bottom:empty {
+  display: none;
+}
+.two-notes .clue-strip {
+  display: grid;
+  width: min(100%, 468px);
+  gap: clamp(2px, 0.65vw, 8px);
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  padding: clamp(4px, 1vw, 8px);
+  background: #100e2e87;
+  border-radius: 17px;
+  box-shadow: inset 0 2px 6px #100a3777;
+}
+.clue-strip > * {
+  color: #bfb2db;
+  background: #372d61;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  font: 800 clamp(12px, 3.2vw, 17px) / 1 var(--display);
+  height: clamp(33px, 5.5vh, 52px);
+}
+.clue-strip > .open {
+  color: #251945;
+  background: #98e3eb;
+  box-shadow:
+    inset 0 -3px 0 #120e3838,
+    inset 0 2px 0 #fff6;
+}
+.clue-strip .open.hot {
+  background: #ffe599;
+  box-shadow:
+    0 0 16px #ffdc65b0,
+    inset 0 0 0 2px #fff3bb;
+}
+.clue-strip > button {
+  min-height: 44px;
+}
+.clue-strip > button:active {
+  transform: translateY(2px);
+}
+.clue-strip > * svg {
+  width: clamp(16px, 4vw, 24px);
+}
+.party-panel .clue-toolbar {
+  height: auto;
+  min-height: 46px;
+}
+.clue-toolbar strong {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #ffda84;
+  font: 800 clamp(14px, 1.8vw, 20px) / 1 var(--display);
+}
+.clue-toolbar strong svg {
+  width: 1em;
+}
+.clue-toolbar .clue-more {
+  color: #c9fcff;
+  background: linear-gradient(160deg, #436393, #313d71);
+  border: 1px solid #abe4ef;
+}
+.clue-toolbar .clue-more:disabled {
+  color: #d3caeb;
+  opacity: 0.65;
+}
+@media (max-width: 430px) {
+  .party-guess .guess-collection button {
+    padding-inline: 0.58em;
+    font-size: clamp(13px, 3.7vw, 15px);
+  }
+  .party-guess .clue-toolbar .btn {
+    gap: 4px;
+    padding-inline: 7px;
+  }
+  .party-guess .clue-toolbar .btn svg {
+    width: 16px;
+  }
+  .party-guess .clue-toolbar > span {
+    font-size: 13px;
+  }
+  .party-guess .clue-toolbar {
+    gap: 6px;
+  }
+  .clue-strip > * {
+    border-radius: 8px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .party-guess .guess-collection button {
+    padding-inline: 0.6em;
+  }
+  .two-notes .clue-strip {
+    width: min(100%, 325px);
+    padding: 3px;
+  }
+  .two-notes .clue-strip > * {
+    height: 27px;
+    min-height: 27px;
+    font-size: 14px;
+  }
+  .two-notes .clue-strip > button {
+    min-height: 34px;
+  }
+  .two-notes .clue-strip svg {
+    width: 16px;
+  }
+}
+.clue-board {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: clamp(5px, 1.2vh, 12px);
+}
+@media (max-width: 680px) and (max-height: 800px), (max-height: 430px) {
+  .fm-root:has(.party-guess).single .fm-scores,
+  .fm-root:has(.party-guess) .fm-scores {
+    display: none;
+  }
+  .party-guess .guess-score {
+    display: inline;
+  }
+  .party-guess:has(.guess-name) .fm-title {
+    display: none;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) {
+  /* Three or four choices fit as a short list. Keep the unscored listening
+     button at the opposite end from the picture used to submit an answer. */
+  .party-guess .party-cards:has(> :nth-child(3)) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
+  }
+  .party-guess .party-cards:has(> :nth-child(3)) .party-piece {
+    flex-direction: row;
+    max-width: 100%;
+    border-radius: 14px;
+    min-height: 54px;
+  }
+  .party-guess .party-cards:has(> :nth-child(3)) .guess-cover {
+    flex-direction: row;
+    text-align: left;
+    gap: 4px;
+  }
+  .party-guess .party-cards:has(> :nth-child(3)) .guess-cover img {
+    width: clamp(52px, 16vw, 78px);
+    height: 100%;
+    position: absolute;
+    inset: 0;
+  }
+  .party-guess .party-cards:has(> :nth-child(3)) .guess-cover span {
+    padding: 6px 5px;
+    margin-left: clamp(52px, 16vw, 78px);
+    text-wrap: pretty;
+  }
+  .party-guess .party-cards:has(> :nth-child(3)) .guess-cover i {
+    width: 34px;
+    height: 34px;
+    left: clamp(9px, 8vw - 17px, 22px);
+    top: 50%;
+    translate: 0 -50%;
+  }
+  .party-guess .party-cards:has(> :nth-child(3)) .party-compare {
+    width: 23%;
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    font-size: 12px;
+    gap: 0;
+    border-top: 0;
+    border-left: 1px solid #9487c2a8;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .two-notes .clue-board {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+  }
+  .two-notes .clue-strip {
+    width: 46%;
+    max-width: 320px;
+    flex-shrink: 0;
+  }
+  .two-notes .clue-toolbar {
+    gap: 6px;
+  }
+  .two-notes .clue-toolbar .btn {
+    gap: 4px;
+    padding-inline: 8px;
+  }
+  .two-notes .clue-toolbar > span {
+    font-size: 13px;
+  }
+}
+@media (max-height: 400px) and (orientation: landscape) {
+  .two-notes .fm-title {
+    display: none;
+  }
+  .party-guess .guess-name {
+    font-size: 12px;
+  }
+}
+
+.party-mistake .party-bottom:empty {
+  display: none;
+}
+.party-mistake .mistake-reveal {
+  color: #ffe599;
+  font-weight: 900;
+}
+@media (max-width: 680px) and (max-height: 800px), (max-height: 500px) {
+  .fm-root:has(.party-mistake) .fm-scores,
+  .fm-root.single:has(.party-mistake) .fm-scores {
+    display: none;
+  }
+  .party-mistake .guess-score {
+    display: inline;
+  }
+  .party-mistake:has(.mistake-reveal) .fm-title {
+    display: none;
+  }
+  .party-mistake.fm-panel {
+    padding: 8px;
+    gap: 6px;
+  }
+  .party-mistake .party-turn {
+    margin: 0;
+  }
+  .party-mistake .party-listen .btn {
+    gap: 4px;
+    padding-inline: 6px;
+    font-size: 13px;
+  }
+  .party-mistake .party-listen .btn svg {
+    width: 15px;
+  }
+  .party-mistake .party-piano {
+    padding-inline: 4px;
+  }
+  .party-mistake .party-piano img {
+    width: 31px;
+    height: 32px;
+  }
+  .party-mistake .party-cards {
+    margin: 0;
+  }
+  .party-mistake .party-bottom {
+    gap: 6px;
+  }
+  .party-mistake .party-bottom strong {
+    font-size: 14px;
+  }
+}
+@media (max-width: 680px) and (orientation: portrait) and (max-height: 800px) {
+  .party-mistake .party-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .party-mistake .party-card {
+    max-width: none;
+    border-radius: 14px;
+  }
+  .party-mistake .party-player {
+    flex: 1;
+  }
+  .party-mistake .party-player img {
+    height: clamp(34px, 7dvh, 60px);
+  }
+  .party-mistake .party-player strong {
+    font-size: 14px;
+  }
+  .party-mistake .party-sequence {
+    font-size: 10px;
+    height: 16px;
+  }
+  .party-mistake .party-compare {
+    min-height: 36px;
+  }
+}
+@media (max-width: 680px) and (max-height: 650px) and (orientation: portrait) {
+  .party-guess .party-cards:has(> :nth-child(3)) .party-piece {
+    min-height: 46px;
+  }
+  .party-guess:has(.party-cards > :nth-child(3)) .fm-title {
+    display: none;
+  }
+  .party-panel .party-turn {
+    line-height: 1.1;
+  }
+  .party-guess .guess-collection button {
+    min-height: 34px;
+  }
+  .party-guess .clue-help {
+    font-size: 13px;
+  }
+  .party-mistake.fm-panel {
+    gap: 5px;
+  }
+  .party-mistake .fm-title {
+    font-size: 19px;
+  }
+  .party-mistake p {
+    font-size: 13px;
+  }
+  .party-mistake .party-listen {
+    gap: 4px;
+  }
+}
+@media (max-height: 500px) and (orientation: landscape) {
+  .party-mistake.fm-panel {
+    gap: 4px;
+    padding-block: 5px;
+  }
+  .party-mistake .party-piano {
+    gap: 4px;
+  }
+  .party-mistake .party-bottom {
+    min-height: 32px;
+  }
+  .party-mistake .party-player {
+    grid-template-columns: 36px minmax(0, 1fr);
+    padding: 3px;
+  }
+  .party-mistake .party-player img {
+    grid-row: span 2;
+    height: 36px;
+  }
+  .party-mistake .party-player strong {
+    font-size: 13px;
+  }
+  .party-mistake .party-compare {
+    min-height: 33px;
+  }
+  .party-mistake .party-sequence {
+    font-size: 11px;
+    gap: 3px;
+  }
+  .party-mistake .party-card {
+    border-radius: 14px;
+  }
+}
+@media (max-height: 345px) and (orientation: landscape) {
+  .fm-root:has(.party-panel) {
+    gap: 3px;
+    padding-block: 3px;
+  }
+  .party-guess .clue-board .clue-toolbar {
+    min-height: 32px;
+  }
+  .party-guess .party-cards {
+    margin: 0;
+  }
+  .party-mistake .fm-title {
+    font-size: 17px;
+  }
+  .party-mistake .party-panel p {
+    font-size: 12px;
+  }
+}

@@ -81,3 +81,16 @@
     height: 20px;
   }
 }
+
+.travel-profile > span {
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  border: 1px solid var(--gold);
+}
+@media (max-width: 530px) {
+  .travel-profile > span {
+    width: 21px;
+    height: 21px;
+  }
+}

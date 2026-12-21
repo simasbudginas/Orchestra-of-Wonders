@@ -250,6 +250,8 @@ function arrange(s: Setting): Song {
     world: ['Kalėdos', 'Christmas'],
     ensemble: ['Mišrus', 'Mixed'],
     bpm: s.bpm,
+    meter: s.meter,
+    loopBeats: (length * s.verses) / 2,
     parts,
     melody,
     duration: length * s.verses * pulse + 1.25,

@@ -4,10 +4,16 @@ import { moreCarols } from '../music/christmas'
 import { songs, type Song } from '../music/scores'
 import type { Player } from '../village/players'
 import { miniatures } from './miniatures'
-import { lessons } from './lessons'
+import { lessons, type Lesson } from './lessons'
+import { anthology } from './anthology'
+import { readPhrase } from './phrase'
 
 type Progress = Pick<Player, 'earned'>
-export const milestones = [0, 2, 4, 6, 8]
+// Keep the first five unlock thresholds. A sampler of five new tunes is
+// available immediately. Each later discovery reveals up to five more.
+const sampler = 5
+const newPacks = Math.ceil(Math.max(0, anthology.length - sampler) / 5)
+export const milestones = [0, 2, 4, 6, 8, ...Array.from({ length: newPacks }, (_, i) => 9 + i)]
 
 export function collectionProgress({ earned }: Progress) {
   // Stars earned for repeating a skill do not move the goalposts. Either
@@ -32,9 +38,10 @@ type Source = {
   composer: string
   notes: { at: number; beats: number; pitch: number }[]
   bpm: number
+  meter: number
   source: string
   recording?: { file: string; start: number }
-  credit: 'orchestra' | 'carol' | 'school' | 'miniature'
+  credit: 'orchestra' | 'carol' | 'school' | 'miniature' | 'anthology'
 }
 
 function source(id: string, start?: number): Source {
@@ -50,6 +57,7 @@ function source(id: string, start?: number): Source {
             ? 'Lowell Mason'
             : ensemble.composer,
       ...solo(ensemble),
+      meter: ensemble.meter ?? 4,
       source: concert ? 'public/recordings/CREDITS.txt' : 'src/music/christmas.ts',
       recording: concert
         ? { file: '/recordings/' + id + '.mp3', start: start! }
@@ -63,26 +71,41 @@ function source(id: string, start?: number): Source {
       title: score.title[0],
       composer: 'Traditional',
       bpm: score.bpm,
+      meter: score.meter,
       notes: score.notes,
       source: 'src/academy/repertoire.ts',
       credit: 'school',
     }
   const scorelet = miniatures[id as keyof typeof miniatures]
   if (!scorelet) throw new Error('Missing notation for ' + id)
-  return { ...scorelet, credit: 'miniature' }
+  return { ...scorelet, meter: ['elise', 'lullaby', 'gymnopedie'].includes(id) ? 3 : 4, credit: 'miniature' }
 }
 
-export const works = lessons.map((lesson) => {
-  const entry = source(lesson.id, lesson.start)
+export type Work = Lesson & Source & { total: number }
+
+function resolve(entry: Lesson & Source): Work {
   const last = entry.notes[entry.notes.length - 1]
-  return { ...lesson, ...entry, total: last.at + last.beats }
-})
+  return { ...entry, total: last.at + last.beats }
+}
 
-export type Work = (typeof works)[number]
+export const works = [
+  ...lessons.map((lesson) => resolve({ ...lesson, ...source(lesson.id, lesson.start) })),
+  ...anthology.map(({ tune, ...entry }, i) =>
+    resolve({
+      ...entry,
+      pack: i < sampler ? 1 : 6 + Math.floor((i - sampler) / 5),
+      credit: 'anthology',
+      notes: readPhrase(entry.id, tune),
+    }),
+  ),
+]
 
+// Only append unlocked works to the visible shelf. A child who unlocks a
+// new pack by listening to a sampler keeps the same song selected.
+const byPack = [...works].sort((a, b) => a.pack - b.pack)
 export function availableWorks(player: Progress) {
   const { pack } = collectionProgress(player)
-  return works.filter((work) => work.pack <= pack)
+  return byPack.filter((work) => work.pack <= pack)
 }
 
 export function melodyFor(work: Work) {

@@ -14,6 +14,8 @@ import Profiles from './village/Profiles'
 import {
   award,
   calendar,
+  firstVisit,
+  playerWeather,
   loadRoster,
   newPlayer,
   starCount,
@@ -88,6 +90,8 @@ function App() {
     }),
   )
   const [roster, setRoster] = useState(loadRoster)
+  const [welcome, showWelcome] = useState(initialView === 'home')
+  const [fresh, setFresh] = useState(() => firstVisit(roster))
   const { active } = roster
   const [loadId, loadPiece] = useState<string>()
   const [p, progress] = useState(() => read(personal('progress', active), empty))
@@ -142,7 +146,8 @@ function App() {
       loadPiece(page.loadId)
       leave(page.view)
     },
-    !standalone,
+    !standalone && !welcome,
+    active,
   )
   const dock = !standalone && view !== 'home' && view !== 'map'
   const step = route.findIndex((item) => item.entry === entry)
@@ -156,11 +161,23 @@ function App() {
     }))
   }
   function switchProfile(id: string) {
+    showWelcome(false)
+    setFresh(false)
+    if (welcome || id !== active) progress(read(personal('progress', id), empty))
     if (id !== active) {
-      progress(read(personal('progress', id), empty))
       setRoster((old) => ({ ...old, active: id }))
       select({ index: 0, id: songs[0].parts[0].id, difficulty: 0, rhythm: false })
       loadPiece(undefined)
+      finish(undefined)
+      resume(undefined)
+      train(false)
+      if (!welcome) {
+        if (view === 'map') showMap()
+        else if (view === 'cottage') {
+          guide(false)
+          setEntry(undefined)
+        } else front()
+      }
     }
     show([])
   }
@@ -172,7 +189,8 @@ function App() {
         ? old.players.map((p) => (p.id === id ? { ...p, name, avatar } : p))
         : [...old.players, newPlayer(key, name, avatar)],
     }))
-    switchProfile(key)
+    if (id && !welcome) show([])
+    else switchProfile(key)
   }
   const ctx: GameState = {
     musician: active,
@@ -202,14 +220,35 @@ function App() {
     save('settings', s)
     audio.volume(s.mute ? 0 : s.volume, s.mute ? 0 : s.effectsVolume)
   }, [s])
-  useEffect(() => save(personal('progress', active), p), [p, active])
-  useEffect(() => save('musicians', roster), [roster])
+  useEffect(() => {
+    if (!welcome) save(personal('progress', active), p)
+  }, [welcome, p, active])
+  const synchronized = useRef<typeof roster>(undefined)
+  useEffect(() => {
+    if (!welcome && roster !== synchronized.current) save('musicians', roster)
+  }, [welcome, roster])
+  useEffect(() => {
+    // Two tabs may host different players. Keep the roster current without
+    // switching the player in this tab or bouncing writes between tabs.
+    function sync(event: StorageEvent) {
+      if (event.key !== 'wonders.v1.musicians' || !event.newValue) return
+      const next = loadRoster()
+      if (next.players.some((p) => p.id === active)) next.active = active
+      else if (!welcome) return
+      synchronized.current = next
+      setFresh(false)
+      setRoster(next)
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [active, welcome])
   useEffect(() => {
     window.scrollTo(0, 0)
-  }, [view])
+  }, [view, active, welcome])
   useEffect(() => {
     function escape(e: KeyboardEvent) {
       if (
+        !welcome &&
         e.key === 'Escape' &&
         !e.defaultPrevented &&
         panel === undefined &&
@@ -230,7 +269,7 @@ function App() {
     }
     window.addEventListener('keydown', escape)
     return () => window.removeEventListener('keydown', escape)
-  }, [view, panel, fromMap])
+  }, [view, panel, fromMap, welcome])
 
   function leave(screen: Screen) {
     run.current++
@@ -326,6 +365,31 @@ function App() {
     audio.chime()
     change('results')
   }
+  const profiles = (
+    <Profiles
+      key={fresh ? 'first' : 'players'}
+      roster={roster}
+      startup={welcome}
+      fresh={welcome && fresh}
+      added={(player) => {
+        setRoster((old) => ({ ...old, players: welcome && fresh ? [player] : [...old.players, player] }))
+        switchProfile(player.id)
+      }}
+      players={players}
+      choose={switchProfile}
+      edit={editProfile}
+    />
+  )
+  if (welcome)
+    return (
+      <Game.Provider value={ctx}>
+        <div className={'app home profile-gate' + (s.reduced ? ' reduced' : '')}>
+          {s.effects && !s.reduced && <Stars />}
+          {profiles}
+        </div>
+      </Game.Provider>
+    )
+
   const loading = (
     <div className="centered">
       <div className="sheet result" role="status">
@@ -344,6 +408,7 @@ function App() {
   return (
     <Game.Provider value={ctx}>
       <div
+        key={active}
         className={
           'app screen-' +
           view +
@@ -365,7 +430,7 @@ function App() {
           />
         )}
         {view === 'map' && (
-          <ReadyScene exit={front} picture={mapArt()}>
+          <ReadyScene exit={front} picture={mapArt(playerWeather(active))}>
             <World
               front={front}
               key={active}
@@ -487,6 +552,7 @@ function App() {
             {view === 'rhythm' && (
               <RhythmGame
                 {...{ song, id, difficulty, practice }}
+                blocked={!!panels.length}
                 keys={s.keys[difficulty]}
                 lang={s.lang}
                 delay={s.delay}
@@ -520,20 +586,7 @@ function App() {
             home={home}
           />
         )}
-        {panel === 'musicians' && (
-          <Profiles
-            roster={roster}
-            added={(player) => {
-              setRoster((old) => ({ ...old, players: [...old.players, player] }))
-              switchProfile(player.id)
-            }}
-            anonymous={anonymous}
-            players={players}
-            active={active}
-            choose={switchProfile}
-            edit={editProfile}
-          />
-        )}
+        {panel === 'musicians' && profiles}
         {(panel === 'guitar' || panel === 'voice') && <SoundLesson mode={panel} />}
         {panel === 'catalog' && <Catalog />}
         {panel === 'trophies' && (

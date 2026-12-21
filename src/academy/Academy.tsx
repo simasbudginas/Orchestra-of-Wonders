@@ -28,6 +28,7 @@ import Quiz from './Quiz'
 import { lessonNames } from './lessons'
 import Memory from './Memory'
 import Finale from './Finale'
+import type { ConcertKey } from './excerpts'
 import './academy.css'
 
 const activities = [
@@ -205,7 +206,7 @@ export default function Academy({
   const muted = s.mute || !s.volume
   const paused = blocked || hidden
   const total = Object.values(book.stars).reduce((a, b) => a + b, 0)
-  const best = (i: number, l: number) => book.stars[i + '-' + l] ?? 0
+  const best = (i: number, l: ConcertKey) => book.stars[i + '-' + l] ?? 0
   const name = hub
     ? t('Magiškoji natų akademija', 'Magical Note Academy')
     : progress
@@ -272,7 +273,7 @@ export default function Academy({
   function onSolve(unaided: boolean) {
     setPoints((value) => value + notePoints(level, unaided))
   }
-  function onComplete(stars: number, lesson = level) {
+  function onComplete(stars: number, lesson: ConcertKey = level) {
     const key = mode + '-' + lesson
     reward('academy', key, stars)
     update((old) => ({ ...old, stars: { ...old.stars, [key]: Math.max(stars, old.stars[key] || 0) } }))

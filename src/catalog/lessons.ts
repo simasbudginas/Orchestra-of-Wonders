@@ -1,7 +1,7 @@
 type Localized = [string, string]
-type Lesson = {
+export type Lesson = {
   id: string
-  pack: 1 | 2 | 3 | 4 | 5
+  pack: number
   art: string
   start?: number
   reference?: string

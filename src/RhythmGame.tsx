@@ -34,6 +34,7 @@ type Props = {
   lang: 0 | 1
   delay: number
   practice: boolean
+  blocked: boolean
   lesson?: number
   demo?: boolean
   reduced: boolean
@@ -260,6 +261,7 @@ export default function RhythmGame({
   lang,
   delay,
   practice,
+  blocked,
   lesson,
   demo = false,
   reduced,
@@ -269,7 +271,9 @@ export default function RhythmGame({
 }: Props) {
   const end = practice ? Math.min(song.duration, 20) : song.duration
   const canvas = useRef<HTMLCanvasElement>(null)
-  const controls = useRef({ toggle() {}, restart() {}, hit(_lane: number, _down: boolean) {} })
+  const controls = useRef({ pause() {}, toggle() {}, restart() {}, hit(_lane: number, _down: boolean) {} })
+  const overlay = useRef(blocked)
+  overlay.current = blocked
   const callback = useRef(onEnd)
   callback.current = onEnd
   const meter = useRef<HTMLDivElement>(null)
@@ -348,7 +352,7 @@ export default function RhythmGame({
       if (before !== judge.index && judge.feedback?.kind === 'miss') audio.endPhrase()
     }
     const input = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
+      if (overlay.current || event.ctrlKey || event.metaKey || event.altKey || event.repeat) return
       const lane = mapping.indexOf(
         /^(Key[A-Z]|Digit[0-9])$/.test(event.code) ? event.code.slice(-1) : event.key.toUpperCase(),
       )
@@ -444,13 +448,14 @@ export default function RhythmGame({
       }
       frame = requestAnimationFrame(tick)
     }
-    controls.current = { toggle, restart, hit }
+    controls.current = { pause, toggle, restart, hit }
     window.addEventListener('keydown', input, true)
     window.addEventListener('keyup', input, true)
     window.addEventListener('blur', pause)
     document.addEventListener('visibilitychange', visibility)
     restart()
     visibility()
+    if (overlay.current) pause()
     return () => {
       cancelAnimationFrame(frame)
       window.removeEventListener('keydown', input, true)
@@ -460,6 +465,12 @@ export default function RhythmGame({
       audio.stop()
     }
   }, [song, id, difficulty, map, lang, delay, practice, end, reduced, effects, lesson, demo])
+
+  // Keep the judge and playhead intact while the profile dialog owns input.
+  // The player can resume explicitly after closing the dialog.
+  useEffect(() => {
+    if (blocked) controls.current.pause()
+  }, [blocked])
 
   const difficultyName =
     lesson !== undefined
@@ -565,7 +576,7 @@ export default function RhythmGame({
           <span>{hint}</span>
         </div>
       )}
-      {paused && (
+      {paused && !blocked && (
         <div className="rg-cover">
           <div className="rg-dialog" role="dialog" aria-modal="true" aria-labelledby="rg-title">
             <h2 id="rg-title">{t('Pauzė', 'Paused')}</h2>

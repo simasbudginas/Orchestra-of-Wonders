@@ -96,3 +96,23 @@ it('preserves dates, active trail progress, and a lake streak in a separate prof
     expect(() => unpack(JSON.stringify({ ...data, records: { trail: entry } }))).toThrow()
   }
 })
+
+it('carries outfits, instruments, recent clues, weather and new classroom awards across devices', () => {
+  store()
+  const original = pack(player, defaultSettings)
+  original.room.rooms[2].band = [{ animal: 8, dress: true, name: 'Rasa', color: '#914ab1', instrument: 27 }]
+  original.room.rooms[2].furnished = true
+  original.owl = { level: 1, seen: ['count:heron', 'melody:bells'] }
+  original.valley = { rain: true, time: 2, season: 3 }
+  original.academy.stars['5-work-heron'] = 3
+  original.arcade['solo.guess'] = { plays: 1, best: { 0: 100 }, recent: ['heron'] }
+  const clone = installCopy(unpack(JSON.stringify(original)), roster, 'Room copy')
+  const copy = pack(clone, defaultSettings)
+  expect(copy.room.rooms[2]).toEqual(original.room.rooms[2])
+  expect(copy.academy.stars).toEqual(original.academy.stars)
+  expect(copy.valley).toEqual(original.valley)
+  expect(copy.owl).toEqual(original.owl)
+  expect(copy.arcade).toEqual(original.arcade)
+  const { valley, owl, ...earlier } = original
+  expect(unpack(JSON.stringify(earlier)).owl).toEqual({ level: 0, seen: [] })
+})

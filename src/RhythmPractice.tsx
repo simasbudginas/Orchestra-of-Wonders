@@ -126,6 +126,7 @@ export default function RhythmPractice({ home, full, guided, overlay, continueTo
       <Suspense fallback={<SceneLoading place="beat" />}>
         <RhythmGame
           song={session.song}
+          blocked={overlay}
           id={session.song.parts[0].id}
           difficulty={0}
           keys={s.keys[0].slice(0, step + 1)}

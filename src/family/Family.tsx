@@ -74,7 +74,10 @@ const catalog = {
   },
   guess: {
     title: ['Atspėk kūrinį', 'Name that tune'],
-    intro: ['Paklausyk muzikos ir pasirink paveikslėlį.', 'Listen to the music and choose a picture.'],
+    intro: [
+      'Ar atpažinsi kūrinį iš dviejų natų? Jei sunku, išgirsk daugiau!',
+      'Can you name a tune in two notes? Ask for more if you need them!',
+    ],
     icon: Headphones,
     art: 4,
   },
@@ -413,8 +416,10 @@ export default function Family({
     avatar: p.avatar,
   }))
   const [seats, edit] = useState<Player[]>(() => {
-    const all = [...available].sort((a, b) => Number(b.id === playerId) - Number(a.id === playerId))
-    return Array.from({ length: 4 }, (_, i) => ({ ...emptySeat(i), ...all[i] }))
+    // Only the person who entered the game opted in. Additional seats are
+    // guests until their players choose to save results to a profile.
+    const host = available.find((p) => p.id === playerId)
+    return Array.from({ length: 4 }, (_, i) => (i === 0 ? { ...emptySeat(i), ...host } : emptySeat(i)))
   })
   const [playing, show] = useState(false)
   const [totals, score] = useState<number[]>([])
@@ -505,7 +510,7 @@ export default function Family({
     sound.stop()
     score(scores)
     finish(true)
-    updateHistory(recordGame(players, selected, scores))
+    updateHistory(recordGame(players, selected, scores, next.guessing?.draws ?? next.practiceDraws))
     onComplete(players.map((p) => p.id).filter(Boolean), selected)
     window.scrollTo(0, 0)
   }

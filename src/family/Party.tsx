@@ -6,8 +6,21 @@ import { asset } from '../assets'
 import { noteName } from '../academy/notes'
 import { instruments } from '../instruments'
 import { award, blankScores, type RoundProps } from './games'
-import { collections, guessDeck, mistakeDeck, type MistakeRound } from './partyRounds'
+import {
+  collections,
+  guessDeck,
+  mistakeDeck,
+  mistakeHistory,
+  recentlyHeard,
+  practicePhrases,
+  prize,
+  twoNotes,
+  type Clue,
+  type MistakeRound,
+} from './partyRounds'
 import Guess from './Guess'
+import TwoNotes from './TwoNotes'
+import { rememberedTunes } from './arcade'
 import SingTogether from './SingTogether'
 import './party.css'
 
@@ -113,12 +126,14 @@ function Mistake({ question, sound, chosen, choose, blocked }: QuestionProps & {
   return (
     <>
       <h2 className="fm-title">{t('Kas pakeitė vieną natą?', 'Who changed one note?')}</h2>
-      <p>
-        {t(
-          'Pirmiausia groja fortepijonas. Kiti kartoja tą pačią melodiją.',
-          'The piano plays first. The others copy its tune.',
-        )}
-      </p>
+      {chosen === null && (
+        <p className="mistake-guide">
+          {t(
+            'Pirmiausia groja fortepijonas. Kiti kartoja melodiją.',
+            'The piano plays first. The others copy its tune.',
+          )}
+        </p>
+      )}
       <div className="fm-flow party-listen">
         <button className="btn primary" disabled={blocked} onClick={() => (busy ? cancel() : void listen())}>
           {busy ? (
@@ -175,7 +190,8 @@ function Mistake({ question, sound, chosen, choose, blocked }: QuestionProps & {
         })}
       </div>
       {chosen !== null && (
-        <p>
+        <p className="mistake-reveal">
+          {question.title && <>{question.title} · </>}
           {instruments[players[answer].instrument].name[s.lang]} · {t('Nata', 'Note')} {changed + 1} ·{' '}
           {noteName(reference[changed], false, s.lang)} →{' '}
           {noteName(players[answer].notes[changed], false, s.lang)}
@@ -185,22 +201,34 @@ function Mistake({ question, sound, chosen, choose, blocked }: QuestionProps & {
   )
 }
 
-function Quiz({ game, players, onScores, onFinish, blocked, sound, series }: Props) {
+function Quiz({ game, players, onScores, onLap, onFinish, blocked, sound, series }: Props) {
   const { t, s, player } = useGame()
   const { pack } = collectionProgress(player)
   const levels = players.map((p) => p.level)
-  const { guessing, mistakes } = series.carry
-  const [collection, setCollection] = useState(guessing?.collection ?? 0)
+  const { guessing } = series.carry
+  const [mistakes] = useState(
+    () =>
+      series.carry.mistakes ??
+      (game === 'mistake'
+        ? mistakeHistory(pack, rememberedTunes(players[0].id, players.length === 1, 'mistake'))
+        : []),
+  )
+  const [collection, setCollection] = useState(guessing?.collection ?? twoNotes)
+  const [heard] = useState(
+    () => guessing?.heard ?? (game === 'guess' ? rememberedTunes(players[0].id, players.length === 1) : []),
+  )
+  const [length, extend] = useState<Clue>(2)
+  const clues = game === 'guess' && collection === twoNotes
   const [questions, deal] = useState(() => {
     return game === 'guess'
-      ? guessDeck(levels, Math.random, collection, pack, guessing?.heard)
-      : mistakeDeck(levels, Math.random, mistakes)
+      ? guessDeck(levels, Math.random, collection, pack, heard)
+      : mistakeDeck(levels, Math.random, mistakes, pack)
   })
   const [scores, score] = useState(() => blankScores(players.length))
   const [index, advance] = useState(0)
   const [chosen, select] = useState<number | null>(null)
   const rounds = questions.length / players.length
-  const points = 200 / rounds
+  const points = prize(200 / rounds, length)
   const active = index % players.length
   const question = questions[index]
   const last = index === questions.length - 1
@@ -209,31 +237,37 @@ function Quiz({ game, players, onScores, onFinish, blocked, sound, series }: Pro
   function choose(value: number) {
     if (blocked || chosen !== null) return
     select(value)
-    if (value === question.answer) score((old) => award(old, active, points))
+    const updated = value === question.answer ? award(scores, active, points) : scores
+    score(updated)
+    if (active === players.length - 1) onLap(updated, series.stage)
   }
   function next() {
     if (blocked || chosen === null) return
     if (last) {
-      // Keep just enough recent history to cover both catalogs.
       if (game === 'guess') {
         const ids = questions.flatMap((entry) => ('song' in entry ? [entry.song.id] : []))
         return onFinish(scores, {
-          guessing: { collection, heard: [...(guessing?.heard ?? []), ...ids].slice(-60) },
+          guessing: { collection, heard: recentlyHeard(heard, ids), draws: ids },
         })
       }
       const ids = questions.flatMap((entry) => ('phraseId' in entry ? [entry.phraseId] : []))
-      return onFinish(scores, { mistakes: [...(mistakes ?? []), ...ids].slice(-8) })
+      const phrases = practicePhrases(pack)
+      return onFinish(scores, {
+        mistakes: recentlyHeard(mistakes, ids, phrases.length),
+        practiceDraws: ids.map((id) => phrases[id].notes.join(',')),
+      })
     }
+    extend(2)
     select(null)
     advance(index + 1)
   }
   const props = { blocked, sound, choose, chosen }
   return (
-    <section className={'fm-panel party-panel party-' + game}>
+    <section className={'fm-panel party-panel party-' + game + (clues ? ' two-notes' : '')}>
       <div className="party-turn">
         <b>
           {players[active].name}
-          {game === 'guess' && <span className="guess-score"> · {series.bank[active] + scores[active]}</span>}
+          <span className="guess-score"> · {series.bank[active] + scores[active]}</span>
         </b>
         <span>
           {t('Turas', 'Round')} {Math.floor(index / players.length) + 1} / {rounds}
@@ -248,8 +282,9 @@ function Quiz({ game, players, onScores, onFinish, blocked, sound, series }: Pro
               disabled={blocked}
               onClick={() => {
                 if (i !== collection) {
+                  extend(2)
                   setCollection(i)
-                  deal(guessDeck(levels, Math.random, i, pack, guessing?.heard))
+                  deal(guessDeck(levels, Math.random, i, pack, heard))
                 }
               }}
             >
@@ -259,23 +294,24 @@ function Quiz({ game, players, onScores, onFinish, blocked, sound, series }: Pro
         </div>
       )}
       {'song' in question ? (
-        <Guess key={collection + '-' + index} question={question} {...props} />
+        clues ? (
+          <TwoNotes key={index} {...{ question, length, extend, points, ...props }} />
+        ) : (
+          <Guess key={collection + '-' + index} question={question} {...props} />
+        )
       ) : (
         <Mistake key={index} question={question} {...props} />
       )}
       <div className="fm-flow party-bottom" role="status">
         {chosen === null ? (
-          <p>
-            {'song' in question
-              ? t(
-                  'Paklausyk ištraukos ir pasirink paveikslėlį.',
-                  'Listen to the excerpt and select a picture.',
-                )
-              : t(
-                  'Pasirink instrumentą, kuris pagrojo kitaip.',
-                  'Pick the instrument that played a different note.',
-                )}
-          </p>
+          clues || game === 'mistake' ? null : (
+            <p>
+              {t(
+                'Paklausyk ištraukos ir pasirink paveikslėlį.',
+                'Listen to the excerpt and select a picture.',
+              )}
+            </p>
+          )
         ) : (
           <>
             <strong>
@@ -288,7 +324,7 @@ function Quiz({ game, players, onScores, onFinish, blocked, sound, series }: Pro
               ) : game === 'guess' ? (
                 t('Palygink garsus!', 'Compare the music!')
               ) : (
-                t('Teisingas atsakymas pažymėtas žaliai.', 'The correct answer is marked in green.')
+                t('Palygink natas!', 'Compare the notes!')
               )}
             </strong>
             <button className="btn primary" disabled={blocked} onClick={next}>

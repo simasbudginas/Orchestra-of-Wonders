@@ -15,6 +15,9 @@ export type Tune = {
   source: string
   kind: 'work' | 'piece' | 'discovery'
   edit?: string
+  bpm?: number
+  meter?: number
+  piece?: Piece
   notes: Note[]
 }
 
@@ -42,12 +45,16 @@ export function makePiece(title: string, pitches: number[], instrument: SoloInst
 }
 
 export function pieceTune(piece: Piece, lang: Lang): Tune {
-  // A single animal plays one line. The Studio keeps the complete arrangement.
-  const part = piece.tracks.find(({ notes }) => notes.some((n) => n.pitch !== null && n.gain > 0))
+  // The keyboard preview needs one line. The ensemble also gets the complete score.
+  const part = piece.tracks.find(
+    ({ volume, notes }) => volume > 0 && notes.some((n) => n.pitch !== null && n.gain > 0),
+  )
   return {
     id: 'song:' + piece.id,
     title: piece.title,
-    source: ['Mano kūrinys · solo', 'My piece · solo'][lang],
+    source: ['Mano kūrinys', 'My piece'][lang],
+    bpm: piece.tempo,
+    piece,
     kind: 'piece',
     edit: piece.id,
     notes: soloNotes(part?.notes ?? [], piece.tempo),
@@ -64,6 +71,7 @@ export function homeTunes(player: Pick<Player, 'earned'>, pieces: Piece[], lang:
       title: trailMelody.name[lang],
       kind: 'discovery',
       source: ['Rasos tako melodija', 'Trail discovery'][lang],
+      bpm: trailMelody.bpm,
       notes: trailMelody.notes.map(({ pitch, at, beats }) => ({
         pitch,
         at: (at * 60) / trailMelody.bpm,
@@ -78,6 +86,7 @@ export function homeTunes(player: Pick<Player, 'earned'>, pieces: Piece[], lang:
       kind: 'discovery',
       source: ['Septynios slaptos natos', 'Seven hidden notes'][lang],
       edit: secretId,
+      bpm: tempo,
       notes: soloNotes(melody, tempo),
     })
   }
@@ -87,6 +96,8 @@ export function homeTunes(player: Pick<Player, 'earned'>, pieces: Piece[], lang:
       title: work.title,
       source: work.composer === 'Traditional' ? ['Liaudies melodija', 'Traditional'][lang] : work.composer,
       kind: 'work',
+      bpm: work.bpm,
+      meter: work.meter,
       notes: melodyFor(work),
     })
   }

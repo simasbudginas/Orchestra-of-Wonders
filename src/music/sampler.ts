@@ -2,7 +2,7 @@ import { asset } from '../assets.ts'
 import { samplePitches, type Articulation } from './bank'
 import type { Note, Part } from './scores'
 
-// One 48 kHz sprite per instrument. Decode only the six requested players.
+// One 48 kHz sprite per instrument. Decode only requested instruments.
 // Group takes by nominal pitch but keep each take's individual tuning.
 type Take = { pitch: number; channels: Float32Array[]; rate: number }
 type Zone = { key: number; takes: Take[] }
@@ -47,7 +47,7 @@ async function load(ctx: AudioContext, id: number): Promise<Instrument> {
 }
 
 function bank(ctx: AudioContext, id: number) {
-  // A failed transfer must be retryable. Keep one sextet in memory.
+  // A failed transfer must be retryable. Keep one complete room ensemble in memory.
   let pending = cache.get(id)
   if (pending) cache.delete(id)
   else {
@@ -57,7 +57,7 @@ function bank(ctx: AudioContext, id: number) {
     })
   }
   cache.set(id, pending)
-  if (cache.size > 6) cache.delete(cache.keys().next().value!)
+  if (cache.size > 8) cache.delete(cache.keys().next().value!)
   return pending
 }
 
@@ -120,12 +120,12 @@ function writeNote(dest: Float32Array[], note: Note, id: number, sample: Take, g
 // Keep the score clock and hit windows unchanged. Slightly stagger entrances
 // behind the beat, never before a target, so missed notes stay silent.
 // The fixed sequence is shared by replay, karaoke and the guide-free track.
-function performance(part: Part, index: number) {
+function performance(part: Part, index: number, offset: number) {
   const note = part.notes[index]
   if (!part.role) return note
   const id = part.id
   const bowedOrBlown = id < 17 && id !== 4
-  const seed = id * 117 + index * 13.79
+  const seed = id * 117 + (offset + index) * 13.79
   const breath = Math.sin(seed * 0.37),
     touch = Math.sin(seed * 2.67)
   const delay = (bowedOrBlown ? 0.0055 : 0.003) * (1 + breath)
@@ -140,57 +140,69 @@ function performance(part: Part, index: number) {
 }
 
 export async function renderPart(ctx: AudioContext, part: Part, seconds: number): Promise<AudioBuffer> {
-  const { id, notes } = part
+  const render = await preparePart(ctx, part)
+  return render(part.notes, seconds)
+}
+
+// Long performances in the cottage render short overlapping windows. Hold
+// the selected sample bank and round-robin cursor for the whole performance
+// so an eighth chair cannot evict the first chair's samples between windows.
+export async function preparePart(ctx: AudioContext, { id, role }: Pick<Part, 'id' | 'role'>) {
   // Use one physical player in lessons. Section spiccato would otherwise
   // replace almost every violin note in a typical short classroom phrase.
-  const soloViolin = id === 0 && !part.role
+  const soloViolin = id === 0 && !role
   const samples = await bank(ctx, soloViolin ? 29 : id)
-  const channels = samples.main[0].takes[0].channels.length
-  const buffer = ctx.createBuffer(channels, Math.round(seconds * rate), rate)
-  const data = Array.from({ length: channels }, (_, c) => buffer.getChannelData(c))
   const cursor = new Map<Zone, number>()
-  for (let i = 0; i < notes.length; i++) {
-    const note = performance(part, i)
-    const play = (zone: Zone, gain = 1) => {
-      if (gain < 0.005) return
-      const index = cursor.get(zone) ?? 0
-      cursor.set(zone, (index + 1) % zone.takes.length)
-      writeNote(data, note, id, zone.takes[index], gain)
-    }
-    const short = samples.short && closest(samples.short, note.pitch)
-    const main = closest(samples.main, note.pitch)
-    if (soloViolin) {
-      // Choose a single bow rather than crossfading two independently
-      // vibrating strings, which would turn a solo into a duet.
-      play(samples.soft && (note.velocity ?? 1) < 0.79 ? closest(samples.soft, note.pitch) : main)
-    } else if (samples.pizz && part.role === 'bass' && note.duration < 0.4) {
-      play(closest(samples.pizz, note.pitch))
-    } else if (
-      short &&
-      Math.abs(short.key - note.pitch) <= 4 &&
-      note.duration <= (id === 0 ? 0.22 : id <= 3 || id === 16 ? 0.39 : 0.265)
-    ) {
-      play(short)
-    } else {
-      const section = samples.section && part.role
-      const normal = section ? closest(samples.section!, note.pitch) : main
-      const low = samples.soft && (!samples.section || section) ? closest(samples.soft, note.pitch) : normal
-      const high = samples.forte ? closest(samples.forte, note.pitch) : normal
-      // At the register limits avoid stretching a rare dynamic too far.
-      const distance = Math.max(Math.abs(low.key - note.pitch), Math.abs(high.key - note.pitch))
-      const weight = section ? 0.9 : 1
-      if (low === high || distance > 5) play(normal, weight)
-      else {
-        const strength = Math.min(1, Math.max(0, ((note.velocity ?? 1) - 0.35) / 0.61))
-        // Celesta strikes are phase-aligned. Independently played takes
-        // use an equal-power crossfade to avoid dips in the middle.
-        play(low, weight * (id === 26 ? 1 - strength : Math.sqrt(1 - strength)))
-        play(high, weight * (id === 26 ? strength : Math.sqrt(strength)))
+  let offset = 0
+  return (notes: Note[], seconds: number) => {
+    const part = { id, role, notes }
+    const channels = samples.main[0].takes[0].channels.length
+    const buffer = ctx.createBuffer(channels, Math.round(seconds * rate), rate)
+    const data = Array.from({ length: channels }, (_, c) => buffer.getChannelData(c))
+    for (let i = 0; i < notes.length; i++) {
+      const note = performance(part, i, offset)
+      const play = (zone: Zone, gain = 1) => {
+        if (gain < 0.005) return
+        const index = cursor.get(zone) ?? 0
+        cursor.set(zone, (index + 1) % zone.takes.length)
+        writeNote(data, note, id, zone.takes[index], gain)
       }
-      if (section) play(main, 0.44)
+      const short = samples.short && closest(samples.short, note.pitch)
+      const main = closest(samples.main, note.pitch)
+      if (soloViolin) {
+        // Choose a single bow rather than crossfading two independently
+        // vibrating strings, which would turn a solo into a duet.
+        play(samples.soft && (note.velocity ?? 1) < 0.79 ? closest(samples.soft, note.pitch) : main)
+      } else if (samples.pizz && part.role === 'bass' && note.duration < 0.4) {
+        play(closest(samples.pizz, note.pitch))
+      } else if (
+        short &&
+        Math.abs(short.key - note.pitch) <= 4 &&
+        note.duration <= (id === 0 ? 0.22 : id <= 3 || id === 16 ? 0.39 : 0.265)
+      ) {
+        play(short)
+      } else {
+        const section = samples.section && part.role
+        const normal = section ? closest(samples.section!, note.pitch) : main
+        const low = samples.soft && (!samples.section || section) ? closest(samples.soft, note.pitch) : normal
+        const high = samples.forte ? closest(samples.forte, note.pitch) : normal
+        // At the register limits avoid stretching a rare dynamic too far.
+        const distance = Math.max(Math.abs(low.key - note.pitch), Math.abs(high.key - note.pitch))
+        const weight = section ? 0.9 : 1
+        if (low === high || distance > 5) play(normal, weight)
+        else {
+          const strength = Math.min(1, Math.max(0, ((note.velocity ?? 1) - 0.35) / 0.61))
+          // Celesta strikes are phase-aligned. Independently played takes
+          // use an equal-power crossfade to avoid dips in the middle.
+          play(low, weight * (id === 26 ? 1 - strength : Math.sqrt(1 - strength)))
+          play(high, weight * (id === 26 ? strength : Math.sqrt(strength)))
+        }
+        if (section) play(main, 0.44)
+      }
     }
+    offset += notes.length
+    return buffer
   }
-  return buffer
 }
 
 // The same short motif in register gives listeners a timbre comparison.

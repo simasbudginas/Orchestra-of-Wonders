@@ -5,8 +5,9 @@ import type { Hit, Rule, Size } from './relay'
 // A series belongs to the current seats and ends when the group changes.
 // Keep only the next handoff and bounded deck history, never audio or names.
 export type Encore = {
-  guessing?: { collection: number; heard: string[] }
+  guessing?: { collection: number; heard: string[]; draws: string[] }
   mistakes?: number[]
+  practiceDraws?: string[]
   phone?: number[]
   duet?: { song: number; lead: number; timed: boolean; speed: number; metronome: boolean }
   singing?: { index: number; guide: boolean; duet: boolean }

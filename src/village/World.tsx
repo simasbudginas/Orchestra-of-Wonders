@@ -32,7 +32,7 @@ import { noteName, scale } from '../academy/notes'
 import { melody, pitches, tempo, secretId } from './secret'
 import { AcademySound } from '../academy/sound'
 import { locations, stops, tasks } from './destinations'
-import { calendar, completed, quests, type Place, type Player } from './players'
+import { calendar, completed, personal, playerWeather, quests, type Place, type Player } from './players'
 import Avatar from './Avatar'
 import Meadow from './Meadow'
 import './world.css'
@@ -64,15 +64,11 @@ function clock() {
   const hour = new Date().getHours()
   return hour >= 20 || hour < 6
 }
-function startingWeather() {
-  const choice = read('valley', { season: 1, time: 0, rain: false })
-  return { ...choice, season: seasons[choice.season] ? choice.season : 1 }
-}
 const percent = (value: number) => value + '%'
 export default function World({ player, visit, classic, front, blocked }: Props) {
   const { t, s, open, reward } = useGame()
   const [modal, show] = useState<Dialog>()
-  const [weather, setWeather] = useState(startingWeather)
+  const [weather, setWeather] = useState(() => playerWeather(player.id))
   const [today, setDay] = useState(() => calendar())
   const [evening, setEvening] = useState(clock)
   const [sounding, light] = useState<number>()
@@ -119,8 +115,8 @@ export default function World({ player, visit, classic, front, blocked }: Props)
     return () => window.clearTimeout(id)
   }, [player.id, player.stars])
   useEffect(() => {
-    save('valley', weather)
-  }, [weather])
+    save(personal('valley', player.id), weather)
+  }, [weather, player.id])
   useEffect(() => {
     sound.options(s)
   }, [sound, s])
@@ -194,7 +190,7 @@ export default function World({ player, visit, classic, front, blocked }: Props)
   const title = t('Stebuklų orkestras', 'Orchestra of Wonders')
   const worldLabel = t('Metų laikai ir oras', 'Seasons and weather')
   const indexLabel = t('Visos vietos', 'All places')
-  const ownerLabel = t('Muzikantai', 'Musicians')
+  const ownerLabel = t('Keisti žaidėją', 'Switch player')
   const season = seasons[weather.season]
   const WeatherIcon = weather.rain ? (winter ? Snowflake : CloudRain) : night ? MoonStar : season.icon
   return (

@@ -1,3 +1,4 @@
+import { readBand, type Member } from './band'
 import { scale } from '../academy/notes'
 import { addItem, move, restore, starter, type Layout, type Item } from './decor'
 
@@ -16,6 +17,8 @@ export const soloists = [
 export const instruments = ['piano', 'violin', 'harp'] as const
 export type SoloInstrument = (typeof instruments)[number]
 export type Room = {
+  furnished?: boolean
+  band?: Member[]
   layout: Layout
   soundtrack: string
   instrument: SoloInstrument
@@ -69,6 +72,8 @@ export function restoreHouse(value: unknown, stars: number): House {
     const layout = room?.layout ?? (i === 0 ? saved.layout : undefined) ?? firstLayouts[i]
     const avatar = room?.avatar
     return {
+      furnished: room?.furnished === true,
+      band: readBand(room?.band),
       layout: restore(layout, stars),
       soundtrack: isId(room?.soundtrack) ? room.soundtrack : '',
       instrument: room && instruments.includes(room.instrument) ? room.instrument : instruments[i],

@@ -28,13 +28,35 @@ export type Page = {
   loadId?: string
 }
 
+function writePage(view: Destination, session: number, index: number, push = false) {
+  const marker = { orchestra: session, page: index }
+  const url = new URL(location.href)
+  if (view === 'map') url.searchParams.set('map', '')
+  else url.searchParams.delete('map')
+  try {
+    if (push) history.pushState(marker, '', url)
+    else history.replaceState(marker, '', url)
+  } catch {
+    // Some file:// browsers reject even query-only URL changes.
+    if (push) history.pushState(marker, '')
+    else history.replaceState(marker, '')
+  }
+}
+
 // Only restore stable screens, never a running clock or an audio transport.
 // Keep all data in this tab. URLs only store the original public map flag.
-export function useTravel(page: Page, restore: (page: Page) => void, enabled: boolean) {
+export function useTravel(page: Page, restore: (page: Page) => void, enabled: boolean, profile = 'solo') {
   const pages = useRef<Page[]>([])
   const index = useRef(-1)
   const session = useRef(Date.now())
   const current = useRef(restore)
+  useLayoutEffect(() => {
+    // A profile switch starts a new navigation session. Back must never
+    // restore another child's open score, active tour or unlocked scene.
+    session.current++
+    pages.current = []
+    index.current = -1
+  }, [profile])
   useLayoutEffect(() => {
     current.current = restore
   })
@@ -50,23 +72,28 @@ export function useTravel(page: Page, restore: (page: Page) => void, enabled: bo
         JSON.stringify(entry) !== JSON.stringify(before.entry))
     if (push || first) pages.current.splice(++index.current)
     pages.current[index.current] = page
-    const marker = { orchestra: session.current, page: index.current }
-    const url = new URL(location.href)
-    if (view === 'map') url.searchParams.set('map', '')
-    else url.searchParams.delete('map')
-    try {
-      if (push) history.pushState(marker, '', url)
-      else history.replaceState(marker, '', url)
-    } catch {
-      // Some file:// browsers reject even query-only URL changes.
-      if (push) history.pushState(marker, '')
-      else history.replaceState(marker, '')
-    }
-  }, [enabled, page.view, page.entry, page.guided, page.category, page.choice, page.fromMap, page.loadId])
+    writePage(view, session.current, index.current, push)
+  }, [
+    enabled,
+    profile,
+    page.view,
+    page.entry,
+    page.guided,
+    page.category,
+    page.choice,
+    page.fromMap,
+    page.loadId,
+  ])
   useLayoutEffect(() => {
     if (!enabled) return
     function pop(e: PopStateEvent) {
-      if (e.state?.orchestra !== session.current) return
+      if (e.state?.orchestra !== session.current) {
+        // Back across a profile boundary can leave the prior map query
+        // in the address bar. Keep reloads consistent with the visible page.
+        const visible = pages.current[index.current]
+        if (e.state?.orchestra && visible) writePage(visible.view, session.current, index.current)
+        return
+      }
       const next = pages.current[e.state.page]
       if (!next) return
       index.current = e.state.page

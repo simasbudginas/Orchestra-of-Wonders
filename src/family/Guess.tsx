@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import {
   Bell,
   Bird,
@@ -170,22 +170,22 @@ function Lamb() {
 }
 
 const symbols: Record<string, typeof Bell | typeof Lamb> = {
-  night: Stars,
-  spring: Bird,
-  cancan: Drum,
-  joy: Footprints,
-  wish: Feather,
-  tree: Trees,
-  halls: Croissant,
-  bells: Bell,
-  fairy: Lamb,
-  king: Landmark,
-  tell: Sailboat,
+  twinkle: Stars,
+  roosters: Bird,
+  polka: Drum,
+  shoes: Footprints,
+  goose: Feather,
+  willow: Trees,
+  buns: Croissant,
+  jacques: Bell,
+  lamb: Lamb,
+  bridge: Landmark,
+  row: Sailboat,
 }
 
 export default function Guess({ question, chosen, choose, blocked, sound }: Props) {
-  const { t, s } = useGame()
-  const { song, choices, answer } = question
+  const { t } = useGame()
+  const { song } = question
   const [heard, listened] = useState(false)
   const current = useRef<(() => void) | null>(null)
   const clip = { sound, question, blocked, current }
@@ -196,11 +196,35 @@ export default function Guess({ question, chosen, choose, blocked, sound }: Prop
     <>
       <h2 className="fm-title">{t('Kuris kūrinys skamba?', 'Which piece is playing?')}</h2>
       <Clip {...clip} song={song} onHear={listened} />
+      <GuessCards
+        {...{ question, heard, chosen, blocked }}
+        choose={(index) => {
+          current.current?.()
+          choose(index)
+        }}
+        compare={compare ? (piece) => <Clip {...clip} song={piece} /> : undefined}
+      />
+    </>
+  )
+}
+
+export function GuessCards({
+  question,
+  heard,
+  chosen,
+  blocked,
+  choose,
+  compare,
+}: Omit<Props, 'sound'> & { heard: boolean; compare?: (song: GuessSong) => ReactNode }) {
+  const { t, s } = useGame()
+  const { song, choices, answer } = question
+  return (
+    <>
       <div className="party-cards">
         {choices.map((piece, i) => {
           const correct = chosen !== null && i === answer
           const wrong = chosen === i && !correct
-          const Symbol = piece.kind === 'melody' && symbols[piece.art]
+          const Symbol = piece.kind === 'melody' && symbols[piece.id]
           return (
             <div
               key={piece.id}
@@ -210,7 +234,6 @@ export default function Guess({ question, chosen, choose, blocked, sound }: Prop
                 className="guess-cover"
                 disabled={blocked || !heard || chosen !== null}
                 onClick={() => {
-                  current.current?.()
                   choose(i)
                 }}
               >
@@ -227,7 +250,7 @@ export default function Guess({ question, chosen, choose, blocked, sound }: Prop
                 )}
                 <span>{piece.title[s.lang]}</span>
               </button>
-              {compare && <Clip {...clip} song={piece} />}
+              {compare?.(piece)}
             </div>
           )
         })}

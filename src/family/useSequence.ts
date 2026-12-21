@@ -22,7 +22,7 @@ export default function useSequence(sound: AcademySound, blocked: boolean) {
   }, [blocked, stop])
   async function play(
     length: number,
-    seconds: number,
+    seconds: number | { at: number; length: number }[],
     emit: (i: number, delay: number) => void,
     done?: () => void,
     ids: number[] = [],
@@ -36,10 +36,12 @@ export default function useSequence(sound: AcademySound, blocked: boolean) {
       await Promise.all([sound.unlock(), sound.prepare(ids)])
       if (id !== ticket.current) return
       for (let i = 0; i < length; i++) {
-        const delay = 0.12 + i * seconds
+        const delay = 0.12 + (typeof seconds === 'number' ? i * seconds : seconds[i].at)
         emit(i, delay)
         timers.current.push(window.setTimeout(() => show(i), delay * 1000))
       }
+      const total =
+        typeof seconds === 'number' ? length * seconds : seconds[length - 1].at + seconds[length - 1].length
       timers.current.push(
         window.setTimeout(
           () => {
@@ -47,7 +49,7 @@ export default function useSequence(sound: AcademySound, blocked: boolean) {
             show(-1)
             done?.()
           },
-          1000 * (0.12 + length * seconds),
+          1000 * (0.12 + total),
         ),
       )
     } catch {

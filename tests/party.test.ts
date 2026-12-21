@@ -1,13 +1,14 @@
 import { statSync } from 'node:fs'
 import { describe, it, expect } from 'vitest'
 import { guessDeck, guessSongs, mistakeDeck, singers } from '../src/family/partyRounds'
+import { works } from '../src/catalog/works'
 import { lyrics, carols, countIn } from '../src/carols'
 import waves from '../src/music/waves.json'
 
 const levels = [0, 1, 2, 1] as const
 describe('Family Festival rounds', () => {
-  it('uses 30 individual tunes in both languages and keeps every picture and recording playable', () => {
-    expect(guessSongs).toHaveLength(30)
+  it('uses the whole listening catalog in both languages and keeps every picture and recording playable', () => {
+    expect(guessSongs.map(({ id }) => id)).toEqual(works.map(({ id }) => id))
     for (const lang of [0, 1] as const) {
       expect(new Set(guessSongs.map((song) => song.title[lang])).size).toBe(guessSongs.length)
     }

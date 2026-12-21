@@ -15,6 +15,9 @@ export type Song = {
   ensemble: Labels
   duration: number
   bpm: number
+  meter?: number
+  // Exclude the exported audio release tail when cycling a live arrangement.
+  loopBeats?: number
   parts: Part[]
   melody?: Note[]
 }
@@ -497,7 +500,7 @@ function arrange({
       start += meter
     }
   }
-  return { ...info, parts, melody, duration: compact(start * pulse + 1.23) }
+  return { ...info, meter, loopBeats: start, parts, melody, duration: compact(start * pulse + 1.23) }
 }
 
 export const songs = scores.map(arrange)

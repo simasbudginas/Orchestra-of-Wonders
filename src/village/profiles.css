@@ -1,7 +1,84 @@
+.profile-gate:before {
+  content: '';
+  background: radial-gradient(ellipse at center, #121543bf 0%, #13123282 45%, #05091d5c 80%);
+}
+.profile-welcome {
+  width: min(96vw, 1040px);
+  margin: auto;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 3.2vh, 36px);
+  padding: clamp(10px, 2.2vh, 32px) 0;
+  text-shadow: 0 2px 6px #0e0927;
+}
+.profile-welcome > header {
+  display: flex;
+  width: 100%;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+}
+.profile-welcome > header img {
+  width: clamp(210px, min(38vw, 54vh), 420px);
+  filter: drop-shadow(0 3px 14px #15103e);
+}
+.profile-welcome .langs {
+  position: absolute;
+  right: 12px;
+}
+.profile-welcome .pop {
+  right: 0;
+}
+.profile-welcome > section {
+  width: fit-content;
+  max-width: 100%;
+  min-width: min(460px, 100%);
+  border-radius: 40px;
+  padding: clamp(16px, 3.3vh, 32px) clamp(12px, 3.5vw, 40px);
+  border: 1px solid #ffdc8d9c;
+  box-shadow:
+    inset 0 0 0 5px #f8eab508,
+    0 10px 40px #0c0b3680;
+  background: linear-gradient(155deg, #303267e8, #151132eb 78%);
+}
+.profile-welcome h1 {
+  margin-bottom: clamp(14px, 2.4vh, 26px);
+  font-size: clamp(25px, 4vw, 44px);
+  text-align: center;
+  color: #fff3cc;
+  text-wrap: balance;
+}
+.profile-welcome > footer,
+.profile-welcome > footer button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+}
+.profile-welcome > footer {
+  border-radius: 24px;
+  padding-left: 18px;
+  background: #0a0a2dd9;
+  align-items: center;
+  flex-wrap: wrap;
+  color: #e6deff;
+}
+.profile-welcome > footer button {
+  font-weight: 900;
+  color: var(--gold);
+  border-radius: 24px;
+  min-height: 44px;
+  padding: 8px 18px;
+  background: #fff1;
+}
 .musicians {
   display: flex;
   flex-direction: column;
-  gap: 15px;
+  gap: clamp(13px, 2.1vh, 22px);
   text-align: center;
   align-items: stretch;
 }
@@ -13,117 +90,303 @@
 }
 .musicians label {
   display: grid;
-  gap: 8px;
+  gap: 6px;
+  margin: 0 auto;
+  width: min(100%, 350px);
   text-align: left;
 }
 .musicians input {
+  width: 100%;
   padding: 10px 14px;
+  font-size: 1.14rem;
   font-weight: 850;
-  font-size: 1.17rem;
-  background: #110d30;
-  border: 1px solid var(--edge);
+  background: #100d30;
+  border: 1px solid #aea2e6a3;
   border-radius: 14px;
+}
+.musicians input::placeholder {
+  color: #b6aecf;
 }
 .musicians [role='alert'] {
   color: var(--gold);
 }
-.musician-row,
-.musician-row button,
+.profile-cast,
 .musician-portraits {
   display: flex;
+  justify-content: center;
+  align-items: start;
+  flex-wrap: wrap;
+  gap: 17px;
+}
+.profile-seat {
+  position: relative;
+}
+.profile-pick {
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 10px;
-}
-.musician-row button {
+  gap: 4px;
+  width: 140px;
+  padding: 6px 6px 10px;
   border-radius: 20px;
-  padding: 8px 14px 8px 8px;
-  background: #ffffff0b;
-  border: 1px solid #fff3;
-  flex: 1;
-  min-width: 0;
 }
-.musician-row button[aria-pressed='true'] {
-  background: #ffd26416;
-  border-color: var(--gold);
+.profile-welcome .profile-pick {
+  width: clamp(145px, min(18vw, 28vh), 192px);
+}
+.profile-pick strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #fff8df;
+  font: 800 1.31rem/1.12 var(--display);
+}
+.profile-welcome .profile-pick strong {
+  font-size: clamp(20px, 2.4vw, 27px);
+}
+.profile-pick small {
+  font-size: 13px;
+}
+.portrait-frame {
+  position: relative;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 3px solid #cebcfbbe;
+  box-shadow: 0 5px 12px #020326b8;
+  aspect-ratio: 1;
+  background: #3c3062;
+  transition:
+    transform 160ms,
+    box-shadow 160ms;
+}
+.profile-pick .portrait-frame {
+  width: 80%;
+  margin-bottom: 15px;
+}
+.profile-pick .portrait-frame b {
+  position: absolute;
+  bottom: -10px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 11px;
+  font-size: 15px;
+  border: 1px solid #ffdb8d;
+  border-radius: 50px;
+  color: #ffe083;
+  background: #211a43;
+}
+.profile-pick[aria-pressed='true'] .portrait-frame,
+.musician-portraits button[aria-pressed='true'],
+.profile-pick:is(:hover, :focus-visible) .portrait-frame {
+  transform: translateY(-4px);
+  border-color: #ffe276;
+  box-shadow:
+    0 0 0 3px #fcb54277,
+    0 0 24px #ffcd5870;
+}
+.profile-pick[aria-pressed='true'] strong,
+.profile-add strong {
   color: var(--gold);
 }
-.musician-row button span:first-child {
-  width: 46px;
-  flex-shrink: 0;
-  aspect-ratio: 1;
+.profile-add .portrait-frame {
+  border: 2px dashed #ffe49f;
+  background: radial-gradient(ellipse, #c791732e, transparent);
 }
-.musician-row button strong {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 1.16rem;
+.profile-add svg {
+  color: #ffe49f;
+  width: 48%;
+  height: auto;
 }
-.musician-row button b {
-  color: #ffdc76;
-  margin-left: auto;
-  white-space: nowrap;
-}
-.musician-row button:last-child {
-  flex: none;
-  padding: 12px;
+.profile-pencil,
+.portrait-chosen {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-width: 44px;
+  min-height: 44px;
+  background: #373265;
+  border: 1px solid #daccffab;
+  display: grid;
+  place-items: center;
   border-radius: 50%;
+}
+.portrait-chosen {
+  inset: auto -3px -6px auto;
+  min-width: 26px;
+  min-height: 26px;
+  background: #ffdd76;
+  color: #493416;
 }
 .musician-portraits {
-  justify-content: center;
-  gap: clamp(5px, 2vw, 12px);
-  padding: 10px 0;
+  gap: clamp(7px, 1.8vw, 18px);
+  padding: 4px 0 7px;
+  flex-wrap: nowrap;
 }
 .musician-portraits button {
-  width: 18%;
-  aspect-ratio: 1;
-  border: 3px solid transparent;
-  border-radius: 50%;
-  box-shadow: 0 3px 6px #05032080;
+  width: min(17%, 81px);
+  flex-shrink: 0;
 }
-.musician-portraits button[aria-pressed='true'] {
-  border-color: #ffea93;
-  box-shadow: 0 0 16px #fcbd4e99;
-  transform: translateY(-5px);
+.profile-welcome .musician-portraits button {
+  width: clamp(45px, min(15vw, 18vh), 116px);
 }
-.musician-row strong {
-  text-align: left;
+.musicians .btn.primary {
+  min-width: min(150px, 50%);
 }
-.musician-row strong small {
-  display: block;
-  font-size: 0.74rem;
+.profile-welcome .musicians .btn.primary {
+  font-size: 1.2rem;
+  padding: 0.6em 1.45em;
 }
-.musicians .musician-portraits {
-  padding-block: 3px;
+@media (max-width: 630px) {
+  .profile-welcome > section {
+    width: 100%;
+    border-radius: 25px;
+  }
+  .profile-welcome > header {
+    justify-content: space-between;
+    padding: 0 10px;
+  }
+  .profile-welcome > header img {
+    width: min(58vw, 240px);
+  }
+  .profile-welcome .langs {
+    right: 8px;
+  }
+  .profile-welcome .lang {
+    font-size: 15px;
+    padding: 0 9px;
+    gap: 5px;
+  }
+  .profile-welcome > footer {
+    flex-direction: column;
+    padding: 8px 12px;
+    background: #0a0a2da3;
+    font-size: 13px;
+  }
 }
-.musician-portraits button {
-  max-width: 81px;
-}
-@media (max-width: 410px) {
+@media (max-width: 450px) {
   .musicians .row-center {
-    gap: 6px;
+    gap: 7px;
   }
   .musicians .row-center .btn {
     padding: 10px;
     font-size: 15px;
-    min-height: 44px;
   }
-  .musician-row button {
-    padding: 5px;
+  .profile-cast {
     gap: 6px;
   }
-  .musician-row button:last-child {
-    padding: 8px;
+  .profile-seat:nth-child(n + 2) + .profile-add {
+    width: auto;
+    flex-direction: row;
+    padding: 3px 14px 3px 4px;
+    gap: 10px;
+    border-radius: 50px;
+    background: #ffffff10;
+  }
+  .profile-seat:nth-child(n + 2) + .profile-add .portrait-frame {
+    width: 41px;
+    margin: 0;
+  }
+  .portrait-chosen {
+    min-width: 20px;
+    min-height: 20px;
+  }
+  .portrait-chosen svg {
+    width: 14px;
+  }
+  .profile-welcome .profile-pick,
+  .profile-pick {
+    width: min(37vw, 138px);
+    padding-inline: 1px;
+  }
+  .profile-pick small {
+    font-size: 11px;
+  }
+  .profile-pick strong {
+    font-size: 1.16rem;
+  }
+  .profile-tip {
+    font-size: 14px;
+  }
+  .profile-welcome .musician-portraits button {
+    width: 17%;
+  }
+  .musicians .guide-voice {
+    padding: 0 10px;
+    gap: 5px;
+  }
+  .musicians .row-center > p {
+    font-size: 14px;
+  }
+}
+@media (max-height: 515px) and (orientation: landscape) {
+  .profile-welcome {
+    padding: 7px 0;
+    gap: 7px;
+  }
+  .profile-welcome > header img {
+    width: 156px;
+  }
+  .profile-welcome > header {
+    justify-content: center;
     min-height: 44px;
-    min-width: 44px;
   }
-  .musician-row button strong {
-    font-size: 15px;
+  .profile-welcome > section {
+    padding: 10px 20px;
   }
-  .musician-row button strong small {
-    font-size: 10px;
+  .profile-welcome h1 {
+    font-size: 24px;
+    margin-bottom: 7px;
   }
-  .musician-row button span:first-child {
-    width: 36px;
+  .profile-welcome form {
+    display: grid;
+    gap: 7px 14px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+  }
+  .profile-welcome form > :is(.musician-portraits, .row-center:first-child, [role='alert']) {
+    grid-column: span 2;
+  }
+  .profile-welcome .musician-portraits button {
+    width: min(15vw, 73px);
+  }
+  .profile-welcome .profile-pick {
+    width: 116px;
+    padding-inline: 1px;
+  }
+  .profile-welcome .profile-pick small {
+    font-size: 12px;
+  }
+  .profile-welcome > footer {
+    flex-direction: row;
+    font-size: 12px;
+    padding: 0 0 0 12px;
+  }
+}
+@media (max-height: 390px) and (orientation: landscape) {
+  .profile-welcome {
+    padding: 3px 0;
+    gap: 4px;
+  }
+  .profile-welcome > header img {
+    width: 130px;
+  }
+  .profile-welcome > section {
+    padding-block: 7px;
+  }
+  .profile-welcome .musician-portraits button {
+    width: min(14vw, 56px);
+  }
+  .profile-welcome .profile-pick .portrait-frame {
+    width: 72px;
+  }
+  .profile-welcome .profile-tip {
+    font-size: 13px;
+  }
+  .profile-welcome .musicians {
+    gap: 4px 12px;
+  }
+  .profile-welcome .musicians input {
+    padding-block: 7px;
   }
 }
 .transfer {

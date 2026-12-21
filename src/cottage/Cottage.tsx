@@ -1,4 +1,4 @@
-import { memo, useMemo, useEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from 'react'
+import { memo, useEffect, useRef, useState, type PointerEvent, type KeyboardEvent } from 'react'
 import {
   ArrowLeft,
   Castle,
@@ -27,11 +27,9 @@ import { IconButton, useGame } from '../ui'
 import { Fullscreen, SettingsButton, SoundButton } from '../Menu'
 import { asset } from '../assets'
 import { read, save } from '../save'
-import { readShelf, savePiece, writeShelf } from '../composer/library'
-import { roomNames, amendRoom, restoreHouse, toggleFavorite, type Room as RoomSettings } from './house'
-import { homeTunes, pieceTune, selectedTune, type Tune } from './music'
+import { roomNames, amendRoom, restoreHouse, type Room as RoomSettings } from './house'
+import LivingRoom from './LivingRoom'
 import { usePerformance } from './usePerformance'
-import { MusicShelf, PerformerPicker, QuickComposer, Transport } from './MusicShelf'
 import RoomArt from './RoomArt'
 import {
   stock,
@@ -80,21 +78,17 @@ export default function Cottage(props: Props) {
 }
 
 function Room({ home, blocked, player, profiles, compose, listen, discovery }: Props) {
-  const { t, s, player: participant, reward } = useGame()
+  const { t, s } = useGame()
   const storage = 'room.' + player.id
   const [house, update] = useState(() => restoreHouse(read(storage, {}), player.stars))
-  const { active, rooms, favorites, draft } = house
-  const { layout, soundtrack, instrument, avatar: assigned } = rooms[active]
+  const { active, rooms } = house
+  const { layout, instrument, avatar: assigned } = rooms[active]
   const avatar = assigned ?? player.avatar
   const [history, setHistory] = useState<Layout[]>([])
   const [section, browse] = useState<Section>('furniture')
   const [selected, select] = useState<Item>()
-  const [books, shelf] = useState(true)
+  const [decorating, setDecorating] = useState(false)
   const [highlight, focusTune] = useState(discovery)
-  const [dialog, show] = useState<'performer' | 'compose'>()
-  const [songs, setSongs] = useState(() => readShelf(player.id).saved)
-  const tunes = useMemo(() => homeTunes(participant, songs, s.lang), [participant.earned, songs, s.lang])
-  const current = selectedTune(tunes, soundtrack, active)
   const performance = usePerformance(blocked)
   const { status, stop: silence } = performance
   const playing = status.state === 'playing'
@@ -108,7 +102,7 @@ function Room({ home, blocked, player, profiles, compose, listen, discovery }: P
     update((prior) => amendRoom(prior, values))
   }
   function setLayout(layout: Layout) {
-    change({ layout })
+    change({ layout, furnished: true })
   }
   function cancel() {
     drag.current = undefined
@@ -120,21 +114,7 @@ function Room({ home, blocked, player, profiles, compose, listen, discovery }: P
     silence()
     select(undefined)
     setHistory([])
-    focusTune(undefined)
     update((prior) => ({ ...prior, active: next }))
-  }
-  function chooseTune(tune: Tune) {
-    focusTune(undefined)
-    change({ soundtrack: tune.id })
-    void performance.play('room', instrument, tune.notes)
-  }
-  function close() {
-    silence()
-    show(undefined)
-  }
-  function pickPerformer() {
-    silence()
-    show('performer')
   }
   useEffect(() => {
     if (blocked) cancel()
@@ -145,16 +125,17 @@ function Room({ home, blocked, player, profiles, compose, listen, discovery }: P
   }, [])
   useEffect(() => {
     function leave(event: globalThis.KeyboardEvent) {
-      if (blocked || dialog || event.key !== 'Escape') return
+      if (blocked || !decorating || event.key !== 'Escape') return
+      silence()
       if (drag.current) cancel()
-      else if (!books) {
+      else {
         select(undefined)
-        shelf(true)
-      } else home()
+        setDecorating(false)
+      }
     }
     window.addEventListener('keydown', leave)
     return () => window.removeEventListener('keydown', leave)
-  }, [home, books, blocked, dialog])
+  }, [decorating, blocked])
   useEffect(() => {
     save(storage, house)
   }, [storage, house])
@@ -176,9 +157,8 @@ function Room({ home, blocked, player, profiles, compose, listen, discovery }: P
     )
   }
   function choose(id: Item) {
-    if (books) silence()
     browse(stock[id].group)
-    shelf(false)
+    setDecorating(true)
     select(id)
   }
 
@@ -227,7 +207,7 @@ function Room({ home, blocked, player, profiles, compose, listen, discovery }: P
       y: e.clientY,
       rect: roomBounds(room.current),
     }
-    if (!books || !isOutfit(id)) choose(id)
+    choose(id)
   }
   function dragged(e: PointerEvent<HTMLButtonElement>, finish = false) {
     const d = drag.current
@@ -241,12 +221,10 @@ function Room({ home, blocked, player, profiles, compose, listen, discovery }: P
       y: d.start.y + (dy / d.rect.height) * 100,
     })
     if (!finish) {
-      if (moved && books) choose(d.id)
       setPreview(moved ? point : undefined)
     } else {
       cancel()
       if (moved) adjust(d.id, point)
-      else if (books && isOutfit(d.id)) pickPerformer()
       else play(d.id)
     }
   }
@@ -270,6 +248,15 @@ function Room({ home, blocked, player, profiles, compose, listen, discovery }: P
       adjust(id, { x: point.x + x, y: point.y + y })
     }
   }
+  if (!decorating)
+    return (
+      <LivingRoom
+        key={active}
+        {...{ house, update, home, blocked, compose, listen, highlight, switchRoom }}
+        decorate={() => setDecorating(true)}
+        clearHighlight={() => focusTune(undefined)}
+      />
+    )
   const names = sections[section]
   const placed = ids.filter((id) => layout[id])
   const controls = !!pos && !!selected
@@ -277,7 +264,13 @@ function Room({ home, blocked, player, profiles, compose, listen, discovery }: P
     <main className="cottage">
       <header className="cottage-top">
         <div>
-          <IconButton title={t('Grįžti', 'Back')} onClick={home}>
+          <IconButton
+            title={t('Grįžti', 'Back')}
+            onClick={() => {
+              silence()
+              setDecorating(false)
+            }}
+          >
             <ArrowLeft />
           </IconButton>
           <button
@@ -352,7 +345,7 @@ function Room({ home, blocked, player, profiles, compose, listen, discovery }: P
                     (hangs ? ' wall' : '') +
                     (performing ? ' playing' : '')
                   }
-                  aria-label={books && isOutfit(id) ? t('Keisti atlikėją', 'Change performer') : label(id)}
+                  aria-label={label(id)}
                   aria-pressed={active}
                   data-item={id}
                   style={{
@@ -370,11 +363,8 @@ function Room({ home, blocked, player, profiles, compose, listen, discovery }: P
                   onKeyDown={(e) => keys(e, id)}
                   onClick={(e) => {
                     if (!e.detail) {
-                      if (books && isOutfit(id)) pickPerformer()
-                      else {
-                        choose(id)
-                        play(id)
-                      }
+                      choose(id)
+                      play(id)
                     }
                   }}
                 >
@@ -391,211 +381,170 @@ function Room({ home, blocked, player, profiles, compose, listen, discovery }: P
               )
             })}
           </div>
-          {books ? (
-            <Transport {...{ current, instrument, avatar, performance, compose }} open={pickPerformer} />
-          ) : (
-            <div className="cottage-tools">
-              <IconButton
-                title={t('Atšaukti keitimą', 'Undo change')}
-                disabled={!history.length}
-                onClick={undo}
-              >
-                <Undo2 />
-              </IconButton>
-              {controls ? (
-                <>
-                  <span className="cottage-title">
-                    <Move />
-                    {label(selected)}
-                  </span>
-                  {stock[selected].sound !== undefined && (
-                    <IconButton
-                      title={t('Pagroti', 'Play')}
-                      disabled={s.mute}
-                      onClick={() => void play(selected)}
-                    >
-                      <Volume2 />
-                    </IconButton>
-                  )}
-                  <IconButton
-                    title={t('Sumažinti daiktą', 'Shrink item')}
-                    disabled={pos.size <= 0.7}
-                    onClick={() => adjust(selected, { size: +(pos.size - 0.1).toFixed(1) })}
-                  >
-                    <Minus />
-                  </IconButton>
-                  <IconButton
-                    title={t('Padidinti daiktą', 'Enlarge item')}
-                    disabled={pos.size >= 1.5}
-                    onClick={() => adjust(selected, { size: +(pos.size + 0.1).toFixed(1) })}
-                  >
-                    <Plus />
-                  </IconButton>
-                  <IconButton
-                    title={t('Apsukti', 'Flip')}
-                    aria-pressed={pos.flipped}
-                    onClick={() => adjust(selected, { flipped: !pos.flipped })}
-                  >
-                    <FlipHorizontal2 />
-                  </IconButton>
-                  {!isOutfit(selected) && (
-                    <IconButton
-                      title={t('Padėti į lentyną', 'Return to shelf')}
-                      onClick={() => remove(selected)}
-                    >
-                      <Archive />
-                    </IconButton>
-                  )}
-                  <IconButton
-                    title={t('Baigti tvarkyti', 'Finish editing')}
-                    onClick={() => select(undefined)}
-                    className="primary"
-                  >
-                    <Check />
-                  </IconButton>
-                </>
-              ) : (
-                <span className="cottage-tip">
+          <div className="cottage-tools">
+            <IconButton
+              title={t('Atšaukti keitimą', 'Undo change')}
+              disabled={!history.length}
+              onClick={undo}
+            >
+              <Undo2 />
+            </IconButton>
+            {controls ? (
+              <>
+                <span className="cottage-title">
                   <Move />
-                  {t(
-                    'Pasirink daiktą ir nutempk jį į norimą vietą.',
-                    'Choose an item and drag it into place.',
-                  )}
+                  {label(selected)}
                 </span>
-              )}
-            </div>
-          )}
+                {stock[selected].sound !== undefined && (
+                  <IconButton
+                    title={t('Pagroti', 'Play')}
+                    disabled={s.mute}
+                    onClick={() => void play(selected)}
+                  >
+                    <Volume2 />
+                  </IconButton>
+                )}
+                <IconButton
+                  title={t('Sumažinti daiktą', 'Shrink item')}
+                  disabled={pos.size <= 0.7}
+                  onClick={() => adjust(selected, { size: +(pos.size - 0.1).toFixed(1) })}
+                >
+                  <Minus />
+                </IconButton>
+                <IconButton
+                  title={t('Padidinti daiktą', 'Enlarge item')}
+                  disabled={pos.size >= 1.5}
+                  onClick={() => adjust(selected, { size: +(pos.size + 0.1).toFixed(1) })}
+                >
+                  <Plus />
+                </IconButton>
+                <IconButton
+                  title={t('Apsukti', 'Flip')}
+                  aria-pressed={pos.flipped}
+                  onClick={() => adjust(selected, { flipped: !pos.flipped })}
+                >
+                  <FlipHorizontal2 />
+                </IconButton>
+                {!isOutfit(selected) && (
+                  <IconButton
+                    title={t('Padėti į lentyną', 'Return to shelf')}
+                    onClick={() => remove(selected)}
+                  >
+                    <Archive />
+                  </IconButton>
+                )}
+                <IconButton
+                  title={t('Baigti tvarkyti', 'Finish editing')}
+                  onClick={() => select(undefined)}
+                  className="primary"
+                >
+                  <Check />
+                </IconButton>
+              </>
+            ) : (
+              <span className="cottage-tip">
+                <Move />
+                {t('Pasirink daiktą ir nutempk jį į norimą vietą.', 'Choose an item and drag it into place.')}
+              </span>
+            )}
+          </div>
         </div>
         <aside className="cottage-wardrobe">
           <nav className="home-modes" aria-label={t('Ką veiksi?', 'What will you do?')}>
             <button
-              aria-pressed={books}
+              aria-pressed={!decorating}
               onClick={() => {
-                shelf(true)
+                silence()
+                setDecorating(false)
                 select(undefined)
               }}
             >
               <LibraryBig />
-              {t('Mano muzika', 'My music')}
+              {t('Į kambarį', 'Back to room')}
             </button>
             <button
-              aria-pressed={!books}
+              aria-pressed={decorating}
               onClick={() => {
                 silence()
-                shelf(false)
+                setDecorating(true)
               }}
             >
               <Armchair />
               {t('Puošti', 'Decorate')}
             </button>
           </nav>
-          {books ? (
-            <MusicShelf
-              {...{ tunes, current, favorites, active, listen, highlight }}
-              favorite={(id) => update((prior) => toggleFavorite(prior, id))}
-              create={() => {
-                silence()
-                show('compose')
-              }}
-              select={chooseTune}
-            />
-          ) : (
-            <>
-              <nav className="cottage-tabs" aria-label={t('Daiktų grupės', 'Item categories')}>
-                {(Object.keys(categories) as Section[]).map((key) => {
-                  const Icon = categories[key]
-                  return (
-                    <button
-                      key={key}
-                      aria-label={sections[key][s.lang]}
-                      title={sections[key][s.lang]}
-                      aria-pressed={key === section}
-                      onClick={() => {
-                        browse(key)
-                        select(undefined)
-                      }}
-                    >
-                      <Icon />
-                    </button>
-                  )
-                })}
-              </nav>
-              <div className="cottage-heading">
-                <h2>{names[s.lang]}</h2>
-                <span>
-                  <Star fill="currentColor" size={16} />
-                  {player.stars}
-                </span>
-              </div>
-              <div key={section} className="cottage-choices">
-                {ids
-                  .filter((id) => stock[id].group === section)
-                  .map((id) => {
-                    const owned = player.stars >= stock[id].stars
-                    const here = !!layout[id]
-                    const cost = stock[id].stars
-                    const name = label(id) + (owned ? '' : t(' · reikia ', ' · requires ') + cost + ' ★')
-                    return (
-                      <button
-                        key={id}
-                        disabled={!owned}
-                        title={name}
-                        aria-label={name}
-                        aria-pressed={selected === id}
-                        data-decor={id}
-                        onClick={() => {
-                          if (blocked) return
-                          commit(addItem(layout, id, player.stars))
-                          choose(id)
-                          void play(id)
-                        }}
-                      >
-                        <Craft id={id} avatar={avatar} />
-                        <span>{label(id)}</span>
-                        {here ? (
-                          <b aria-hidden>
-                            <Check />
-                          </b>
-                        ) : (
-                          !owned && (
-                            <b aria-hidden>
-                              <LockKeyhole />
-                              {cost}★
-                            </b>
-                          )
-                        )}
-                      </button>
-                    )
-                  })}
-              </div>
-              <p>
-                {t(
-                  'Rink žvaigždutes žaisdamas ir kurdamas muziką.',
-                  'Earn stars by playing and making music.',
-                )}
-              </p>
-            </>
-          )}
+          <nav className="cottage-tabs" aria-label={t('Daiktų grupės', 'Item categories')}>
+            {(Object.keys(categories) as Section[]).map((key) => {
+              const Icon = categories[key]
+              return (
+                <button
+                  key={key}
+                  aria-label={sections[key][s.lang]}
+                  title={sections[key][s.lang]}
+                  aria-pressed={key === section}
+                  onClick={() => {
+                    browse(key)
+                    select(undefined)
+                  }}
+                >
+                  <Icon />
+                </button>
+              )
+            })}
+          </nav>
+          <div className="cottage-heading">
+            <h2>{names[s.lang]}</h2>
+            <span>
+              <Star fill="currentColor" size={16} />
+              {player.stars}
+            </span>
+          </div>
+          <div key={section} className="cottage-choices">
+            {ids
+              .filter((id) => stock[id].group === section)
+              .map((id) => {
+                const owned = player.stars >= stock[id].stars
+                const here = !!layout[id]
+                const cost = stock[id].stars
+                const name = label(id) + (owned ? '' : t(' · reikia ', ' · requires ') + cost + ' ★')
+                return (
+                  <button
+                    key={id}
+                    disabled={!owned}
+                    title={name}
+                    aria-label={name}
+                    aria-pressed={selected === id}
+                    data-decor={id}
+                    onClick={() => {
+                      if (blocked) return
+                      commit(addItem(layout, id, player.stars))
+                      choose(id)
+                      void play(id)
+                    }}
+                  >
+                    <Craft id={id} avatar={avatar} />
+                    <span>{label(id)}</span>
+                    {here ? (
+                      <b aria-hidden>
+                        <Check />
+                      </b>
+                    ) : (
+                      !owned && (
+                        <b aria-hidden>
+                          <LockKeyhole />
+                          {cost}★
+                        </b>
+                      )
+                    )}
+                  </button>
+                )
+              })}
+          </div>
+          <p>
+            {t('Rink žvaigždutes žaisdamas ir kurdamas muziką.', 'Earn stars by playing and making music.')}
+          </p>
         </aside>
       </div>
-      {dialog === 'performer' && <PerformerPicker {...{ avatar, instrument, close }} change={change} />}
-      {dialog === 'compose' && (
-        <QuickComposer
-          {...{ instrument, performance, close, draft }}
-          count={songs.length}
-          edit={(values) => update((prior) => ({ ...prior, draft: { ...prior.draft, ...values } }))}
-          save={(piece) => {
-            const next = savePiece(readShelf(player.id), piece)
-            if (!writeShelf(player.id, next)) return false
-            close()
-            setSongs(next.saved)
-            update((prior) => ({ ...prior, draft: { pitches: [], title: '' } }))
-            chooseTune(pieceTune(piece, s.lang))
-            reward('composer', 'piece')
-            return true
-          }}
-        />
-      )}
     </main>
   )
 }

@@ -9,6 +9,10 @@ import {
   completed,
   journeys,
   loadRoster,
+  firstVisit,
+  profileName,
+  playerWeather,
+  readWeather,
   newPlayer,
   personal,
   quests,
@@ -87,4 +91,64 @@ it('opens a fresh, editable four-bar arrangement of the tune from the map', () =
   ).toEqual(melody.map((note) => note.pitch))
   song.tracks[0].notes[0].pitch = 66
   expect(secretPiece('Secret melody').tracks[0].notes[0].pitch).toBe(60)
+})
+
+describe('Household profiles', () => {
+  function storage(values: Record<string, unknown> = {}) {
+    const keys = Object.keys(values).map((key) => 'wonders.v1.' + key)
+    vi.stubGlobal('localStorage', {
+      getItem: (key: string) => JSON.stringify(values[key.slice('wonders.v1.'.length)]),
+      key: (i: number) => keys[i],
+      length: keys.length,
+    })
+  }
+  it('distinguishes an untouched installation from an unnamed musician with prior work', () => {
+    const first = newPlayer('solo', '', 0)
+    const roster = { active: first.id, players: [first] }
+    storage({ settings: {}, musicians: roster, progress: { heard: [], scores: {} } })
+    expect(firstVisit(loadRoster())).toBe(true)
+    for (const section of [
+      'room.solo',
+      'composer.solo',
+      'records.solo',
+      'trail.solo',
+      'academy',
+      'owl.solo',
+    ]) {
+      storage({ musicians: roster, [section]: {} })
+      expect(firstVisit(loadRoster())).toBe(false)
+    }
+    storage({ progress: { heard: [3] } })
+    expect(firstVisit(loadRoster())).toBe(false)
+    storage()
+    expect(firstVisit({ active: 'solo', players: [solo] })).toBe(false)
+    expect(firstVisit({ active: 'solo', players: [award(first, 'family', 'duet')] })).toBe(false)
+    expect(firstVisit({ active: 'solo', players: [first, newPlayer('abc', '', 0)] })).toBe(false)
+  })
+
+  it('disambiguates optional names and checks trimmed, normalized Lithuanian names', () => {
+    const people = [newPlayer('solo', 'Pelytė', 3), newPlayer('two', 'Pelytė 2', 3)]
+    expect(profileName(people, '', 'Pelytė').nickname).toBe('Pelytė 3')
+    expect(profileName(people, '  PELYTE\u0307   ', 'Pelėda').conflict).toBe(true)
+    expect(profileName(people, 'Pelytė', 'Kiškis', 'solo').conflict).toBe(false)
+    expect(profileName(people, '  Do   Re   ', 'Lapinas').nickname).toBe('Do Re')
+  })
+
+  it('preserves the full household if the stored selection is stale', () => {
+    const players = [solo, newPlayer('new', 'Mėta', 4)]
+    storage({ musicians: { active: 'former', players } })
+    expect(loadRoster()).toEqual({ active: 'solo', players })
+  })
+
+  it('keeps the original solo weather and isolates new map settings', () => {
+    const snow = { season: 3, time: 2, rain: true }
+    const spring = { season: 0, time: 1, rain: false }
+    storage({ valley: snow, 'valley.new': spring })
+    expect(playerWeather('solo')).toEqual(snow)
+    expect(playerWeather('new')).toEqual(spring)
+    const defaults = { season: 1, time: 0, rain: false }
+    expect(playerWeather('another')).toEqual(defaults)
+    expect(readWeather({ season: 9, time: 'day', rain: 'snow' })).toEqual(defaults)
+    expect(readWeather(null)).toEqual(defaults)
+  })
 })
