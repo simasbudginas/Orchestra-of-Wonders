@@ -1,6 +1,6 @@
 # Listening collection
 
-The 30 entries combine ten stage works, four additional carol tunes, eleven distinct Academy tunes and five new solo studies. The Academy also teaches `bells`, `joy` and `birthday`. Each shares its stage ID. The two new karaoke originals have separate songbook entries and do not inflate the collection count.
+Version 11 has **75 distinct catalog entries**. The first 30 combine ten stage works, four additional carol tunes, eleven distinct Academy tunes and five solo studies. The [anthology](../src/catalog/anthology.ts) adds 45 short teaching excerpts, including ten more Lithuanian folk tunes. The Academy also teaches `bells`, `joy` and `birthday`. Each shares its stage ID. The two new karaoke originals have separate songbook entries and do not inflate the collection count.
 
 ## Selection and evidence
 
@@ -11,7 +11,9 @@ The 30 entries combine ten stage works, four additional carol tunes, eleven dist
 
 ## Sequence
 
-Each positive entry in the profile's saved `earned` map counts once. Improving an existing score keeps the same count. The collection, recognition games and home music shelf read the current pack. Stage scores and Academy pieces retain their existing access.
+Each positive entry in the profile's saved `earned` map counts once. Improving an existing score keeps the same count. The collection, [Owl’s quiz](QUIZ-11.md), recognition games, room ensemble and [Little Concert](ACADEMY-11.md) draw from the same unlocked works. The original stage and classroom pieces retain their existing access.
+
+Players begin with **15 works**. Five anthology selections join the ten originals below. They are Garnys, Menuet in G, The Entertainer, Старинная французская песенка and Symphonie Nr. 5. Each threshold in the table after the first adds five works. At eight distinct achievements the shelf has 35 works. From the ninth through the sixteenth, each new achievement adds five more, up to 75.
 
 | Distinct achievements | First encounters | Listening focus |
 | ---: | --- | --- |
@@ -38,8 +40,31 @@ Each positive entry in the profile's saved `earned` map counts once. Improving a
 | Satie Gymnopédie nº 1 | Evin Robertson | CC0 1.0 | Start at melody entrance and shorten the final tie |
 | Chopin op. 28 no. 4 | Magnus Lewis-Smith | CC0 1.0 | Opening top voice without left-hand harmony |
 
-## Adding a work
+## Anthology sources
 
-Reuse the stable ID of a stage, carol or Academy score. For new stand-alone notation add a keyed study in `miniatures.ts` with its reference, pulse, MIDI pitches and beat lengths. Use pitch zero for rests. Add one entry to [lessons.ts](../src/catalog/lessons.ts) with that ID, pack, artwork key, skill and LT/EN introduction, cue and context. For a stage recording include a start time in seconds leaving at least seven seconds. Keep the canonical title in the score. [works.ts](../src/catalog/works.ts) resolves the notation and recording for all three consumers without additional screen edits.
+The 45 new entries use project transcriptions of short melodic lines. The game supplies its own tempo, simplifications, listening cues, instrument samples and accompaniment. The `source` field of each [study](../src/catalog/anthology.ts) links to a fixed revision of the notation. The ten Lithuanian songs draw on traditional melodies in the Vaidilutė collection. Their MusicXML files, lyrics, page layouts, arrangements and recordings are excluded from the build.
 
-Update the rights inventory and credits, check the cue against the playable phrase and run `npm test`. When expanding beyond 30, update the expected group sizes and add a milestone for each new group.
+The other 35 references use Mutopia CC0 editions. Most have credits in the linked score itself. Four point to a part whose license and maintainer appear in the associated header or enclosing score.
+
+| Catalog ID | Edition and credits |
+| --- | --- |
+| `suite` | [Andreas Scherer](https://github.com/MutopiaProject/MutopiaProject/blob/f0ea248460277d69abe497f962c492d35886b1d4/ftp/BachJS/BWV1007/bwv1007/bwv1007-lys/header.ily) |
+| `fifth` | [Stelios Samelis, adapted by Johannes Heinecke](https://github.com/MutopiaProject/MutopiaProject/blob/f0ea248460277d69abe497f962c492d35886b1d4/ftp/BeethovenLv/O67/Symphony5_1/Symphony5_1-lys/Symphony5_1.ly) |
+| `turkish` | [Rune Zedeler and Chris Sawer](https://github.com/MutopiaProject/MutopiaProject/blob/f0ea248460277d69abe497f962c492d35886b1d4/ftp/MozartWA/KV331/KV331_3_RondoAllaTurca/KV331_3_RondoAllaTurca-lys/KV331_3_RondoAllaTurca.ly) |
+| `trout` | [Maurizio Tomasi](https://github.com/MutopiaProject/MutopiaProject/blob/f0ea248460277d69abe497f962c492d35886b1d4/ftp/SchubertF/D550/forelle/forelle-lys/forelle.ly) |
+
+## Adding a short score
+
+1. Append one object to [anthology.ts](../src/catalog/anthology.ts). Copy the shape of `heron` and give the work a unique, permanent lowercase ID. Keep old entries in place because their order determines their pack. [works.ts](../src/catalog/works.ts) creates new groups and thresholds automatically, including a partial final group.
+2. Enter the canonical title, composer or `Traditional`, work reference, pinned score source, meter, tempo and an existing artwork key. Choose an educational skill and write an introduction, a listening cue and context in Lithuanian and English. Base the cue on the exact excerpt the player hears.
+3. Enter a monophonic melody in the `tune` field. The [parser](../src/catalog/phrase.ts) reads an ABC subset. `C` is middle C, `c` one octave up, `C,` one down. Prefix every sharp with `^` and every flat with `_`. Accidentals apply to one note. Each unit lasts half a beat. `D2` lasts one beat, `E/` a quarter beat, and `z2` rests for one beat. Insert `|` at bar lines for Little Concert.
+4. Check the composition, the specific edition and any assets separately. Add the ID to [licenses.json](../licenses.json) and retain required credits. Current tests expect a pinned Mutopia or Vaidilutė source, 8 or more sounding notes, MIDI pitches 48–96, 2–4 beats per bar, 45–180 BPM and at most 32 beats through the final note. Review the source checks before adopting another archive.
+5. Run `npm test` and `npm run build`. Listen in the collection and at home, try the recognition game and check the new quiz questions. The shared templates reuse their narration.
+
+For example, the following original practice line fits two four-beat bars and contains eight notes.
+
+```ts
+tune: 'C2 E2 G2 E2 | F2 D2 B,2 C2'
+```
+
+For a work already scored for the orchestra, a carol or an Academy song, reuse its ID in [lessons.ts](../src/catalog/lessons.ts). A stage recording needs a start time leaving at least seven seconds. Full concert parts, rhythm charts, dance routines, recordings, karaoke lyrics and timed mixes need their own preparation and rights checks. A short melody alone supports the listening and learning activities described above.

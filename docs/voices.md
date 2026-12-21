@@ -1,6 +1,6 @@
 # Stories and spoken guidance
 
-Each language has ten stories, fourteen guidance prompts and twenty-four adventure tracks. Together they make 96 MP3 files in public/stories. The spoken guides include profile setup, twelve journey activities and the encore. No microphone is needed.
+Each language has ten stories, fourteen guidance prompts, twenty-four adventure tracks and seventy-four quiz prompts. Together they make **244 MP3 files** in public/stories. The [Owl quiz](QUIZ-11.md) uses short copies of the ten story endings for picture questions. These clips work even when a host does not support seeking. The spoken guides include profile setup, twelve journey activities and the encore. No microphone is needed.
 
 An illustrated story combines three spoken scenes, a short musical example and a question in one 48 kHz stereo track. Stage arrangements supply examples by Vivaldi, Mozart, Beethoven, Rossini, Grieg, Tchaikovsky, Pierpont, Offenbach and the Hill sisters, plus a traditional English carol. The Grieg excerpt accelerates and grows louder for contrast. Short guidance tracks are 24 kHz mono at 80 kb/s.
 
@@ -16,6 +16,8 @@ Both voices are synthetic. Lithuanian uses Reginutė 1.0.0 with the LIEPA corpus
 CHROMIUM_PATH=/usr/bin/chromium node scripts/render-tales.mjs /tmp/istraukos
 /tmp/orkestras-tts/bin/python src/content/render_stories.py /tmp/balsai --excerpts /tmp/istraukos
 /tmp/orkestras-tts/bin/python src/content/render_mysteries.py /tmp/balsai
+/tmp/orkestras-tts/bin/python src/content/render_quiz.py /tmp/balsai
+node scripts/quiz-clips.mjs
 ```
 
-Use `--ids spring garden` with render_stories.py to regenerate only the Spring story and the garden prompt. Use `--episodes 0 1` with render_mysteries.py for the first two adventures. The generator inserts pauses between sentences, filters noise and adjusts loudness. Each [marker array](../src/places/narration.ts) lists the three scene starts, musical example, question and end time in seconds.
+Use `--ids spring garden` with render_stories.py to regenerate only the Spring story and the garden prompt. Use `--episodes 0 1` with render_mysteries.py for the first two adventures. Use `--ids count tempo fact-elise` with render_quiz.py to replace just those questions in both languages. The generator inserts pauses between sentences, filters noise and adjusts loudness. Each [marker array](../src/places/narration.ts) lists the three scene starts, musical example, question and end time in seconds.
