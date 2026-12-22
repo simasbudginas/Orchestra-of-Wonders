@@ -1,3 +1,4 @@
+import { storyCount } from '../places/storyCount'
 import { trailWorlds } from '../trail/melody'
 import type { Place, Player } from './players'
 import type { GameId } from '../family/games'
@@ -133,7 +134,7 @@ export function encoreChoices(player: Player, date = new Date()) {
   const stories = count('library:story-')
   const walks = trailWorlds.filter((w) => player.earned['trail:' + w.id]).length
   const riddles = count('library:mystery-')
-  if (stories < 10 || riddles < 18) unfinished.push(route[4])
+  if (stories < storyCount || riddles < 18) unfinished.push(route[4])
   if (walks < trailWorlds.length) unfinished.push(route[8])
   if ((stories + walks + riddles) % 2) unfinished.reverse()
   const ideas = [

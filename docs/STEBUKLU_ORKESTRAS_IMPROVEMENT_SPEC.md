@@ -439,3 +439,10 @@ Never claim that research, rights clearance, testing or audio/visual review was 
 ---
 
 **Final product goal:** A child can enter a beautiful musical world, get a friendly recommendation from a mentor, play at their own pace, discover authentic music and instruments, create and collect melodies, personalize a musical home, sing and dance with family, and return to increasingly interesting challenges — without navigation friction, harsh difficulty jumps or misleading sound quality.
+
+## Version 13 · Stories for every piece
+
+1. Preserve the ten classic stories, the book and every earned completion. Give every catalogue entry a distinct illustrated fairy tale and a separate factual listening investigation. Each needs its own bilingual narration, musical example, question and replay controls.
+2. Make the whole shelf accessible at first launch. Group by score, link from the listening room, support accent-insensitive search, show uncompleted stories and let children draw a surprise from the results.
+3. Offer the factual questions as a focused quiz and include them in normal play as each piece unlocks. Keep answer history across sessions and language changes. Alternate with instrument riddles without resetting the round.
+4. Check all scores and clips, the old ten-story milestone, phone layouts and both portable packages. See [the release guide](RELEASE-13.md) and [content workflow](voices.md#catalogue-episodes).

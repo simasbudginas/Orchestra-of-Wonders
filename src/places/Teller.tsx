@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import {
   ArrowRight,
+  LibraryBig,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -15,40 +16,42 @@ import {
 import { IconButton, useGame } from '../ui'
 import { asset } from '../assets'
 import { useTrack } from '../useTrack'
-import { songs, type Song } from '../music/scores'
-import { stories } from './book'
-import tales from './tales.json'
-import { timings } from './narration'
-import { cards, sectionAt, type Chapter } from './taleCards'
+import { songs } from '../music/scores'
+import { shelf, nextStory, deal, type Story } from './storyShelf'
+import { sectionAt, type Chapter } from './taleCards'
 import Theatre from './Theatre'
 
 type Props = {
-  song: Song
+  chapter: Story
+  browse: () => void
   blocked: boolean
-  show: (n: number) => void
+  choose: (entry: Story) => void
   completed: string[]
-  page: number
   onComplete: () => void
   onFinish: () => void
   continuePath?: () => void
 }
 export default function Teller({
-  song,
+  chapter,
+  browse,
   blocked,
-  show,
+  choose,
   completed,
-  page,
   onComplete,
   onFinish,
   continuePath,
 }: Props) {
   const { s, t, set, conduct } = useGame()
-  const id = song.id as Chapter
-  const lines = tales[id]
-  const cues = timings[id][s.lang]
-  const { choices, correct, work, caption } = cards[id]
+  const { id, lines, work, markers, kind, title, scenes, credit, captions, folder } = chapter
+  const page = shelf.indexOf(chapter)
+  const cues = markers[s.lang]
+  const [{ choices, correct }] = useState(() => deal(chapter))
+  const song = songs.find((entry) => entry.id === work.id)
+  const pair = shelf.find(
+    (story) => story.work.id === work.id && story.kind === (kind === 'dream' ? 'find' : 'dream'),
+  )!
   const media = useRef<HTMLAudioElement>(null)
-  const source = useTrack('/stories/' + id + '-' + (s.lang ? 'en' : 'lt') + '.mp3')
+  const source = useTrack('/' + folder + '/' + id + '-' + (s.lang ? 'en' : 'lt') + '.mp3')
   const [playing, play] = useState(false)
   const [started, begin] = useState(false)
   const [failed, fail] = useState(false)
@@ -58,13 +61,13 @@ export default function Teller({
   const asking = index === 4
   const solved = guess === correct
   const music = index === 3
-  const remaining = stories.findIndex((story) => story.id !== id && !completed.includes(story.id))
+  const remaining = nextStory(completed, chapter)
   const muted = s.mute || (!s.voice && !s.volume)
-  const label = music ? caption[s.lang] : lines[asking ? 3 : index][s.lang]
-  const last = remaining < 0
-  const shelf = useRef<HTMLDivElement>(null)
+  const label = music ? captions[s.lang] : lines[asking ? 3 : index][s.lang]
+  const last = !remaining
+  const shelfRef = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
-    const el = shelf.current!
+    const el = shelfRef.current!
     const current = el.querySelector<HTMLButtonElement>('[aria-pressed=true]')!
     el.scrollLeft = current.offsetLeft - (el.clientWidth - current.clientWidth) / 2
   }, [page])
@@ -137,7 +140,7 @@ export default function Teller({
           ? t('Tęsti', 'Resume')
           : t('Klausytis istorijos', 'Play story')
   return (
-    <section className="tales" aria-label={song.title[s.lang]}>
+    <section className="tales" aria-label={title[s.lang]}>
       <audio
         ref={media}
         src={source}
@@ -151,19 +154,32 @@ export default function Teller({
           select(4)
         }}
       />
+      <div className="story-bar">
+        <button onClick={browse} aria-haspopup="dialog">
+          <LibraryBig size={18} />
+          {t('Visos istorijos', 'All stories')} · {shelf.length}
+        </button>
+        <button onClick={() => choose(pair)}>
+          {kind === 'dream' ? t('Atrask muziką', 'Discover the music') : t('Pasaka', 'Fairy tale')}{' '}
+          <ArrowRight size={17} />
+        </button>
+      </div>
       <div className="tale-stage">
         <div
           className="tale-picture"
           style={{
-            backgroundImage: 'url(' + asset('/worlds/' + id + '.webp') + ')',
+            backgroundImage: 'url(' + asset('/worlds/' + work.art + '.webp') + ')',
           }}
         >
-          <Theatre {...{ id, playing, music, index }} reduced={s.reduced} />
+          <Theatre
+            id={kind === 'classic' ? (id as Chapter) : undefined}
+            {...{ playing, music, index, scenes }}
+            score={kind === 'find' ? { work, audio: media, start: cues[3] } : undefined}
+            reduced={s.reduced}
+          />
           <div className="tale-title">
-            <h2>{song.title[s.lang]}</h2>
-            <p>
-              {song.composer} · {typeof work === 'number' ? work : work[s.lang]}
-            </p>
+            <h2>{title[s.lang]}</h2>
+            <p>{credit[s.lang]}</p>
           </div>
         </div>
         <div className="tale-paper">
@@ -216,7 +232,7 @@ export default function Teller({
             {solved ? (
               <button
                 className="btn primary"
-                onClick={continuePath ?? (() => (last ? onFinish() : show(remaining)))}
+                onClick={continuePath ?? (() => (remaining ? choose(remaining) : onFinish()))}
               >
                 {last && !continuePath ? <Search /> : <ArrowRight />}
                 {continuePath
@@ -254,29 +270,30 @@ export default function Teller({
       <nav className="tale-shelf" aria-label={t('Istorijos', 'Stories')}>
         <IconButton
           title={t('Ankstesnė istorija', 'Previous story')}
-          onClick={() => show((page + stories.length - 1) % stories.length)}
+          onClick={() => choose(shelf[(page + shelf.length - 1) % shelf.length])}
         >
           <ChevronLeft />
         </IconButton>
-        <div className="tale-row" ref={shelf}>
-          {stories.map((story, i) => (
+        <div className="tale-row" ref={shelfRef}>
+          {shelf.map((story, i) => (
             <button
               key={story.id}
               aria-pressed={i === page}
               className="tale-cover"
-              title={story.body[s.lang]}
+              tabIndex={i === page ? 0 : -1}
+              title={story.title[s.lang]}
               aria-label={
                 t('Istorija', 'Story') +
                 ' ' +
                 (i + 1) +
                 ' · ' +
-                songs.find((piece) => piece.id === story.id)?.title[s.lang] +
+                story.title[s.lang] +
                 (completed.includes(story.id) ? t(' · Baigta', ' · Complete') : t(' · Nauja', ' · New'))
               }
               style={{
-                backgroundImage: 'url(' + asset('/worlds/' + story.id + '.webp') + ')',
+                backgroundImage: 'url(' + asset('/worlds/' + story.work.art + '.webp') + ')',
               }}
-              onClick={() => show(i)}
+              onClick={() => choose(story)}
             >
               {completed.includes(story.id) ? <Star fill="currentColor" /> : <b>{i + 1}</b>}
             </button>
@@ -284,19 +301,21 @@ export default function Teller({
         </div>
         <IconButton
           title={t('Kita istorija', 'Next story')}
-          onClick={() => show((page + 1) % stories.length)}
+          onClick={() => choose(shelf[(page + 1) % shelf.length])}
         >
           <ChevronRight />
         </IconButton>
       </nav>
       <div className="tale-footer">
         <span>
-          <Star fill="currentColor" size={17} /> {completed.length} / {stories.length}
+          <Star fill="currentColor" size={17} /> {completed.length} / {shelf.length}
         </span>
-        <button className="btn tale-conduct" onClick={() => conduct(song.id)}>
-          <Music2 />
-          {t('Diriguok šį kūrinį', 'Conduct this piece')}
-        </button>
+        {song && (
+          <button className="btn tale-conduct" onClick={() => conduct(song.id)}>
+            <Music2 />
+            {t('Diriguok šį kūrinį', 'Conduct this piece')}
+          </button>
+        )}
       </div>
     </section>
   )

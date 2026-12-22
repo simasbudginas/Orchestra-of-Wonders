@@ -125,17 +125,27 @@ function registerAssets(bundle, alphabet) {
   }
 }
 // GitHub limits individual files to 100 MiB. The optional archive keeps
-// the same audio bytes in a sibling classic script so it also works locally.
+// the same audio bytes in sibling classic scripts so it also works locally.
 const outputDirectory = archive ? 'release/archive' : 'release'
 await mkdir(outputDirectory, { recursive: true })
 const sidecar = archive && !academyOnly && !karaokeOnly && !composerOnly
 if (sidecar) {
   const music = {}
+  const chapters = {}
   for (const [path, entry] of Object.entries(encoded)) {
+    if (path.startsWith('/chapters/')) {
+      chapters[path] = entry
+      delete encoded[path]
+      continue
+    }
     if (!path.startsWith('/recordings/') && !path.startsWith('/music/')) continue
     music[path] = entry
     delete encoded[path]
   }
+  await writeFile(
+    outputDirectory + '/Stories.js',
+    `(${registerAssets})(${JSON.stringify(chapters)}, ${JSON.stringify(alphabet)});`,
+  )
   await writeFile(
     outputDirectory + '/Music.js',
     `(${registerAssets})(${JSON.stringify(music)}, ${JSON.stringify(alphabet)});`,
@@ -144,7 +154,7 @@ if (sidecar) {
 const payload = JSON.stringify(encoded).replaceAll('<', '\\u003c')
 const preload = `(${registerAssets})(${payload}, ${JSON.stringify(alphabet)});`
 const html = `<!doctype html><html lang="lt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Stebuklų orkestras</title><style>${styles}</style></head>
-<body style="margin:0;background:#0e1232"><div id="root"></div>${sidecar ? '<script src="./Music.js"></script>' : ''}<script type="module">${preload}\n${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>`
+<body style="margin:0;background:#0e1232"><div id="root"></div>${sidecar ? '<script src="./Music.js"></script><script src="./Stories.js"></script>' : ''}<script type="module">${preload}\n${js.replace(/<\/script/gi, '<\\/script')}</script></body></html>`
 const target = outputDirectory + '/' + filename + '.html'
 await writeFile(target, html)
 console.log(target, Buffer.byteLength(html), 'bytes')

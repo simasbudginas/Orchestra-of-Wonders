@@ -1,3 +1,6 @@
+import { useEffect, useMemo, useState, type RefObject } from 'react'
+import type { Work } from '../catalog/works'
+import { example } from './example'
 import type { Chapter } from './taleCards'
 
 function Owl() {
@@ -321,9 +324,13 @@ export default function Theatre({
   playing,
   music,
   reduced,
+  scenes,
+  score,
   index,
 }: {
-  id: Chapter
+  id?: Chapter
+  scenes?: string[]
+  score?: { work: Work; audio: RefObject<HTMLAudioElement | null>; start: number }
   playing: boolean
   music: boolean
   reduced: boolean
@@ -359,9 +366,21 @@ export default function Theatre({
       </defs>
       <Owl />
       <g key={index} className="owl-reveal">
-        <MusicScene id={id} />
+        {scenes ? (
+          <g transform="translate(446 126)">
+            <circle r="88" fill="#381e56ba" stroke="url(#owl-ivory)" strokeWidth="4" />
+            <circle r="80" fill="none" stroke="#ffe8aa" strokeDasharray="3 8" strokeWidth="3" />
+            <text className="owl-jingle" fontSize="95" textAnchor="middle" y="30">
+              {index === 4 ? '❔' : scenes[Math.min(index, 2)]}
+            </text>
+          </g>
+        ) : score ? (
+          <Melody {...score} {...{ music, playing, reduced }} />
+        ) : (
+          id && <MusicScene id={id} />
+        )}
       </g>
-      {Array.from({ length: music ? 10 : 4 }, (_, i) => (
+      {Array.from({ length: score ? 0 : music ? 10 : 4 }, (_, i) => (
         <g
           key={i}
           transform={'translate(' + (321 + ((i * 113) % 252)) + ' ' + (117 + ((i * 83) % 114)) + ')'}
@@ -379,5 +398,63 @@ export default function Theatre({
         </g>
       ))}
     </svg>
+  )
+}
+
+// Follow the same sample clock as the voice player, even after a pause or seek.
+function Melody({
+  work,
+  audio,
+  start,
+  music,
+  playing,
+  reduced,
+}: {
+  work: Work
+  audio: RefObject<HTMLAudioElement | null>
+  start: number
+  music: boolean
+  playing: boolean
+  reduced: boolean
+}) {
+  const notes = useMemo(() => example(work, false), [work])
+  const [position, highlight] = useState({ active: -1, offset: 0 })
+  useEffect(() => {
+    if (!music || !playing || reduced) return
+    let frame = 0
+    function tick() {
+      const time = audio.current!.currentTime - start
+      let current = -1
+      while (current + 1 < notes.length && notes[current + 1].time <= time) current++
+      const resting = current >= 0 && notes[current].time + notes[current].duration <= time
+      const offset = Math.floor(Math.max(current, 0) / 8) * 8
+      const active = resting ? -1 : current
+      highlight((old) => (old.active === active && old.offset === offset ? old : { active, offset }))
+      frame = requestAnimationFrame(tick)
+    }
+    tick()
+    return () => cancelAnimationFrame(frame)
+  }, [music, playing, audio, notes, start, reduced])
+  const { active, offset } = position
+  const pitches = notes.map((n) => n.pitch)
+  const low = Math.min(...pitches)
+  const span = Math.max(5, Math.max(...pitches) - low)
+  return (
+    <g transform="translate(311 50)">
+      <rect width="281" height="151" rx="34" fill="#230d47c9" stroke="url(#owl-copper)" strokeWidth="4" />
+      {notes.slice(offset, offset + 8).map(({ pitch }, i) => {
+        const lit = offset + i === active
+        return (
+          <g
+            key={i}
+            transform={'translate(' + (24 + i * 33) + ' ' + (121 - (67 * (pitch - low)) / span) + ')'}
+          >
+            {lit && <circle r="16" fill="#fc8d36" stroke="#fff1aa" strokeWidth="3" />}
+            <ellipse rx="12" ry="9" transform="rotate(-20)" fill={lit ? '#401344' : 'url(#owl-ivory)'} />
+            <path d="M10 0 V-33" stroke={lit ? '#fff' : '#ffdf88'} strokeWidth="5" strokeLinecap="round" />
+          </g>
+        )
+      })}
+    </g>
   )
 }

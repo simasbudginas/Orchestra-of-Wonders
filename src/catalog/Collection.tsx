@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ChevronLeft, ChevronRight, Ear, LibraryBig, Play, Square, Star } from 'lucide-react'
+import { BookOpen, ChevronLeft, ChevronRight, Ear, LibraryBig, Play, Square, Star } from 'lucide-react'
 import { useGame, IconButton } from '../ui'
 import { asset } from '../assets'
 import { instruments } from '../instruments'
@@ -12,7 +12,13 @@ const tones = [25, 5, 26]
 const task = (work: Work) => 'listen-' + work.id
 const scale = [0.72, 1, 1.18]
 
-export default function Collection({ blocked }: { blocked: boolean }) {
+export default function Collection({
+  blocked,
+  browse,
+}: {
+  blocked: boolean
+  browse?: (query: string) => void
+}) {
   const { player, s, t, reward } = useGame()
   const available = availableWorks(player)
   const { remaining } = collectionProgress(player)
@@ -178,6 +184,18 @@ export default function Collection({ blocked }: { blocked: boolean }) {
           <small role="alert">
             {t('Garso įkelti nepavyko. Bandyk vėl.', 'The sound could not load. Try again.')}
           </small>
+        )}
+        {browse && (
+          <button
+            className="btn"
+            onClick={() => {
+              stop()
+              browse(work.title)
+            }}
+          >
+            <BookOpen />
+            {t('Kūrinio istorijos', 'Stories for this piece')}
+          </button>
         )}
         <details key={work.id}>
           <summary>{t('Sužinok daugiau', 'Discover more')}</summary>

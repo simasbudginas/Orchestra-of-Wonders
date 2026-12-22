@@ -1,3 +1,4 @@
+import { storyCount } from '../places/storyCount'
 import { useState, useEffect, type CSSProperties } from 'react'
 import {
   ArrowLeft,
@@ -129,7 +130,7 @@ export default function Start({ player, anonymous, launch, map, blocked, categor
   const heard = Object.keys(player.earned).filter(
     (k) => k.startsWith('library:story-') && player.earned[k] > 0,
   ).length
-  const mysteries = heard >= 10 && current.voice === 'story' && next === -1
+  const mysteries = heard >= storyCount && current.voice === 'story' && next === -1
   const group = groups[category]
   const lang = s.lang
   const trail = t('Mano kelias', 'My journey')
@@ -294,7 +295,7 @@ export default function Start({ player, anonymous, launch, map, blocked, categor
                 <div style={artStyle(image)} />
                 {i === 2 && (
                   <span className="owl-count" aria-hidden>
-                    {heard < 10 ? heard + ' / 10' : '✓ 10'}
+                    {heard < storyCount ? heard + ' / ' + storyCount : '✓ ' + storyCount}
                   </span>
                 )}
                 <strong>

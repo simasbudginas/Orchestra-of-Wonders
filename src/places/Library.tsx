@@ -17,23 +17,34 @@ import type { ActivityProps } from './Places'
 import { stories } from './book'
 import Mystery from './Mystery'
 import OwlQuiz from './OwlQuiz'
+import StoryIndex from './StoryIndex'
+import { nextStory, shelf, type Story } from './storyShelf'
 import Teller from './Teller'
 import './tales.css'
 import Collection from '../catalog/Collection'
 
 export default function Library({ blocked, onComplete, continuePath, libraryTab }: ActivityProps) {
   const { s, t, musician, player } = useGame()
-  const completed = stories
+  const completed = shelf
     .filter((story) => player.earned['library:story-' + story.id])
     .map((story) => story.id)
+  const [chapter, read] = useState(() => nextStory(completed) ?? shelf[0])
+  const [index, browse] = useState<string>()
   const [page, show] = useState(() =>
     Math.max(
       0,
-      stories.findIndex((story) => !completed.includes(story.id)),
+      stories.findIndex((s) => s.id === chapter.work.id),
     ),
   )
+  function choose(entry: Story) {
+    browse(undefined)
+    read(entry)
+    const page = stories.findIndex((story) => story.id === entry.work.id)
+    if (page >= 0) show(page)
+    go('stories')
+  }
   const [tab, go] = useState<'stories' | 'quiz' | 'book' | 'mystery' | 'collection'>(
-    () => libraryTab ?? (completed.length === stories.length ? 'mystery' : 'stories'),
+    () => libraryTab ?? (completed.length === shelf.length ? 'mystery' : 'stories'),
   )
   const [opened, open] = useState(libraryTab === 'quiz')
   const story = stories[page]
@@ -61,6 +72,9 @@ export default function Library({ blocked, onComplete, continuePath, libraryTab 
           </button>
         ))}
       </nav>
+      {index !== undefined && (
+        <StoryIndex initial={index} completed={completed} choose={choose} close={() => browse(undefined)} />
+      )}
       {opened && (
         <OwlQuiz
           key={musician}
@@ -70,16 +84,16 @@ export default function Library({ blocked, onComplete, continuePath, libraryTab 
         />
       )}
       {tab === 'quiz' ? null : tab === 'collection' ? (
-        <Collection blocked={blocked} />
+        <Collection blocked={blocked || index !== undefined} browse={browse} />
       ) : tab === 'mystery' ? (
         <Mystery blocked={blocked} onComplete={onComplete} />
       ) : tab === 'stories' ? (
         <Teller
-          key={song.id + s.lang}
-          {...{ song, blocked, completed, show, page, continuePath }}
-          onComplete={() => {
-            onComplete('story-' + song.id)
-          }}
+          key={chapter.id + s.lang}
+          {...{ chapter, completed, choose, continuePath }}
+          blocked={blocked || index !== undefined}
+          browse={() => browse('')}
+          onComplete={() => onComplete('story-' + chapter.id)}
           onFinish={() => go('mystery')}
         />
       ) : (

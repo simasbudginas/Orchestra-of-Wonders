@@ -28,7 +28,7 @@ export default function Places({ libraryTab, place, home, blocked, onComplete, c
   const timer = useRef<number>(undefined)
   useEffect(() => {
     function escape(event: KeyboardEvent) {
-      if (event.key === 'Escape' && !blocked) home()
+      if (event.key === 'Escape' && !blocked && !document.querySelector('dialog[open]')) home()
     }
     window.addEventListener('keydown', escape)
     return () => window.removeEventListener('keydown', escape)

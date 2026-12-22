@@ -183,7 +183,7 @@ describe('Owl listening and history cards', () => {
     for (const topic of all.flat()) {
       for (const lang of [0, 1] as const) {
         const path = voiceTrack(topic, lang)
-        if (!path.startsWith('/stories/quiz-') || clips.has(path)) continue
+        if (!/^\/(stories|chapters)\/quiz-/.test(path) || clips.has(path)) continue
         clips.add(path)
         const track = readFileSync('public' + path)
         const header = track.indexOf(topic.kind === 'picture' ? 'Xing' : 'Info')
@@ -198,7 +198,8 @@ describe('Owl listening and history cards', () => {
           storyFacts.length +
           Object.keys(prompts).length +
           Object.keys(cards).length +
-          orchestra.length),
+          orchestra.length +
+          works.length),
     )
   })
 })

@@ -14,17 +14,19 @@ import {
 } from 'lucide-react'
 import { asset } from '../assets'
 import { useGame } from '../ui'
-import { availableWorks } from '../catalog/works'
+import { availableWorks, works } from '../catalog/works'
 import { AcademySound } from '../academy/sound'
 import useSequence from '../family/useSequence'
 import { read, save } from '../save'
 import { formatDate, readBest, recordBest } from '../village/records'
 import { roundSize } from './book'
+import { puzzles } from './episodes'
 import { orchestra, orchestraKey } from './owlOrchestra'
 import { ask, drawTopic, topics, voiceTrack, type OwlQuestion } from './quizQuestions'
 import { remember, sanitizeOwl, type OwlProgress, type OwlLevel } from './owlProgress'
 import type { ActivityProps } from './Places'
 
+const discoveryKeys = Object.keys(puzzles).map((id) => 'find:' + id)
 const levels = [
   ['Lengva', 'Easy'],
   ['Vidutinė', 'Medium'],
@@ -50,7 +52,7 @@ export default function OwlQuiz({
   const [heard, listen] = useState(false)
   const [help, hint] = useState(false)
   function deal(value: OwlProgress) {
-    const unlocked = availableWorks(player)
+    const unlocked = value.discoveries ? works : availableWorks(player)
     return ask(drawTopic(value, topics(value.level, unlocked)), value.level, unlocked)
   }
   const [question, replace] = useState(() => deal(progress))
@@ -102,6 +104,7 @@ export default function OwlQuiz({
   }
   if (!visible) return null
   const orchestraCount = orchestra.filter((riddle) => progress.seen.includes(orchestraKey(riddle))).length
+  const discoveryCount = discoveryKeys.filter((key) => progress.seen.includes(key)).length
   const filter = t('Orkestras', 'Orchestra')
   const modes = (
     <div className="owl-settings">
@@ -117,24 +120,44 @@ export default function OwlQuiz({
           </button>
         ))}
       </div>
-      <button
-        className="owl-orchestra"
-        aria-label={filter}
-        aria-pressed={!!progress.orchestra}
-        title={
-          progress.orchestra
-            ? t('Grįžti į bendrą viktoriną', 'Return to the mixed quiz')
-            : t('Tik klausimai apie instrumentus', 'Only instrument questions')
-        }
-        disabled={answered && !finished}
-        onClick={() => changeDeck({ ...progress, orchestra: !progress.orchestra })}
-      >
-        {filter}
-        <small>
-          {progress.orchestra && <Check size={14} />}
-          {orchestraCount}/{orchestra.length}
-        </small>
-      </button>
+      <div className="owl-filters">
+        <button
+          className="owl-orchestra"
+          aria-label={filter}
+          aria-pressed={!!progress.orchestra}
+          title={
+            progress.orchestra
+              ? t('Grįžti į bendrą viktoriną', 'Return to the mixed quiz')
+              : t('Tik klausimai apie instrumentus', 'Only instrument questions')
+          }
+          disabled={answered && !finished}
+          onClick={() => changeDeck({ ...progress, orchestra: !progress.orchestra, discoveries: false })}
+        >
+          {filter}
+          <small>
+            {progress.orchestra && <Check size={14} />}
+            {orchestraCount}/{orchestra.length}
+          </small>
+        </button>
+        <button
+          className="owl-discoveries"
+          aria-label={t('Atradimai', 'Discoveries')}
+          aria-pressed={!!progress.discoveries}
+          disabled={answered && !finished}
+          title={
+            progress.discoveries
+              ? t('Grįžti į bendrą viktoriną', 'Return to the mixed quiz')
+              : t('Tik klausimai iš istorijų apie kūrinius', 'Only questions from the discovery stories')
+          }
+          onClick={() => changeDeck({ ...progress, discoveries: !progress.discoveries, orchestra: false })}
+        >
+          {t('Atradimai', 'Discoveries')}
+          <small>
+            {progress.discoveries && <Check size={14} />}
+            {discoveryCount}/{discoveryKeys.length}
+          </small>
+        </button>
+      </div>
     </div>
   )
   if (finished)

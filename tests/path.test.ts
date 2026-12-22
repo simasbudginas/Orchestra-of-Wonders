@@ -42,6 +42,7 @@ describe('Personal learning path', () => {
 import { encoreChoices } from '../src/village/path'
 import { trailWorlds } from '../src/trail/melody'
 import { stories } from '../src/places/book'
+import { episodes } from '../src/places/episodes'
 
 it('prioritizes unfinished adventures after graduation and rotates the other suggestions', () => {
   const player = newPlayer('mouse', 'Mouse', 2)
@@ -55,6 +56,8 @@ it('prioritizes unfinished adventures after graduation and rotates the other sug
   for (const story of stories) player.earned['library:story-' + story.id] = 3
   expect(ideas()[0]).toBe('story')
   for (let i = 0; i < 18; i++) player.earned['library:mystery-' + i] = 3
+  expect(ideas()[0]).toBe('story')
+  for (const episode of episodes) player.earned['library:story-' + episode.id] = 3
   expect(new Set(ideas()).size).toBe(ideas().length)
   expect(ideas()[0]).not.toBe(encoreChoices(player, new Date(2026, 3, 11))[0].voice)
 })

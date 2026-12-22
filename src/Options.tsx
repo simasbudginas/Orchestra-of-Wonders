@@ -1,3 +1,4 @@
+import { storyCount } from './places/storyCount'
 import RecordBoard, { type Replay } from './village/RecordBoard'
 import { trailWorlds } from './trail/melody'
 import { carols } from './carols'
@@ -221,6 +222,12 @@ export function Achievements({ player, play }: { player: Player & { stars: numbe
     ],
     [
       BookOpen,
+      t('Pelėdos pasakotojas', 'Owl storyteller'),
+      keys.filter((k) => k.startsWith('library:story-')).length,
+      storyCount,
+    ],
+    [
+      BookOpen,
       t('Mįslių detektyvas', 'Riddle detective'),
       keys.filter((k) => k.startsWith('library:mystery-')).length,
       18,
@@ -401,8 +408,8 @@ export function Help({ academy = false }: { academy?: boolean }) {
         <h3>{t('Istorijos', 'Stories')}</h3>
         <p>
           {t(
-            'Pasirink Pelėdos istoriją. Pažiūrėk, kaip keičiasi scena, įsiklausyk į muziką ir paliesk atsakymą. Kai išgirsi visas dešimt istorijų, išbandyk Pelėdos mįsles.',
-            'Choose an owl story. Watch the scene change, listen to the music, and tap your answer. After all ten stories, try Owl’s riddles.',
+            'Pasirink Pelėdos istoriją. Pažiūrėk, kaip keičiasi scena, įsiklausyk į muziką ir paliesk atsakymą. Atverk visas istorijas ir rask nebaigtas pasakas ar atradimus.',
+            'Choose an owl story. Watch the scene change, listen to the music, and tap your answer. Open All stories to find unfinished tales or discoveries.',
           )}
         </p>
         <p>

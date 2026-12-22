@@ -3,6 +3,7 @@ import { instruments, families } from '../instruments'
 import { stories, storyFacts } from './book'
 import { cards, type Chapter } from './taleCards'
 import tales from './tales.json'
+import { puzzles } from './episodes'
 import { facts } from './owlFacts'
 import { prompts } from './owlPrompts'
 import { orchestra, orchestraKey, type OrchestraRiddle } from './owlOrchestra'
@@ -11,7 +12,7 @@ import type { OwlProgress, OwlLevel } from './owlProgress'
 type Text = readonly [string, string]
 type Option = { label: Text; symbol?: string; icon?: number }
 type Note = { pitch: number; at: number; length: number }
-type Kind = keyof typeof prompts | 'story' | 'fact' | 'picture' | 'orchestra'
+type Kind = keyof typeof prompts | 'story' | 'fact' | 'picture' | 'orchestra' | 'find'
 type Topic = {
   key: string
   kind: Kind
@@ -34,6 +35,8 @@ export type OwlQuestion = {
 // One shared recording per listening skill. Picture questions use a short
 // copy of the story ending so playback never relies on a mid-file seek.
 export function voiceTrack(topic: Topic, language: 0 | 1) {
+  if (topic.kind === 'find')
+    return '/chapters/quiz-find-' + topic.work.id + (language ? '-en.mp3' : '-lt.mp3')
   let name: string = topic.kind
   if (topic.kind === 'picture') name = 'picture-' + topic.work.id
   else if (topic.riddle) name = 'orchestra-' + topic.riddle.instrument
@@ -65,6 +68,7 @@ export function topics(level: OwlLevel, unlocked: Work[]) {
     if (work) pool.push({ kind: 'orchestra', key: orchestraKey(riddle), work, riddle })
   }
   for (const work of unlocked) {
+    if (puzzles[work.id]) add('find', work)
     for (const kind of [beginner, regular, expert][level]) {
       if (kind === 'composer' && work.composer === 'Traditional') continue
       if (
@@ -81,13 +85,14 @@ export function topics(level: OwlLevel, unlocked: Work[]) {
 // The queue remembers answered IDs, never the positions of cards. A new pack
 // can join immediately, and old saves can skip retired cards without gaps.
 export function drawTopic(progress: OwlProgress, pool: Topic[], random = Math.random) {
-  if (progress.orchestra) pool = pool.filter((topic) => topic.kind === 'orchestra')
+  if (progress.discoveries) pool = pool.filter((topic) => topic.kind === 'find')
+  else if (progress.orchestra) pool = pool.filter((topic) => topic.kind === 'orchestra')
   const last = new Map(progress.seen.map((key, i) => [key, i]))
   const recent = progress.seen.slice(-4).reverse()
   const unseen = pool.filter(({ key }) => !last.has(key))
   // The focused set always plays a full cycle, even if some cards have
   // already appeared in mixed play. Once exhausted, take the oldest first.
-  const reuse = progress.orchestra ? 1 : Math.ceil(pool.length / 3)
+  const reuse = progress.orchestra || progress.discoveries ? 1 : Math.ceil(pool.length / 3)
   const eligible = unseen.length
     ? unseen
     : [...pool].sort((a, b) => last.get(a.key)! - last.get(b.key)!).slice(0, reuse)
@@ -156,6 +161,11 @@ export function ask(topic: Topic, level: OwlLevel, unlocked: Work[], random = Ma
     }))
     const alternatives = level === 0 ? others.slice(0, 1) : level === 1 ? others : others.slice(1)
     return card(question, option(instrument), alternatives.map(option), clue, false)
+  }
+  if (kind === 'find') {
+    const { answers, question } = puzzles[work.id]!
+    const [answer, ...others] = answers.map(([symbol, lt, en]) => item([lt, en], symbol))
+    return card([question[0], question[1]], answer, others, work.context, false)
   }
   if (topic.fact) {
     const { question, options } = topic.fact
