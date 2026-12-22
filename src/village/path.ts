@@ -6,6 +6,7 @@ export type Entry = {
   place: Place
   conduct?: string
   discovery?: string
+  dollhouse?: boolean
   libraryTab?: 'quiz' | 'mystery'
   lesson?: number
   game?: GameId

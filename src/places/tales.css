@@ -1167,3 +1167,123 @@
     min-height: 40px;
   }
 }
+
+/* The orchestra filter is independent of the three difficulty levels. */
+.owl-settings {
+  display: flex;
+  gap: 7px;
+  max-width: 100%;
+  align-self: center;
+}
+.owl-settings .owl-level {
+  flex: 1;
+  min-width: 0;
+}
+.owl-settings .owl-level button {
+  padding-inline: clamp(4px, 1vw, 14px);
+}
+.owl-orchestra {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 3px 12px;
+  border-radius: 16px;
+  font: 800 clamp(14px, 1.35vw, 18px) / 1 var(--display);
+  color: #fffce5;
+  background: #185360;
+  box-shadow: inset 0 2px 6px #031b2466;
+}
+.owl-orchestra small {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-top: 3px;
+  color: #ffeda3;
+}
+.owl-orchestra[aria-pressed='true'] {
+  background: linear-gradient(#b1f3d9, #62d6af);
+  color: #104644;
+  box-shadow: inset 0 0 0 2px #1a726b;
+}
+.owl-orchestra[aria-pressed='true'] small {
+  color: inherit;
+}
+@media (max-width: 900px) {
+  .owl-settings {
+    width: 100%;
+    gap: 4px;
+  }
+  .pl-library .owl-settings .owl-level {
+    gap: 1px;
+    padding: 3px;
+  }
+  .pl-library .owl-settings .owl-level button {
+    padding-inline: 1px;
+    font-size: clamp(12px, 3.65vw, 15px);
+  }
+  .owl-orchestra {
+    padding-inline: 6px;
+    font-size: clamp(13px, 3.65vw, 15px);
+  }
+}
+/* Fit the whole two-page quiz into the short side of a phone. */
+@media (min-width: 540px) and (max-height: 520px) and (orientation: landscape) {
+  .pl-library .owl-volume {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .pl-library .owl-volume .pl-front {
+    gap: 5px;
+  }
+  .pl-library .owl-volume .pl-text {
+    font-size: 14px;
+  }
+}
+@media (min-width: 540px) and (max-height: 390px) {
+  .pl-stop.pl-library:has(.owl-volume, .owl-finished) {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-content: center;
+    padding: 3px 1.5vw 6px;
+  }
+  .pl-library:has(.owl-volume, .owl-finished) > header,
+  .pl-library .pl-book:has(.owl-volume, .owl-finished) {
+    display: contents;
+  }
+  .pl-library:has(.owl-volume, .owl-finished) > header h1,
+  .pl-library:has(.owl-volume, .owl-finished) .pl-earned {
+    position: absolute;
+    clip-path: inset(50%);
+  }
+  .pl-library:has(.owl-volume, .owl-finished) > header .row:last-child {
+    grid-column: 3;
+  }
+  .pl-library .pl-book:has(.owl-volume, .owl-finished) .story-tabs {
+    grid-area: 1/2;
+    margin-bottom: 0;
+  }
+  .pl-library .pl-book:has(.owl-volume, .owl-finished) .story-tabs button {
+    flex-direction: row;
+    min-height: 34px;
+    padding-inline: 5px;
+    font-size: clamp(12px, 2.15vw, 15px);
+  }
+  .pl-library .owl-volume,
+  .pl-library .owl-finished {
+    grid-column: 1/-1;
+  }
+}
+@media (min-width: 540px) and (max-width: 675px) and (max-height: 390px) {
+  .pl-library .pl-book:has(.owl-volume, .owl-finished) .story-tabs svg {
+    display: none;
+  }
+  .pl-library .owl-settings :is(.owl-orchestra, .owl-level button) {
+    font-size: 12px;
+  }
+  .pl-library .owl-volume.pl-volume:has(.pl-choices) .pl-text h2 {
+    font-size: 15px;
+  }
+  .pl-library .owl-volume {
+    padding: 3px 4px 8px;
+  }
+}

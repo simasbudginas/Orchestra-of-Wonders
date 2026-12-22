@@ -1,5 +1,6 @@
 import { instruments } from '../instruments'
 import type { Room } from './house'
+import { validParts, type Principal } from './parts'
 
 export const animals = [
   ['Lapė', 'Fox'],
@@ -32,6 +33,7 @@ export const choices = [
   { id: 27, name: ['Gitara', 'Guitar'], family: 0 },
 ]
 export type Member = {
+  part?: Principal
   animal: number
   instrument: number
   name: string
@@ -73,6 +75,7 @@ export function readBand(value: unknown): Member[] | undefined {
       continue
     members.push({
       animal: entry.animal,
+      part: entry.part,
       instrument: entry.instrument,
       dress: entry.dress === true,
       name: typeof entry.name === 'string' ? entry.name.slice(0, 20) : '',
@@ -80,7 +83,7 @@ export function readBand(value: unknown): Member[] | undefined {
         typeof entry.color === 'string' && /^#[a-f0-9]{6}$/i.test(entry.color) ? entry.color : swatches[0],
     })
   }
-  return members.length ? members : undefined
+  return members.length ? validParts(members) : undefined
 }
 
 // In portrait, stack compact rows. In landscape, leave open space between

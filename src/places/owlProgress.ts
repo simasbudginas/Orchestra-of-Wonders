@@ -1,6 +1,6 @@
 // Stable card IDs survive newly added packs, shuffled options and language changes.
 export type OwlLevel = 0 | 1 | 2
-export type OwlProgress = { level: OwlLevel; seen: string[] }
+export type OwlProgress = { level: OwlLevel; seen: string[]; orchestra?: boolean }
 
 export function sanitizeOwl(value: unknown): OwlProgress {
   const prior = value as Partial<OwlProgress> | null
@@ -10,7 +10,11 @@ export function sanitizeOwl(value: unknown): OwlProgress {
         (key) => typeof key === 'string' && /^[a-z0-9-]+:[a-z0-9-]{1,70}$/.test(key) && key.length <= 120,
       )
     : []
-  return { level, seen: [...new Set(keys)].slice(-4096) }
+  return {
+    level,
+    seen: [...new Set(keys)].slice(-4096),
+    ...(prior?.orchestra === true && { orchestra: true }),
+  }
 }
 
 export function remember(progress: OwlProgress, key: string): OwlProgress {

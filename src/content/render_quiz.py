@@ -1,4 +1,4 @@
-"""Render shared Owl question prompts using the story voices. See docs/QUIZ-11.md."""
+"""Render shared Owl question prompts using the story voices. See docs/QUIZ-12.md."""
 
 import argparse
 import json
@@ -19,10 +19,12 @@ def main():
     data = subprocess.check_output([
         'node', '--input-type=module', '-e', '''
         import { prompts } from "./src/places/owlPrompts.ts"
+        import { orchestra } from "./src/places/owlOrchestra.ts"
         import { facts } from "./src/places/owlFacts.ts"
         import { storyFacts } from "./src/places/book.ts"
         console.log(JSON.stringify([
           ...Object.entries(prompts),
+          ...orchestra.map(({ instrument, question }) => ['orchestra-' + instrument, question]),
           ...facts.map(([id, lt, en]) => ['fact-' + id, [lt[0], en[0]]]),
           ...storyFacts.map(({ tag, id, question }) => [tag + '-' + id, question]),
         ]))

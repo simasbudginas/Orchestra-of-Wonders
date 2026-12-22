@@ -3,35 +3,10 @@ import { arrange, beatsOf, type Piece, type Tone } from '../composer/theory'
 import { moreCarols } from '../music/christmas'
 import { songs, type Note, type Part, type Role, type Song } from '../music/scores'
 import type { Tune } from './music'
+import { drum, rhythmLeader, rolesFor, type Chairs } from './parts'
+export { rolesFor, type Chairs } from './parts'
 
-export type Chairs = readonly { instrument: number }[]
 export type EnsembleScore = { parts: Part[]; beatSeconds: number; duration: number }
-
-const drum = (id: number) => [18, 19, 20, 21, 23, 24].includes(id)
-const low = (id: number) => [2, 3, 8, 10, 13, 15, 16, 17].includes(id)
-const chords = (id: number) => [4, 25, 27].includes(id)
-
-// Allow a flute or violin to take the tune over bass and chord instruments,
-// even if they joined later. Seat order breaks ties between similar voices.
-export function rolesFor(chairs: Chairs): Role[] {
-  const pitched = chairs.filter(({ instrument }) => !drum(instrument))
-  const lead =
-    pitched.find(({ instrument: id }) => !low(id) && !chords(id)) ??
-    pitched.find(({ instrument: id }) => !low(id)) ??
-    pitched.find(({ instrument: id }) => id !== 17) ??
-    pitched[0]
-  const bass = pitched.find((p) => p !== lead && low(p.instrument))
-  const keys = pitched.find((p) => p !== lead && chords(p.instrument))
-  const layers: Role[] = ['inner', 'answer', 'pedal', 'ripple']
-  let layer = 0
-  return chairs.map((p) => {
-    if (drum(p.instrument)) return 'beat'
-    if (p === lead) return 'theme'
-    if (p === bass || p.instrument === 17) return 'bass'
-    if (p === keys) return 'ripple'
-    return layers[layer++ % layers.length]
-  })
-}
 
 // Comfortable sounding registers around the available recorded takes. Move
 // whole lines by octaves, folding individual outliers only on very wide tunes.
@@ -162,7 +137,13 @@ function study(tune: Tune, beat: number): Piece {
   }
 }
 
-function composedVoices(piece: Piece, melody: Note[], roles: Role[], authored: boolean) {
+function composedVoices(
+  piece: Piece,
+  melody: Note[],
+  roles: Role[],
+  authored: boolean,
+  secondVoice: boolean,
+) {
   const events = arrange({ ...piece, auto: true })
   const line = (index: number) =>
     events
@@ -185,7 +166,9 @@ function composedVoices(piece: Piece, melody: Note[], roles: Role[], authored: b
   // Map all audible authored tracks before generating any extra lines.
   // With fewer pitched chairs than tracks, share one player's timbre.
   const lanes = [0, 1, 2].map(line).filter((notes) => notes.length)
-  const seats = ['theme', 'inner', 'answer', 'ripple', 'bass', 'pedal'] as const
+  const seats: (keyof Voices)[] = secondVoice
+    ? ['theme', 'answer', 'inner', 'ripple', 'bass', 'pedal']
+    : ['theme', 'inner', 'answer', 'ripple', 'bass', 'pedal']
   const present = seats.filter((role) => roles.includes(role))
   const assigned: Partial<Voices> = {}
   if (present.length)
@@ -251,6 +234,7 @@ export function ensembleScore(tune: Tune, chairs: Chairs): EnsembleScore {
   const beat = 60 / (tune.bpm || 100)
   const meter = tune.meter || 4
   const roles = rolesFor(chairs)
+  const rhythm = rhythmLeader(chairs)
   const song = [...songs, ...moreCarols].find((s) => 'work:' + s.id === tune.id)
   const melody = tune.notes.map(({ pitch, at, length, gain }) => ({
     pitch,
@@ -260,7 +244,13 @@ export function ensembleScore(tune: Tune, chairs: Chairs): EnsembleScore {
   }))
   const voices = song
     ? concertVoices(song)
-    : composedVoices(tune.piece ?? study(tune, beat), melody, roles, !!tune.piece)
+    : composedVoices(
+        tune.piece ?? study(tune, beat),
+        melody,
+        roles,
+        !!tune.piece,
+        chairs.some((p) => p.part === 'answer'),
+      )
   // Concert exports contain a separate release tail. Loop at the next
   // metrical downbeat and allow the previous notes to decay over that seam.
   const length = Math.max(...tune.notes.map((n) => n.at + n.length))
@@ -271,16 +261,12 @@ export function ensembleScore(tune: Tune, chairs: Chairs): EnsembleScore {
     const role = roles[i]
     const notes =
       role === 'beat'
-        ? percussion(
-            id,
-            duration,
-            beat,
-            meter,
-            downbeat,
-            !roles.includes('theme') && i === 0 ? voices.theme : undefined,
-          )
+        ? percussion(id, duration, beat, meter, downbeat, i === rhythm ? voices.theme : undefined)
         : register(id, voices[role], role)
-    const double = chairs.slice(0, i).filter((p, j) => p.instrument === id && role === roles[j]).length
+    const double =
+      i === rhythm
+        ? 0
+        : chairs.slice(0, i).filter((p, j) => j !== rhythm && p.instrument === id && role === roles[j]).length
     const events = notes.flatMap((note, j) => {
       // A repeated desk reinforces alternating accents rather than doubling every attack.
       if (double && j > 0 && (j + double) % 2) return []

@@ -8,7 +8,7 @@ import {
   type CSSProperties,
 } from 'react'
 import {
-  Armchair,
+  Crown,
   Castle,
   Flower2,
   Maximize,
@@ -19,7 +19,6 @@ import {
   PencilLine,
   Play,
   RotateCw,
-  Settings2,
   SkipForward,
   Square,
   UsersRound,
@@ -38,15 +37,15 @@ import { useRoomMic } from './listenRoom'
 import { animals, bandFor, choices, position, walkingOrder } from './band'
 import Artist from './Artist'
 import BandPicker from './BandPicker'
-import { dimension, ids, isOutfit, type Layout } from './decor'
-import Drawing from './Craft'
+import PartPicker from './PartPicker'
+import { rolesFor, rhythmLeader, validParts } from './parts'
+import { rest } from './performanceMotion'
 import './living.css'
 
 type Props = {
   house: House
   update: Dispatch<SetStateAction<House>>
   blocked: boolean
-  decorate: () => void
   compose: (id?: string) => void
   listen: () => void
   highlight?: string
@@ -54,41 +53,12 @@ type Props = {
   switchRoom: (index: number) => void
   home: () => void
 }
-type Sheet = 'band' | 'songs' | 'compose' | 'mic'
-
-// Furniture stays behind the performers. The optional concert view leaves
-// the floor clear without moving anything in the saved layout.
-function Furnishings({ layout }: { layout: Layout }) {
-  return (
-    <div className="salon-decor" aria-hidden>
-      {ids.map((id) => {
-        const p = layout[id]
-        if (!p || isOutfit(id)) return null
-        const width = dimension(id, p.size).width
-        return (
-          <span
-            key={id}
-            style={{
-              width: width + '%',
-              left: p.x + '%',
-              bottom: 100 - p.y + '%',
-              transform: 'translateX(-50%) scaleX(' + (p.flipped ? -1 : 1) + ')',
-              zIndex: id === 'rug' ? 0 : Math.round(p.y),
-            }}
-          >
-            <Drawing id={id} avatar={0} />
-          </span>
-        )
-      })}
-    </div>
-  )
-}
+type Sheet = 'band' | 'parts' | 'songs' | 'compose' | 'mic'
 
 export default function LivingRoom({
   house,
   update,
   blocked,
-  decorate,
   compose,
   listen,
   highlight,
@@ -100,6 +70,8 @@ export default function LivingRoom({
   const { active, rooms, draft, favorites } = house
   const room = rooms[active]
   const members = useMemo(() => bandFor(room, player.avatar), [room, player.avatar])
+  const roles = useMemo(() => rolesFor(members), [members])
+  const lead = roles.includes('theme') ? roles.indexOf('theme') : rhythmLeader(members)
   const [songs, setSongs] = useState(() => readShelf(player.id).saved)
   const tunes = useMemo(() => homeTunes(player, songs, s.lang), [player.earned, songs, s.lang])
   const current = selectedTune(tunes, room.soundtrack, active)
@@ -148,6 +120,10 @@ export default function LivingRoom({
     if (sheet === 'songs') clearHighlight()
     clear()
     open(undefined)
+  }
+  function chooseParts() {
+    clear()
+    open('parts')
   }
   function edit(index: number) {
     clear()
@@ -249,7 +225,9 @@ export default function LivingRoom({
     if (!playing && !hearing) {
       root.style.removeProperty('--beat')
       signal(false)
-      nodes.forEach((node) => node.style.removeProperty('--pulse'))
+      nodes.forEach((node) => {
+        for (const key of Object.keys(rest)) node.style.removeProperty('--' + key)
+      })
       return
     }
     let frame = 0,
@@ -258,7 +236,7 @@ export default function LivingRoom({
       active = false
     function showBeat(now: number) {
       frame = requestAnimationFrame(showBeat)
-      if (now - previous < 40) return
+      if (now - previous < (hearing ? 40 : 25)) return
       previous = now
       const meter = mic.meter.current
       if (hearing) {
@@ -272,13 +250,19 @@ export default function LivingRoom({
       root.style.setProperty('--beat', (hearing ? meter.interval : ensemble.beatSeconds) + 's')
       if (!calm)
         nodes.forEach((node, i) => {
-          const strength = hearing ? meter.pulse : ensemble.pulse(i)
-          node.style.setProperty('--pulse', strength.toFixed(2))
+          if (hearing) {
+            node.style.setProperty('--pulse', meter.pulse.toFixed(2))
+          } else {
+            const pose = ensemble.motion(i)
+            for (const [key, value] of Object.entries(pose)) {
+              node.style.setProperty('--' + key, value.toFixed(3))
+            }
+          }
         })
     }
     frame = requestAnimationFrame(showBeat)
     return () => cancelAnimationFrame(frame)
-  }, [playing, hearing, members.length, calm, ensemble.pulse, ensemble.beatSeconds])
+  }, [playing, hearing, members.length, calm, ensemble.motion, ensemble.beatSeconds])
   const roam = stopped && !blocked && !reduced
   const order = walkingOrder(members.length, roam ? tick : 0, portrait)
   const lastOrder = walkingOrder(members.length, Math.max(0, tick - 1), portrait)
@@ -320,6 +304,8 @@ export default function LivingRoom({
       className={'salon' + (theatre ? ' cinema' : '') + (s.reduced ? ' calm' : '')}
       ref={stage}
       data-interior={active}
+      data-performing={playing || undefined}
+      data-lights={(playing && s.effects && !calm) || undefined}
     >
       <div
         className="salon-world"
@@ -341,7 +327,6 @@ export default function LivingRoom({
             ))}
           </div>
         )}
-        {room.furnished && <Furnishings layout={room.layout} />}
         <div className="salon-players">
           {members.map((_, i) => {
             const spot = position(i, members.length, portrait)
@@ -354,7 +339,14 @@ export default function LivingRoom({
             const spot = position(order[i], members.length, portrait)
             const still = quiet.includes(i)
             const name = m.name.trim() || animals[m.animal][s.lang]
-            const label = name + ' · ' + choices[m.instrument].name[s.lang]
+            const primary = i === lead && !quietMode
+            const label =
+              name +
+              ' · ' +
+              choices[m.instrument].name[s.lang] +
+              (primary
+                ? ' · ' + (roles[i] === 'theme' ? t('Melodija', 'Melody') : t('Ritmas', 'Rhythm'))
+                : '')
             const walking = roam && moving && (members.length === 1 || lastOrder[i] !== order[i])
             const soloX = roam && members.length === 1 ? [0, 18, 0, -18][tick % 4] : 0
             const x = spot.x + soloX
@@ -385,6 +377,7 @@ export default function LivingRoom({
                 }
                 key={i}
                 data-member={i}
+                data-role={roles[i]}
                 aria-label={
                   playing ? (still ? t('Įjungti', 'Unmute') : t('Nutildyti', 'Mute')) + ' · ' + label : label
                 }
@@ -404,8 +397,8 @@ export default function LivingRoom({
                 <span className="salon-figure" style={{ transform: walking && left ? 'scaleX(-1)' : '' }}>
                   <Artist {...m} action={action} reduced={calm} />
                 </span>
-                <span className="salon-tag">
-                  {still && <VolumeX size={14} />}
+                <span className={'salon-tag' + (primary ? ' leading' : '')}>
+                  {still ? <VolumeX size={14} /> : primary && <Crown size={15} aria-hidden />}
                   {name}
                 </span>
               </button>
@@ -427,16 +420,10 @@ export default function LivingRoom({
         <>
           <header className="salon-head">
             <div>
-              <IconButton title={t('Puošti', 'Decorate')} onClick={decorate}>
-                <Armchair />
-              </IconButton>
-              <IconButton
-                title={t('Rodyti baldus', 'Show furniture')}
-                aria-pressed={!!room.furnished}
-                onClick={() => change({ furnished: !room.furnished })}
-              >
-                <Settings2 />
-              </IconButton>
+              <button className="salon-parts" onClick={chooseParts} aria-label={t('Partijos', 'Parts')}>
+                <Crown />
+                <span>{t('Partijos', 'Parts')}</span>
+              </button>
             </div>
             <nav aria-label={t('Kambariai', 'Rooms')}>
               {roomNames.map((name, i) => {
@@ -580,8 +567,27 @@ export default function LivingRoom({
           members={members}
           initial={seat}
           close={close}
-          update={(band) => change({ band })}
+          update={(band) => change({ band: validParts(band) })}
           preview={ensemble.preview}
+        />
+      )}
+      {sheet === 'parts' && (
+        <PartPicker
+          members={members}
+          update={(band) => change({ band })}
+          stop={ensemble.stop}
+          preview={(band, i) => {
+            if (!muted && current.notes.length) ensemble.previewPart(current, band, i)
+          }}
+          close={close}
+          perform={
+            muted || !current.notes.length
+              ? undefined
+              : () => {
+                  open(undefined)
+                  play(current)
+                }
+          }
         />
       )}
       {sheet === 'songs' && (

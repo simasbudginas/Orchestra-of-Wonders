@@ -355,7 +355,7 @@ export default function Quiz({
                     {t('Paklausyti', 'Listen')}
                   </button>
                   <button
-                    className={'btn' + (hint ? ' active' : '')}
+                    className={'btn ak-hint' + (hint ? ' active' : '')}
                     disabled={busy || hint}
                     onClick={() => help(true)}
                   >

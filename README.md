@@ -1,6 +1,6 @@
 # Stebuklų orkestras · Orchestra of Wonders
 
-[Play in your browser](https://simasbudginas.github.io/Orchestra-of-Wonders/) · [Download version 11 for offline play](https://github.com/simasbudginas/Orchestra-of-Wonders/archive/refs/tags/zaidimas-11.zip) · [Product specification](docs/STEBUKLU_ORKESTRAS_IMPROVEMENT_SPEC.md) · [Version 11 changes and checks](docs/RELEASE-11.md)
+[Play in your browser](https://simasbudginas.github.io/Orchestra-of-Wonders/) · [Download version 12 for offline play](https://github.com/simasbudginas/Orchestra-of-Wonders/archive/refs/tags/zaidimas-12.zip) · [Product specification](docs/STEBUKLU_ORKESTRAS_IMPROVEMENT_SPEC.md) · [Version 12 changes and checks](docs/RELEASE-12.md)
 
 A bilingual music playground for children from age six and their families. Open the browser link on a phone. To play offline on a computer, **extract the entire ZIP**. Keep **Music.js** beside **Stebuklu-orkestras.html** and open the HTML file in a browser. The online edition loads assets as needed. Some mobile file viewers disable JavaScript, so use the browser link on a phone.
 
@@ -8,9 +8,9 @@ A bilingual music playground for children from age six and their families. Open 
 
 1. Choose your portrait on the welcome screen or select **Add player** for a separate profile. On your first visit, pick a picture and tap **Play**. A nickname is optional. The language switch offers Lithuanian and English. Tap **Explain** to hear Rūta the conductor.
 2. **My journey** suggests the first unfinished step. Touch seven flowers, listen for direction at Moon Lake, hear and repeat notes and rhythm, explore a story, remember a phrase, repair a lyre and play a little concert. Then collect a tune on the Dewdrop trail, practice rhythm, dance and save a composition. Completing the activities through the map also counts. After twelve steps, revisit unfinished discoveries or tap **Another idea**.
-3. **Solo** groups activities into Play, Learn, Create and Stage. The map opens twelve places. Try the instrument challenge, play the six open strings on a classical guitar or match a sung vowel. The library has ten narrated stories, six listening adventures, a [spoken quiz](docs/QUIZ-11.md) and a collection that grows from 15 works to 75. Conduct a story excerpt one beat at a time.
+3. **Solo** groups activities into Play, Learn, Create and Stage. The map opens twelve places. Try the instrument challenge, play the six open strings on a classical guitar or match a sung vowel. The library has ten narrated stories, six listening adventures, a [spoken quiz with 20 new instrument riddles](docs/QUIZ-12.md) and a collection that grows from 15 works to 75. Conduct a story excerpt one beat at a time.
 4. **Together** offers local shared-device games, family dancing and an ensemble. Try **Name that tune → 2 notes** and ask for extra clues. Pass a rhythm, clap in turn, play separate duet parts or sing with the lyrics. Use a larger screen or landscape for simultaneous parts.
-5. Under **My home**, choose a room. Tap a friend to choose a name, color, outfit and one of 28 instruments. Invite up to eight musicians. Choose or write a song in **My music**, then mute individual players by tapping them. Try **Full screen** or let the musicians move to sounds around you using the optional microphone. The full composer keeps drafts and exports WAV, MIDI and printable scores.
+5. Under **My home**, choose a room. Tap a friend to choose a name, color, outfit and one of 28 instruments. Invite up to eight musicians. Choose or write a song in **My music**. Open **Parts**, choose a line and tap a portrait to hear it. **Play together** starts the performance. A crown marks the leader. Tap a musician to mute or restore their part. Try **Full screen** or let the musicians move to sounds around you using the optional microphone. The full composer keeps drafts and exports WAV, MIDI and printable scores. Earlier decorations can be edited in **Map → Daily quests → Decorate the dollhouse**.
 
 ## Playing and practicing
 
@@ -76,6 +76,7 @@ Use asset() for runtime media paths and register new formats in scripts/portable
 
 [Rights inventory](licenses.json) · [Sample sources](public/music/CREDITS.txt) · [Performance credits](public/recordings/CREDITS.txt) · [Voice sources](public/voices/CREDITS.txt) · [Library notices](public/NOTICES.txt) · [Audio review](docs/audio.md)
 
+- [Version 11](https://github.com/simasbudginas/Orchestra-of-Wonders/archive/refs/tags/zaidimas-11.zip) · [Version 11 notes](docs/RELEASE-11.md)
 - [Version 10](https://github.com/simasbudginas/Orchestra-of-Wonders/archive/refs/tags/zaidimas-10.zip) · [Version 10 notes](docs/RELEASE-10.md)
 - [Version 9](https://github.com/simasbudginas/Orchestra-of-Wonders/blob/zaidimas-9/Stebuklu-orkestras-9.zip?raw=true) · [Version 9 notes](docs/RELEASE-9.md)
 - [Version 8](https://github.com/simasbudginas/Orchestra-of-Wonders/blob/zaidimas-8/Stebuklu-orkestras-8.zip?raw=true) · [Version 8 specification](docs/ZAIDIMAS-8.md)

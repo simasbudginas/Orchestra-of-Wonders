@@ -12,13 +12,14 @@ const dark = '#451429'
 const line = '#ffefbf'
 const indices = (n: number) => Array.from({ length: n }, (_, i) => i)
 
-// Keep the instrument steady while forepaws and loose tools follow the beat.
+// Loose tools travel with their wrist. The two motion names address the
+// screen-left and screen-right paws respectively, including their sleeves.
 function strings(id: number, p: Metal): Pose {
   if (id === 4)
     return {
-      left: [105, 136],
-      right: [132, 125],
-      motion: ['toy-strum', ''],
+      left: [116, 135],
+      right: [140, 124],
+      motion: ['toy-strum toy-harp', 'toy-harp'],
       art: (
         <g>
           <path d="M75 187L109 113Q126 125 157 76L166 84V179L137 190Z" fill="#723428" opacity=".23" />
@@ -53,7 +54,7 @@ function strings(id: number, p: Metal): Pose {
     return {
       left: [96, 139],
       right: [143, 119],
-      motion: ['toy-strum', ''],
+      motion: ['toy-strum toy-pick', 'toy-fret'],
       art: (
         <g transform="translate(95 139) rotate(-21)">
           <path
@@ -86,18 +87,18 @@ function strings(id: number, p: Metal): Pose {
     'translate(127 142) rotate(22) scale(1.36)',
   ][id]
   return {
-    left: violin ? [77, 133] : [85, 140],
+    left: violin ? [105, 141] : [85, 130],
     right: violin ? [130, 105] : id === 2 ? [130, 112] : [143, 103],
-    motion: [violin ? 'toy-bow' : 'toy-cello', ''],
+    motion: [violin ? 'toy-bow' : 'toy-cello', violin ? 'toy-stop' : 'toy-stop-low'],
     leftTool: violin ? (
       <g>
-        <path d="M72 145L94 78" stroke={line} strokeWidth="1.5" />
-        <path d="M67 146Q71 109 94 77" stroke="#57232a" strokeWidth="2.7" />
+        <path d="M108 153L91 92" stroke={line} strokeWidth="1.5" />
+        <path d="M103 153Q89 126 90 91" stroke="#57232a" strokeWidth="2.7" fill="none" />
       </g>
     ) : (
       <g>
-        <path d="M65 138L159 151" stroke={line} strokeWidth="2" />
-        <path d="M65 134Q117 141 159 149" stroke="#57232a" strokeWidth="2.8" />
+        <path d="M67 125L159 156" stroke={line} strokeWidth="2" />
+        <path d="M67 121Q114 134 159 154" stroke="#57232a" strokeWidth="2.8" fill="none" />
       </g>
     ),
     art: (
@@ -139,6 +140,7 @@ function woodwinds(id: number, p: Metal): Pose {
     indices(count).map((i) => (
       <circle
         key={i}
+        className="toy-pad"
         cx={x + i * dx}
         cy={y + i * dy}
         r="2.3"
@@ -149,8 +151,9 @@ function woodwinds(id: number, p: Metal): Pose {
     ))
   if (id <= 6)
     return {
-      left: [112, 103],
-      right: id === 5 ? [151, 107] : [138, 104],
+      left: id === 5 ? [125, 106] : [118, 104],
+      right: id === 5 ? [152, 110] : [140, 107],
+      motion: ['toy-flute', 'toy-flute'],
       art: (
         <g transform={`translate(104 96) rotate(10) scale(${id === 6 ? 0.69 : 1})`}>
           <rect x="-12" y="0" width="99" height="9.5" rx="3" fill={id === 6 ? p.ebony : p.steel} />
@@ -162,8 +165,9 @@ function woodwinds(id: number, p: Metal): Pose {
     }
   if (id === 11)
     return {
-      left: [104, 121],
+      left: [117, 119],
       right: [117, 141],
+      motion: ['toy-reed', 'toy-reed'],
       art: (
         <g>
           <path d="M104 96Q133 98 116 118L113 125" stroke="#442336" strokeWidth="5" fill="none" />
@@ -189,8 +193,9 @@ function woodwinds(id: number, p: Metal): Pose {
     }
   if (id === 10)
     return {
-      left: [96, 132],
+      left: [107, 132],
       right: [122, 108],
+      motion: ['toy-reed', 'toy-reed'],
       art: (
         <g>
           <path d="M104 96Q131 83 126 113L110 149" stroke={p.steel} strokeWidth="3.6" fill="none" />
@@ -210,6 +215,7 @@ function woodwinds(id: number, p: Metal): Pose {
   return {
     left: [111, 116],
     right: [122, 138],
+    motion: ['toy-reed', 'toy-reed'],
     art: (
       <g transform="translate(104 96) rotate(-25)">
         <path
@@ -241,7 +247,7 @@ function brass(id: number, p: Metal): Pose {
       {indices(3).map((i) => (
         <g key={i} transform={`translate(${i * 7})`}>
           <rect x="-3.3" y="0" width="6.6" height="28" rx="2" fill={p.brass} />
-          <path d="M0 -7V4M-2 -7H2" stroke={p.steel} strokeWidth="3" />
+          <path className="toy-valve" d="M0 -7V4M-2 -7H2" stroke={p.steel} strokeWidth="3" />
         </g>
       ))}
     </g>
@@ -264,7 +270,7 @@ function brass(id: number, p: Metal): Pose {
     return {
       left: [111, 110],
       right: [144, 122],
-      motion: ['', 'toy-slide'],
+      motion: ['toy-grip', 'toy-slide'],
       art: (
         <g>
           {tubing('M104 96L144 113 M145 126L83 101Q67 91 89 87L143 97', 6.5)}
@@ -276,7 +282,8 @@ function brass(id: number, p: Metal): Pose {
   if (id === 12)
     return {
       left: [106, 116],
-      right: [129, 107],
+      right: [131, 94],
+      motion: ['toy-grip', 'toy-press'],
       art: (
         <g transform="rotate(11 104 96)">
           {tubing('M104 96H150Q163 111 149 114H116Q105 114 111 102H168', 6.2)}
@@ -288,7 +295,8 @@ function brass(id: number, p: Metal): Pose {
   if (id === 14)
     return {
       left: [82, 137],
-      right: [121, 126],
+      right: [111, 116],
+      motion: ['toy-grip', 'toy-press'],
       art: (
         <g>
           {tubing(
@@ -302,7 +310,8 @@ function brass(id: number, p: Metal): Pose {
     }
   return {
     left: [107, 136],
-    right: [133, 127],
+    right: id === 15 ? [122, 111] : [125, 117],
+    motion: ['toy-grip', 'toy-press'],
     art: (
       <g transform={id === 15 ? 'translate(22 16) scale(.8)' : 'translate(0)'}>
         {tubing('M104 97Q86 97 86 119V151C86 186 146 183 146 149V111', 13)}
@@ -381,7 +390,7 @@ function percussion(id: number, p: Metal): Pose {
       return {
         left: [68, 119],
         right: [134, 122],
-        motion,
+        motion: ['toy-mallet toy-tuned', 'toy-mallet toy-tuned'],
         leftTool: stick(68, 119, 87, 135, true),
         rightTool: stick(134, 122, 141, 139, true),
         art: (
@@ -428,7 +437,7 @@ function percussion(id: number, p: Metal): Pose {
       return {
         left: [83, 140],
         right: [126, 112],
-        motion: ['toy-strum', ''],
+        motion: ['toy-strum toy-triangle', 'toy-grip'],
         leftTool: stick(83, 140, 121, 130),
         art: (
           <g fill="none">
@@ -450,7 +459,7 @@ function percussion(id: number, p: Metal): Pose {
       return {
         left: [67, 124],
         right: [139, 122],
-        motion,
+        motion: ['toy-mallet toy-tuned toy-bars', 'toy-mallet toy-tuned toy-bars'],
         leftTool: stick(67, 124, 86, 144, true),
         rightTool: stick(139, 122, 126, 139, true),
         art: (
@@ -481,7 +490,7 @@ function percussion(id: number, p: Metal): Pose {
       return {
         left: [101, 129],
         right: [143, 142],
-        motion: ['toy-strum', 'toy-mallet'],
+        motion: ['toy-strum toy-slap', 'toy-mallet toy-shake'],
         rightTool: (
           <g transform="translate(125 129) rotate(25)">
             <ellipse rx="20" ry="24" fill={p.milk} stroke="#b53f38" strokeWidth="7" />
@@ -503,7 +512,7 @@ function percussion(id: number, p: Metal): Pose {
       return {
         left: [71, 115],
         right: [132, 122],
-        motion,
+        motion: ['toy-mallet toy-hat', 'toy-mallet toy-snare'],
         leftTool: stick(71, 115, 56, 131),
         rightTool: stick(132, 122, 112, 137),
         art: (
@@ -517,6 +526,8 @@ function percussion(id: number, p: Metal): Pose {
             {drum(52, 155, 17, 19)}
             {drum(151, 154, 22, 22)}
             {bass(99, 165, 25)}
+            <path d="M99 187v-11" stroke={p.steel} strokeWidth="3" />
+            <circle className="toy-kick" cx="99" cy="177" r="4" fill={p.maple} stroke={dark} />
           </g>
         ),
       }
@@ -528,7 +539,7 @@ function keys(celesta: boolean, p: Metal): Pose {
   return {
     left: [89, 136],
     right: [125, 135],
-    motion: ['toy-strum', 'toy-strum'],
+    motion: ['toy-strum toy-key', 'toy-strum toy-key'],
     art: (
       <g>
         <path

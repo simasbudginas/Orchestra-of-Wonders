@@ -102,7 +102,19 @@
   overflow: hidden;
 }
 .ak-catch .ak-scoreboard {
-  height: clamp(150px, 27vh, 270px);
+  height: clamp(150px, 27vh, 214px);
+  /* The SVG fits the available space above the timer, even on a short phone. */
+  padding-bottom: 7px;
+  contain: size;
+}
+.ak-catch .ak-task h2.correct {
+  display: flex;
+  align-items: center;
+  gap: 0.2em;
+}
+.ak-catch .ak-task h2 svg {
+  width: 1em;
+  height: 1em;
 }
 .ak-hourglass {
   position: absolute;
@@ -291,5 +303,28 @@
   }
   .ak-quiz .ak-piano > div {
     height: clamp(88px, 14vh, 130px);
+  }
+}
+
+/* A changing hint must not take space from the butterfly's flight path.
+   Keep the controls beside the score on short landscape screens. */
+.ak-catch .ak-options .ak-hint {
+  min-width: 8.5em;
+}
+@media (orientation: landscape) and (max-height: 390px) and (max-width: 620px) {
+  .ak-catch .ak-options .btn {
+    padding-inline: 0.45em;
+  }
+  .ak-catch .ak-options .btn svg {
+    display: none;
+  }
+  .ak-catch .ak-options .ak-hint {
+    min-width: 6.5em;
+  }
+  .ak-series:has(.ak-catch) .ak-levels {
+    max-width: 96vw;
+  }
+  .ak-series:has(.ak-catch) .ak-levels strong {
+    width: auto;
   }
 }

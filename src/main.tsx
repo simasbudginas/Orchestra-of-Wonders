@@ -152,7 +152,7 @@ function App() {
   const dock = !standalone && view !== 'home' && view !== 'map'
   const step = route.findIndex((item) => item.entry === entry)
   const path = journey(player)
-  const place = (view in sceneArt ? view : undefined) as Place | undefined
+  const place = (view === 'cottage' || view in sceneArt ? view : undefined) as Place | undefined
   function reward(place: Award, key: string, stars = 3, ids = [active]) {
     const day = new Date()
     setRoster((old) => ({
@@ -436,6 +436,10 @@ function App() {
               key={active}
               player={player}
               visit={visit}
+              dollhouse={() => {
+                setEntry({ place: 'cottage', dollhouse: true })
+                visit('cottage')
+              }}
               classic={() => change('classic')}
               blocked={!!panels.length}
             />
@@ -519,6 +523,7 @@ function App() {
             {view === 'cottage' && (
               <Cottage
                 discovery={entry?.discovery}
+                dollhouse={entry?.dollhouse}
                 key={active}
                 home={home}
                 player={player}

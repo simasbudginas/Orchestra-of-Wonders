@@ -38,7 +38,6 @@ export function mapArt(
 export const sceneArt: Partial<Record<Place, string>> = {
   studio: '/theatre.webp',
   workshop: '/village/workshop.webp',
-  cottage: '/village/room.webp',
   library: '/worlds/joy.webp',
   lake: '/worlds/night.webp',
   trail: '/worlds/spring.webp',

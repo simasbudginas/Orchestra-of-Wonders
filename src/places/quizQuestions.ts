@@ -5,17 +5,19 @@ import { cards, type Chapter } from './taleCards'
 import tales from './tales.json'
 import { facts } from './owlFacts'
 import { prompts } from './owlPrompts'
+import { orchestra, orchestraKey, type OrchestraRiddle } from './owlOrchestra'
 import type { OwlProgress, OwlLevel } from './owlProgress'
 
 type Text = readonly [string, string]
 type Option = { label: Text; symbol?: string; icon?: number }
 type Note = { pitch: number; at: number; length: number }
-type Kind = keyof typeof prompts | 'story' | 'fact' | 'picture'
+type Kind = keyof typeof prompts | 'story' | 'fact' | 'picture' | 'orchestra'
 type Topic = {
   key: string
   kind: Kind
   work: Work
   fact?: { question: Text; options: Text[] }
+  riddle?: OrchestraRiddle
 }
 export type OwlQuestion = {
   topic: Topic
@@ -32,11 +34,11 @@ export type OwlQuestion = {
 // One shared recording per listening skill. Picture questions use a short
 // copy of the story ending so playback never relies on a mid-file seek.
 export function voiceTrack(topic: Topic, language: 0 | 1) {
-  const name =
-    topic.kind === 'picture'
-      ? 'quiz-picture-' + topic.work.id
-      : 'quiz-' + (topic.fact ? topic.key.replace(':', '-') : topic.kind)
-  return '/stories/' + name + (language ? '-en.mp3' : '-lt.mp3')
+  let name: string = topic.kind
+  if (topic.kind === 'picture') name = 'picture-' + topic.work.id
+  else if (topic.riddle) name = 'orchestra-' + topic.riddle.instrument
+  else if (topic.fact) name = topic.key.replace(':', '-')
+  return '/stories/quiz-' + name + (language ? '-en.mp3' : '-lt.mp3')
 }
 
 const beginner: Kind[] = ['count', 'tempo', 'rise', 'timbre']
@@ -58,6 +60,10 @@ export function topics(level: OwlLevel, unlocked: Work[]) {
       if (work) add('fact', work, { question: [lt[0], en[0]], options: [1, 2, 3].map((i) => [lt[i], en[i]]) })
     }
   }
+  for (const riddle of orchestra) {
+    const work = unlocked.find((piece) => piece.id === riddle.work)
+    if (work) pool.push({ kind: 'orchestra', key: orchestraKey(riddle), work, riddle })
+  }
   for (const work of unlocked) {
     for (const kind of [beginner, regular, expert][level]) {
       if (kind === 'composer' && work.composer === 'Traditional') continue
@@ -75,12 +81,16 @@ export function topics(level: OwlLevel, unlocked: Work[]) {
 // The queue remembers answered IDs, never the positions of cards. A new pack
 // can join immediately, and old saves can skip retired cards without gaps.
 export function drawTopic(progress: OwlProgress, pool: Topic[], random = Math.random) {
+  if (progress.orchestra) pool = pool.filter((topic) => topic.kind === 'orchestra')
   const last = new Map(progress.seen.map((key, i) => [key, i]))
   const recent = progress.seen.slice(-4).reverse()
   const unseen = pool.filter(({ key }) => !last.has(key))
+  // The focused set always plays a full cycle, even if some cards have
+  // already appeared in mixed play. Once exhausted, take the oldest first.
+  const reuse = progress.orchestra ? 1 : Math.ceil(pool.length / 3)
   const eligible = unseen.length
     ? unseen
-    : [...pool].sort((a, b) => last.get(a.key)! - last.get(b.key)!).slice(0, Math.ceil(pool.length / 3))
+    : [...pool].sort((a, b) => last.get(a.key)! - last.get(b.key)!).slice(0, reuse)
   const rank = ({ work, kind }: Topic) => {
     let penalty = 0
     for (const [i, key] of recent.entries()) {
@@ -121,7 +131,7 @@ export function ask(topic: Topic, level: OwlLevel, unlocked: Work[], random = Ma
   const pick = <T>(a: T[]) => a[dice(a.length)]
   // Short listening studies use the selected work's notes. Preserve relative
   // timing for tune recognition. Isolate one variable in the comparison tasks.
-  const source = work.notes.slice(0, level === 2 ? 6 : 9)
+  const source = work.notes.slice(0, level === 2 || topic.riddle ? 6 : 9)
   const unit = Math.min(60 / work.bpm, 4.8 / (source.at(-1)!.at - source[0].at))
   let notes: Note[] = source.map((n) => ({
     pitch: n.pitch,
@@ -136,6 +146,17 @@ export function ask(topic: Topic, level: OwlLevel, unlocked: Work[], random = Ma
   }
   const simple = (n: number, gap = 0.46) =>
     work.notes.slice(0, n).map(({ pitch }, i) => ({ pitch, at: i * gap, length: gap * 0.76 }))
+  if (topic.riddle) {
+    const { octaves, question, others, clue } = topic.riddle
+    instrument = topic.riddle.instrument
+    const option = (id: number) => item(instruments[id].name, undefined, id)
+    notes = notes.map((n) => ({
+      ...n,
+      pitch: octaves === 'rhythm' ? 60 : n.pitch + 12 * octaves,
+    }))
+    const alternatives = level === 0 ? others.slice(0, 1) : level === 1 ? others : others.slice(1)
+    return card(question, option(instrument), alternatives.map(option), clue, false)
+  }
   if (topic.fact) {
     const { question, options } = topic.fact
     return card(

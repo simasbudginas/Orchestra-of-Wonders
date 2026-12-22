@@ -166,7 +166,9 @@ export default function Staff({
   const lowest = Math.max(...written.map((n) => n?.y ?? 0))
   const above = Math.max(moving ? 104 : 84, 20 - highest)
   const below = Math.max(moving ? 96 : 84, lowest + 20)
-  const height = above + below + (labels ? 26 : 0)
+  // Reserve the butterfly's answer row from the start. Revealing a hint or
+  // catching a note must never rescale the staff or change its flight path.
+  const height = above + below + (moving || labels ? 26 : 0)
   const left = 99 + (written[0]?.sign ? 14 : 0) + (quarters ? 36 : 0)
   const right = 41
   const gap = written.some((n) => n?.sign) ? 68 : labels || beats?.some((b) => b < 1) ? 56 : 46

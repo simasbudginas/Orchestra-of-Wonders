@@ -182,19 +182,19 @@
 @keyframes toy-bow {
   0%,
   100% {
-    transform: translate(-2px, 7px);
+    transform: translate(-2px, -7px);
   }
   50% {
-    transform: translate(2px, -7px);
+    transform: translate(2px, 7px);
   }
 }
 @keyframes toy-cello {
   0%,
   100% {
-    transform: translate(-7px, -1px);
+    transform: translate(-7px, -2.35px);
   }
   50% {
-    transform: translate(7px, 1px);
+    transform: translate(7px, 2.35px);
   }
 }
 @keyframes toy-slide {
@@ -254,4 +254,161 @@
 
 .toy-artist.toy-portrait {
   overflow: hidden;
+}
+
+/* Only a scored performance replaces the free-play loops. The offsets are
+   in SVG units. Both the sleeve and its wrist read the same displacement. */
+@media (prefers-reduced-motion: no-preference) {
+  .salon[data-performing] .toy-live.toy-play {
+    --attack: var(--strike, 0);
+    --tone: var(--pitch, 0);
+    --held: var(--hold, 0);
+    --stroke: var(--bow, 0);
+    --kick: max(0, calc(-1 * var(--tone) * var(--attack)));
+  }
+  .salon[data-performing] .toy-live.toy-play :is(.toy-hand, .toy-arm, .toy-breathe, .toy-nod) {
+    animation: none;
+    transition: transform 38ms linear;
+  }
+  .salon[data-performing] .toy-live.toy-play .toy-nod {
+    transform: rotate(calc(var(--tone) * -3deg + var(--attack) * 3deg));
+  }
+  .salon[data-performing] .toy-live.toy-play .toy-breathe {
+    transform: translateY(calc(var(--held) * -1.6px));
+  }
+  .salon[data-performing] .toy-live.toy-play .toy-left {
+    --side: -1;
+  }
+  .salon[data-performing] .toy-live.toy-play .toy-right {
+    --side: 1;
+  }
+  .salon[data-performing] .toy-live.toy-play :is(.toy-arm, .toy-hand) {
+    --tap: calc(var(--attack) * (1 + var(--side) * var(--hand, 0)) / 2);
+    --reach: calc(var(--side) * var(--tone));
+  }
+  .salon[data-performing] .toy-live.toy-play .toy-arm {
+    transform: matrix(
+      calc(1 + var(--dx, 0) * var(--reach-x)),
+      calc(var(--dy, 0) * var(--reach-x)),
+      calc(var(--dx, 0) * var(--reach-y)),
+      calc(1 + var(--dy, 0) * var(--reach-y)),
+      0,
+      0
+    );
+  }
+  .salon[data-performing] .toy-live.toy-play .toy-hand {
+    transform: translate(calc(var(--dx, 0) * 1px), calc(var(--dy, 0) * 1px))
+      rotate(calc(var(--turn, 0) * 1deg));
+  }
+
+  /* Follow the bow hair across the strings. The opposite paw shortens
+     the vibrating string by moving towards the bridge on higher notes. */
+  .toy-bow {
+    --dx: calc(3.6 * var(--stroke));
+    --dy: calc(13 * var(--stroke));
+  }
+  .toy-cello {
+    --dx: calc(15 * var(--stroke));
+    --dy: calc(5 * var(--stroke));
+  }
+  .toy-stop {
+    --dx: calc(-10 * var(--tone));
+    --dy: calc(3 * var(--tone) + 1.5 * var(--attack));
+  }
+  .toy-stop-low {
+    --dx: calc(-5 * var(--tone));
+    --dy: calc(12 * var(--tone) + 1.5 * var(--attack));
+  }
+  .toy-pick {
+    --dx: calc(3 * var(--attack) * var(--hand, 0));
+    --dy: calc(10 * var(--attack) * var(--hand, 0));
+    --turn: calc(12 * var(--attack) * var(--hand, 0));
+  }
+  .toy-fret {
+    --dx: calc(-14 * var(--tone));
+    --dy: calc(5 * var(--tone) + 1.5 * var(--attack));
+  }
+  .toy-harp {
+    --dx: calc(-9 * var(--tone) + 5 * var(--tap));
+    --dy: calc(3 * var(--tone) - 6 * var(--tap));
+  }
+
+  /* Cover keys and close pads when blowing. A trombone's slide travels
+     along the rails, extending outwards for the low register. */
+  .toy-flute {
+    --dx: calc(5 * var(--tone));
+    --dy: calc(3 * var(--attack) - 2 * var(--reach));
+  }
+  .toy-reed {
+    --dx: calc(3 * var(--attack) - 2 * var(--reach));
+    --dy: calc(-4 * var(--tone));
+  }
+  .salon[data-performing] .toy-live.toy-play .toy-pad {
+    transform-box: fill-box;
+    transform-origin: center;
+    transform: scale(calc(1 - 0.4 * var(--held) - 0.25 * var(--attack)));
+  }
+  .toy-grip {
+    --dy: calc(-2 * var(--held));
+  }
+  .toy-slide {
+    --dx: calc(-12 * var(--tone) + 2 * var(--attack));
+    --dy: calc(-5 * var(--tone) + 0.8 * var(--attack));
+  }
+  .toy-press {
+    --dx: calc(5 * var(--tone));
+    --dy: calc(4 * var(--attack) + 2 * var(--held));
+  }
+  .salon[data-performing] .toy-live.toy-play .toy-valve {
+    transform: translateY(calc(4px * var(--attack) + 2px * var(--held)));
+  }
+
+  /* Alternate sticks on a single drum. Use pitch to choose a kettle, bar
+     or keyboard register and the actual kit sample to select a limb. */
+  .toy-mallet {
+    --hit: var(--tap);
+    --dy: calc(-6 + 8 * var(--hit));
+    --turn: calc(15 * var(--side) * (1 - var(--hit)));
+  }
+  .toy-tuned {
+    --hit: calc(var(--attack) * clamp(0, 0.5 + 2 * var(--reach), 1));
+  }
+  .toy-bars {
+    --dx: calc(15 * var(--tone));
+  }
+  .toy-hat {
+    --hit: max(0, calc(var(--tone) * var(--attack)));
+    --turn: calc(15 * (1 - var(--hit)));
+  }
+  .toy-snare {
+    --hit: calc(var(--attack) * (1 - max(var(--tone), -1 * var(--tone))));
+  }
+  .salon[data-performing] .toy-live.toy-play .toy-kick {
+    transform: translateY(calc(-9px * var(--kick)));
+  }
+  .salon[data-performing] .toy-live.toy-play .toy-pedal {
+    transform: translateY(calc(4px * var(--kick)));
+  }
+  .toy-clash {
+    --dx: calc(-7 * var(--side) * var(--attack));
+    --dy: calc(-4 * var(--attack));
+    --turn: calc(5 * var(--side) * var(--attack));
+  }
+  .toy-triangle {
+    --dx: calc(10 * var(--attack));
+    --dy: calc(-3 * var(--attack));
+    --turn: calc(-4 * var(--attack));
+  }
+  .toy-slap {
+    --dx: calc(12 * var(--attack));
+    --dy: calc(-3 * var(--attack));
+  }
+  .toy-shake {
+    --dy: calc(7 * var(--attack) * var(--hand, 0));
+    --turn: calc(12 * var(--attack) * var(--hand, 0));
+  }
+  .toy-key {
+    --dx: calc(16 * var(--tone));
+    --dy: calc(-5 + (4 * var(--attack) + 1.5 * var(--held)) * (1 + var(--reach)));
+  }
 }

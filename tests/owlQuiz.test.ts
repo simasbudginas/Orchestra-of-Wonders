@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { availableWorks, works } from '../src/catalog/works'
-import { families } from '../src/instruments'
+import { families, instruments } from '../src/instruments'
+import { samplePitches } from '../src/music/bank'
+import { orchestra } from '../src/places/owlOrchestra'
 import { ask, drawTopic, topics, voiceTrack } from '../src/places/quizQuestions'
 import { remember, sanitizeOwl } from '../src/places/owlProgress'
 import { prompts } from '../src/places/owlPrompts'
@@ -117,6 +119,57 @@ describe('Owl listening and history cards', () => {
       expect(progress.seen).not.toContain(drawTopic(progress, all[level]).key)
     }
   })
+  it('offers twenty illustrated orchestra riddles with six playable notes from the first visit', () => {
+    expect(orchestra).toHaveLength(20)
+    expect(new Set(orchestra.map((r) => r.instrument)).size).toBe(20)
+    expect(new Set(orchestra.map((r) => instruments[r.instrument].family)).size).toBe(families.length)
+    for (const lang of [0, 1]) expect(new Set(orchestra.map((r) => r.question[lang])).size).toBe(20)
+    for (const level of levels) {
+      const cards = topics(level, first).filter((topic) => topic.kind === 'orchestra')
+      expect(cards).toHaveLength(20)
+      for (const card of cards) {
+        const { instrument, others, octaves } = card.riddle!
+        const q = ask(card, level, first)
+        expect(q.instrument).toBe(instrument)
+        expect(q.choices[q.correct].icon).toBe(instrument)
+        expect(q.choices[q.correct].label).toEqual(instruments[instrument].name)
+        const options = q.choices.filter((_, n) => n !== q.correct).map((o) => o.icon)
+        if (!level) expect(options).toEqual(others.slice(0, 1))
+        if (level === 2) expect(new Set(options)).toEqual(new Set(others.slice(1)))
+        for (const option of q.choices) {
+          expect(
+            readFileSync('public/thumbs/' + option.icon + '.webp')
+              .slice(8, 12)
+              .toString(),
+          ).toBe('WEBP')
+        }
+        expect(q.notes).toHaveLength(6)
+        for (const [i, note] of q.notes.entries()) {
+          expect(note.pitch).toBe(octaves === 'rhythm' ? 60 : card.work.notes[i].pitch + 12 * octaves)
+          expect(samplePitches[instrument].main.some((p) => Math.abs(note.pitch - p) < 4)).toBe(true)
+        }
+      }
+    }
+  })
+  it('gives four different rounds of five in the orchestra filter, even after mixed play and reloads', () => {
+    const pool = topics(0, first)
+    const mixed = pool.filter((c) => c.kind === 'orchestra')
+    for (const prior of [0, 4, 19, 20]) {
+      let progress = sanitizeOwl({ orchestra: true, seen: mixed.slice(0, prior).map((item) => item.key) })
+      const seen = new Set<string>()
+      for (let i = 0; i < 20; i++) {
+        const topic = drawTopic(progress, pool, () => 0.1)
+        expect(topic.kind).toBe('orchestra')
+        expect(seen.has(topic.key)).toBe(false)
+        seen.add(topic.key)
+        progress = sanitizeOwl(JSON.parse(JSON.stringify(remember(progress, topic.key))))
+      }
+      expect(progress.seen).toHaveLength(20)
+      expect(drawTopic(progress, pool).key).toBe(progress.seen[0])
+      expect(drawTopic({ ...progress, orchestra: false }, pool).kind).not.toBe('orchestra')
+    }
+    expect(sanitizeOwl({ orchestra: 'yes' }).orchestra).toBeUndefined()
+  })
   it('repairs invalid imports and keeps each item once, newest last', () => {
     expect(sanitizeOwl(undefined)).toEqual({ level: 0, seen: [] })
     const data = sanitizeOwl({
@@ -140,7 +193,12 @@ describe('Owl listening and history cards', () => {
       }
     }
     expect(clips.size).toBe(
-      2 * (facts.length + storyFacts.length + Object.keys(prompts).length + Object.keys(cards).length),
+      2 *
+        (facts.length +
+          storyFacts.length +
+          Object.keys(prompts).length +
+          Object.keys(cards).length +
+          orchestra.length),
     )
   })
 })

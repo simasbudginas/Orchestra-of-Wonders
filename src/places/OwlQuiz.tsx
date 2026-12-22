@@ -20,6 +20,7 @@ import useSequence from '../family/useSequence'
 import { read, save } from '../save'
 import { formatDate, readBest, recordBest } from '../village/records'
 import { roundSize } from './book'
+import { orchestra, orchestraKey } from './owlOrchestra'
 import { ask, drawTopic, topics, voiceTrack, type OwlQuestion } from './quizQuestions'
 import { remember, sanitizeOwl, type OwlProgress, type OwlLevel } from './owlProgress'
 import type { ActivityProps } from './Places'
@@ -68,9 +69,8 @@ export default function OwlQuiz({
     hint(false)
     replace(deal(value))
   }
-  function levelChange(level: OwlLevel) {
-    if (level === progress.level || blocked || (answered && !finished)) return
-    const next = { ...progress, level }
+  function changeDeck(next: OwlProgress) {
+    if (blocked || (answered && !finished)) return
     saveProgress(next)
     if (!finished) fresh(next)
   }
@@ -101,18 +101,40 @@ export default function OwlQuiz({
     } else mark(false)
   }
   if (!visible) return null
+  const orchestraCount = orchestra.filter((riddle) => progress.seen.includes(orchestraKey(riddle))).length
+  const filter = t('Orkestras', 'Orchestra')
   const modes = (
-    <div className="owl-level" role="group" aria-label={t('Viktorinos lygis', 'Quiz difficulty')}>
-      {levels.map((name, i) => (
-        <button
-          key={i}
-          aria-pressed={i === progress.level}
-          disabled={answered && !finished}
-          onClick={() => levelChange(i as OwlLevel)}
-        >
-          {name[lang]}
-        </button>
-      ))}
+    <div className="owl-settings">
+      <div className="owl-level" role="group" aria-label={t('Viktorinos lygis', 'Quiz difficulty')}>
+        {levels.map((name, i) => (
+          <button
+            key={i}
+            aria-pressed={i === progress.level}
+            disabled={answered && !finished}
+            onClick={() => i !== progress.level && changeDeck({ ...progress, level: i as OwlLevel })}
+          >
+            {name[lang]}
+          </button>
+        ))}
+      </div>
+      <button
+        className="owl-orchestra"
+        aria-label={filter}
+        aria-pressed={!!progress.orchestra}
+        title={
+          progress.orchestra
+            ? t('Grįžti į bendrą viktoriną', 'Return to the mixed quiz')
+            : t('Tik klausimai apie instrumentus', 'Only instrument questions')
+        }
+        disabled={answered && !finished}
+        onClick={() => changeDeck({ ...progress, orchestra: !progress.orchestra })}
+      >
+        {filter}
+        <small>
+          {progress.orchestra && <Check size={14} />}
+          {orchestraCount}/{orchestra.length}
+        </small>
+      </button>
     </div>
   )
   if (finished)
@@ -147,7 +169,7 @@ export default function OwlQuiz({
     )
   return (
     <Card
-      key={topic.key + '-' + progress.level + '-' + s.lang}
+      key={topic.key + '-' + progress.level + '-' + s.lang + '-' + !!progress.orchestra}
       {...{ question, round, step, picked, points, help, hint, next, answer, modes, blocked, heard, listen }}
     />
   )

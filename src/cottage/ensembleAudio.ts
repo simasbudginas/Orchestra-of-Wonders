@@ -5,6 +5,8 @@ import type { Note, Part } from '../music/scores'
 import { useGame } from '../ui'
 import { ensembleScore, type Chairs, type EnsembleScore } from './ensembleScore'
 import type { Tune } from './music'
+import { gestures, rest } from './performanceMotion'
+export { accentAt } from './performanceMotion'
 
 type Status = { playing: boolean; loading: boolean; error: boolean; beatSeconds: number }
 const idle: Status = { playing: false, loading: false, error: false, beatSeconds: 0.6 }
@@ -43,21 +45,6 @@ export function windowNotes(part: Part, start: number, duration: number, loop: b
   return notes
 }
 
-export function accentAt(notes: Note[], t: number) {
-  let lo = 0
-  let hi = notes.length
-  while (lo < hi) {
-    const mid = (lo + hi) >>> 1
-    if (notes[mid].time <= t) lo = mid + 1
-    else hi = mid
-  }
-  const last = notes[lo - 1]
-  if (!last) return 0
-  const age = t - last.time
-  const sustain = Math.min(1, Math.max(0, (last.duration + 0.12 - age) / 0.12))
-  return Math.min(1, (0.62 + (last.velocity ?? 1) * 0.48) * (0.7 * Math.exp(-age * 9) + 0.3 * sustain))
-}
-
 type Render = Awaited<ReturnType<typeof preparePart>>
 
 function performance(
@@ -71,6 +58,7 @@ function performance(
 ) {
   const { ctx } = bus
   const { parts, duration } = score
+  const motions = parts.map((part) => gestures(part, duration, loop))
   const output = ctx.createGain()
   output.gain.value = 0.74 / Math.sqrt(1 + 0.32 * (parts.length - 1))
   output.connect(bus.volume)
@@ -165,11 +153,28 @@ function performance(
       if (!preview)
         gains.forEach((g, i) => g.gain.setTargetAtTime(indices.has(i) ? 0 : 1, ctx.currentTime, 0.007))
     },
-    pulse: (index: number) => {
-      const time = ctx.currentTime - epoch - (ctx.baseLatency || 0)
-      if (preview || time < 0 || !parts[index]) return 0
-      return accentAt(parts[index].notes, loop ? time % duration : time)
+    motion: (index: number) => {
+      if (preview || !motions[index] || ctx.state !== 'running') return rest
+      const time = ctx.currentTime - epoch - (ctx.baseLatency || 0) - (ctx.outputLatency || 0)
+      return motions[index](time)
     },
+  }
+}
+
+// Audition a phrase from the actual arrangement, skipping opening rests.
+// Bound the preview so a child can compare different performers quickly.
+export function partExcerpt(tune: Tune, chairs: Chairs, seat: number): EnsembleScore {
+  const score = ensembleScore(tune, chairs)
+  const part = score.parts[seat]
+  if (!part?.notes.length) throw Error('Empty part')
+  const start = part.notes[0].time
+  const notes = part.notes
+    .filter((n) => n.time < start + 2.2)
+    .map((n) => ({ ...n, time: n.time - start, duration: Math.min(n.duration, start + 2.4 - n.time) }))
+  return {
+    parts: [{ ...part, notes }],
+    beatSeconds: score.beatSeconds,
+    duration: Math.max(...notes.map((n) => n.time + n.duration)),
   }
 }
 
@@ -212,7 +217,8 @@ export class EnsemblePlayer {
     this.stage?.mute(this.muted)
   }
 
-  pulse = (index: number) => (this.muted.has(index) ? 0 : (this.stage?.pulse(index) ?? 0))
+  motion = (index: number) => (this.muted.has(index) ? rest : (this.stage?.motion(index) ?? rest))
+  pulse = (index: number) => this.motion(index).pulse
 
   private async start(score: () => EnsembleScore, loop: boolean, preview: boolean) {
     if (!this.level || document.hidden) return
@@ -244,6 +250,10 @@ export class EnsemblePlayer {
 
   play = (tune: Tune, chairs: Chairs, loop = true) => {
     void this.start(() => ensembleScore(tune, chairs), loop, false)
+  }
+
+  previewPart = (tune: Tune, chairs: Chairs, seat: number) => {
+    void this.start(() => partExcerpt(tune, chairs, seat), false, true)
   }
 
   preview = (instrument: number) => {
@@ -282,7 +292,9 @@ export function useEnsemble(blocked: boolean) {
     play: player.play,
     stop: player.stop,
     preview: player.preview,
+    previewPart: player.previewPart,
     setMuted: player.setMuted,
+    motion: player.motion,
     pulse: player.pulse,
   }
 }

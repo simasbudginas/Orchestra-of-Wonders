@@ -40,6 +40,7 @@ import './world.css'
 type Props = {
   player: Player & { stars: number }
   visit: (id: Place, pieceId?: string) => void
+  dollhouse: () => void
   front: () => void
   classic: () => void
   blocked: boolean
@@ -65,7 +66,7 @@ function clock() {
   return hour >= 20 || hour < 6
 }
 const percent = (value: number) => value + '%'
-export default function World({ player, visit, classic, front, blocked }: Props) {
+export default function World({ player, visit, dollhouse, classic, front, blocked }: Props) {
   const { t, s, open, reward } = useGame()
   const [modal, show] = useState<Dialog>()
   const [weather, setWeather] = useState(() => playerWeather(player.id))
@@ -454,9 +455,9 @@ export default function World({ player, visit, classic, front, blocked }: Props)
                 </button>
               )
             })}
-            <button className="btn primary" onClick={() => visit('cottage')}>
+            <button className="btn primary" onClick={dollhouse}>
               <Star fill="currentColor" />
-              {player.stars} · {t('Puošti namus', 'Decorate home')}
+              {player.stars} · {t('Puošti lėlių namelį', 'Decorate the dollhouse')}
             </button>
           </div>
         </Modal>

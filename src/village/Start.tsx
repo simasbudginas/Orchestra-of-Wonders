@@ -72,7 +72,7 @@ const groups: { name: [string, string]; items: Item[] }[] = [
         art: 'worlds/joy',
       },
       route[6],
-      { title: ['Muzikanto namai', 'Musician’s home'], entry: { place: 'cottage' }, art: 'village/room' },
+      { title: ['Muzikanto namai', 'Musician’s home'], entry: { place: 'cottage' }, art: 'rooms/0' },
     ],
   },
   {

@@ -323,6 +323,19 @@ function Suit(detail: Detail) {
   )
 }
 
+// Project the wrist offset onto the curved sleeve. Its start stays at the
+// shoulder. Short, folded arms share the displacement with the wrist joint.
+function sleeve(x: number, y: number, shoulder: number) {
+  const dx = x - shoulder
+  const dy = y - 118
+  const lengthSquared = Math.max(dx * dx + dy * dy, 18 * 18)
+  return {
+    transformOrigin: shoulder + 'px 118px',
+    '--reach-x': dx / lengthSquared,
+    '--reach-y': dy / lengthSquared,
+  } as CSSProperties
+}
+
 function Artist({ animal: n, color, dress, instrument, action, portrait, reduced }: Props) {
   const id = 'artist' + useId().replace(/[^a-zA-Z0-9_-]/g, '')
   // Every player owns a palette, including when a second picker renders
@@ -366,7 +379,13 @@ function Artist({ animal: n, color, dress, instrument, action, portrait, reduced
           <Tail {...detail} />
           {sides.map((s) => (
             <g key={s} transform={mirror(s)}>
-              <g className={'toy-foot ' + (s === 1 ? 'toy-left' : 'toy-right')}>
+              <g
+                className={
+                  'toy-foot ' +
+                  (s === 1 ? 'toy-left' : 'toy-right') +
+                  (play && instrument === 24 && s === 1 ? ' toy-pedal' : '')
+                }
+              >
                 <rect x="81" y="146" width="16" height="38" rx="7" fill={dress ? p.milk : p.shoe} />
                 <path d="M80 176Q88 173 95 176L98 186Q94 193 73 190C64 190 67 179 80 176" fill={p.shoe} />
                 <path d="M69 188Q79 192 96 188" stroke="#c58149" strokeWidth="2" fill="none" />
@@ -386,7 +405,7 @@ function Artist({ animal: n, color, dress, instrument, action, portrait, reduced
             const path = `M${start} 118Q${i ? 139 : 62} ${Math.max(y, 125) + 6} ${x} ${y}`
             return (
               <g key={i}>
-                <g className={'toy-arm ' + limb(i)}>
+                <g className={'toy-arm ' + limb(i)} style={play ? sleeve(x, y, start) : undefined}>
                   <path d={path} fill="none" stroke={p.fur} strokeWidth="12" />
                   <path
                     d={path}
@@ -416,7 +435,11 @@ function Artist({ animal: n, color, dress, instrument, action, portrait, reduced
       {pose.art}
       {!portrait &&
         points.map(([x, y], i) => (
-          <g key={i} className={'toy-hand ' + limb(i)}>
+          <g
+            key={i}
+            className={'toy-hand ' + limb(i)}
+            style={play ? { transformOrigin: `${x}px ${y}px` } : undefined}
+          >
             {i ? pose.rightTool : pose.leftTool}
             <ellipse cx={x} cy={y + 2} rx="8.3" ry="7.6" fill="#421f36" opacity=".5" />
             <ellipse cx={x} cy={y} rx="8.1" ry="7.4" fill={p.fur} />
